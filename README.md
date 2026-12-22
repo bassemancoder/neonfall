@@ -1,7 +1,27 @@
 # Neonfall
 
-A neon falling-block game for the browser: solo, local and online multiplayer, with keyboard, touch and gamepad
-controls. React 19, TypeScript, Vite and Canvas2D on top of a deterministic simulation shared with a Node server.
+**A complete online multiplayer game, 100% coded by AI and steered by a human.**
+
+### [▶ Play the demo](https://neonfall.srouji.org/)
+
+Neonfall is an experiment in how far AI can take a real software project. AI wrote all of the code: the game engine, the
+CPU players, the online servers, the tests and the deployment scripts. A human decided what to build and steered the
+work, without writing the code.
+
+This project is for educational purposes only. Use it to see what AI-written code looks like at this size, and how it is
+kept on track: [AGENTS.md](AGENTS.md) is the guide the AI works from, with the design decisions, rules and lessons so far.
+
+## The game
+
+A neon falling-block game for the browser, playable with keyboard, touch or gamepad:
+
+- Solo, local and online play for up to six players: co-op, versus, war and 2v2
+- Seven game modes, a turn-based Tactics mode, daily challenges and tournaments
+- CPU players at four difficulty levels
+- Leaderboards and replays
+
+It is built with React 19, TypeScript, Vite and Canvas2D, on top of a deterministic simulation shared with a Node server.
+The rules and CPU players are also available as [a library for your own projects](packages/core/README.md).
 
 ## Run it
 
@@ -26,7 +46,7 @@ Google sign-in is described in [docs/authentication.md](docs/authentication.md).
 | [infra](infra), [scripts](scripts) | Azure Bicep templates and build, verification and deployment tooling |
 | [e2e](e2e) | Playwright browser tests |
 
-[AGENTS.md](AGENTS.md) is the detailed design and contribution guide.
+[AGENTS.md](AGENTS.md) is also the detailed design and contribution guide.
 
 ## Check and build
 

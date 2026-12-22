@@ -4408,7 +4408,8 @@ changes with the next rollout (app-only deploys included) and never needs an inf
   `loadJsonContent` defaults cannot see the local file, the deploy passes every target setting as an explicit parameter; a new
   setting must be passed too, or an override silently has no effect. A configured `subscription` scopes every `az` call; the load
   test and score reset require it. Never commit real hostnames, subscription, tenant or principal IDs, resource names
-  shared with other projects or personal emails, in code, tests, docs or commit messages; use `neonfall.example.com`. Skills
+  shared with other projects or personal emails, in code, tests, docs or commit messages; use `neonfall.example.com`. The one
+  exception, at the owner's request, is the public demo link at the top of [README.md](README.md). Skills
   check the active Azure account by comparing it with the local file and printing only whether it matches, and mask GUIDs in
   deploy log excerpts; only the score reset's deletion confirmation shows the subscription. Keep `deployTarget.test.mjs`.
   [scripts/deploy.mjs](scripts/deploy.mjs) reads the merged target (`NEONFALL_*` env vars override it; `NEONFALL_SHARD_LOCATIONS`
