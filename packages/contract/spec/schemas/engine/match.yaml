@@ -1,0 +1,649 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent A. Placeholder definitions ({}) must be replaced.
+$defs:
+  BotSpec:
+    description: Serializable selection and difficulty for a CPU-controlled seat.
+    type: object
+    properties:
+      kind:
+        description: Registered brain name; omission selects the default brain.
+        type: string
+      difficulty:
+        $ref: '../common.yaml#/$defs/BotDifficulty'
+    required: [difficulty]
+    additionalProperties: false
+  MatchGameConfig:
+    description: Per-player simulation settings preserved in match replays.
+    type: object
+    properties:
+      softDropMultiplier:
+        type: number
+      rotationMode:
+        $ref: '../common.yaml#/$defs/RotationMode'
+    required: [softDropMultiplier]
+    additionalProperties: false
+  MatchBoardDimensions:
+    description: Full board size and the visible-row window within its hidden buffer.
+    type: object
+    properties:
+      width:
+        type: integer
+      height:
+        type: integer
+      visibleHeight:
+        type: integer
+      visibleTop:
+        type: integer
+    required: [width, height, visibleHeight, visibleTop]
+    additionalProperties: false
+  PlayerDescriptor:
+    description: Match configuration for one human, CPU, or temporarily substituted seat.
+    type: object
+    properties:
+      id:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      name:
+        type: string
+      local:
+        description: Whether this seat takes input from the local device.
+        type: boolean
+      seat:
+        description: Stable control-layout seat, independent of displayed position.
+        type: integer
+      connected:
+        description: False while an online player's socket is disconnected.
+        type: boolean
+      ping:
+        description: Online round-trip time in milliseconds.
+        type: number
+      bot:
+        $ref: '#/$defs/BotSpec'
+      substituteBot:
+        description: Temporary CPU control while retaining the original human descriptor.
+        $ref: '#/$defs/BotSpec'
+      botAssisted:
+        description: True when temporary CPU control has assisted this seat.
+        type: boolean
+      config:
+        $ref: '#/$defs/MatchGameConfig'
+    required: [id, name, local, seat]
+    additionalProperties: false
+  BoardConfig:
+    description: One board and its participating player descriptors in a match configuration.
+    type: object
+    properties:
+      boardId:
+        type: string
+      players:
+        type: array
+        items:
+          $ref: '#/$defs/PlayerDescriptor'
+      dimensions:
+        $ref: '#/$defs/MatchBoardDimensions'
+      clearDelayTicks:
+        type: integer
+      powers:
+        description: Enables charged pieces for the powers variant of versus war.
+        type: boolean
+    required: [boardId, players]
+    additionalProperties: false
+  MatchConfig:
+    description: Deterministic match setup shared by the host, replay, and participants.
+    type: object
+    properties:
+      matchId:
+        type: string
+      matchMode:
+        $ref: '../common.yaml#/$defs/MatchMode'
+      gameMode:
+        $ref: '../common.yaml#/$defs/GameModeId'
+      seed:
+        description: Shared match seed; online started messages mask this value to zero.
+        type: integer
+      blockGeometry:
+        description: Match-wide piece geometry; omission preserves legacy planar play.
+        $ref: '../common.yaml#/$defs/BlockGeometry'
+      boards:
+        type: array
+        items:
+          $ref: '#/$defs/BoardConfig'
+      chillLevel:
+        type: integer
+      maxDurationTicks:
+        type: integer
+      timeCapTicks:
+        description: Versus Marathon only; ends the match at this tick with survivors ranked first.
+        type: integer
+        minimum: 1
+        maximum: 10000000
+      dailyChallengeId:
+        type: string
+    required: [matchId, matchMode, gameMode, seed, boards]
+    additionalProperties: false
+  MatchPilotStats:
+    description: Score and placement counters attributed to one pilot.
+    type: object
+    properties:
+      score:
+        type: integer
+      lines:
+        type: integer
+      piecesPlaced:
+        type: integer
+      attackSent:
+        type: integer
+    required: [score, lines, piecesPlaced, attackSent]
+    additionalProperties: false
+  MatchClearCounts:
+    description: Board-level counts of clears, spins, chains, holds, and fired powers.
+    type: object
+    properties:
+      singles:
+        type: integer
+      doubles:
+        type: integer
+      triples:
+        type: integer
+      fourLineClears:
+        type: integer
+      tSpins:
+        description: All recognized T-spins, including minis and spins without a line clear.
+        type: integer
+      tSpinSingles:
+        type: integer
+      tSpinDoubles:
+        type: integer
+      tSpinTriples:
+        type: integer
+      perfectClears:
+        type: integer
+      maxCombo:
+        type: integer
+      backToBackChain:
+        type: integer
+      maxBackToBack:
+        type: integer
+      holds:
+        type: integer
+      powersFired:
+        type: integer
+    required: [singles, doubles, triples, fourLineClears, tSpins, tSpinSingles, tSpinDoubles, tSpinTriples, perfectClears, maxCombo, backToBackChain, maxBackToBack, holds, powersFired]
+    additionalProperties: false
+  MatchStats:
+    description: Board totals and clear counters exposed by a live snapshot or result.
+    type: object
+    properties:
+      singles:
+        type: integer
+      doubles:
+        type: integer
+      triples:
+        type: integer
+      fourLineClears:
+        type: integer
+      tSpins:
+        type: integer
+      tSpinSingles:
+        type: integer
+      tSpinDoubles:
+        type: integer
+      tSpinTriples:
+        type: integer
+      perfectClears:
+        type: integer
+      maxCombo:
+        type: integer
+      backToBackChain:
+        type: integer
+      maxBackToBack:
+        type: integer
+      holds:
+        type: integer
+      powersFired:
+        type: integer
+      score:
+        type: integer
+      lines:
+        type: integer
+      level:
+        type: integer
+      piecesPlaced:
+        type: integer
+      combo:
+        description: Negative one means there is no active clear chain.
+        type: integer
+      backToBack:
+        type: boolean
+      attackSent:
+        type: integer
+      garbageSent:
+        description: Garbage rows routed to opponents after cancelling pending attacks.
+        type: integer
+      garbageReceived:
+        description: All incoming garbage rows, including cancelled or waiting rows.
+        type: integer
+      elapsedTicks:
+        type: integer
+    required: [singles, doubles, triples, fourLineClears, tSpins, tSpinSingles, tSpinDoubles, tSpinTriples, perfectClears, maxCombo, backToBackChain, maxBackToBack, holds, powersFired, score, lines, level, piecesPlaced, combo, backToBack, attackSent, garbageSent, garbageReceived, elapsedTicks]
+    additionalProperties: false
+  MatchPlayerResult:
+    description: One player's final rank and board result, including elimination versus completion.
+    type: object
+    properties:
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      name:
+        type: string
+      boardId:
+        type: string
+      rank:
+        type: integer
+      score:
+        type: integer
+      lines:
+        type: integer
+      level:
+        type: integer
+      piecesPlaced:
+        type: integer
+      attackSent:
+        type: integer
+      garbageSent:
+        type: integer
+      garbageReceived:
+        type: integer
+      elapsedTicks:
+        type: integer
+      status:
+        type: string
+        enum: [playing, gameOver]
+      endReason:
+        description: Null while the player has no terminal reason.
+        anyOf:
+          - type: string
+            enum: [blockOut, lockOut, goalReached, timeUp]
+          - type: 'null'
+      clears:
+        $ref: '#/$defs/MatchClearCounts'
+      survived:
+        type: boolean
+      eliminated:
+        type: boolean
+    required: [playerId, name, boardId, rank, score, lines, level, piecesPlaced, attackSent, garbageSent, garbageReceived, elapsedTicks, status, endReason, clears, survived, eliminated]
+    additionalProperties: false
+  MatchTeamResult:
+    description: One team's final board rank and shared-board result.
+    type: object
+    properties:
+      boardId:
+        type: string
+      name:
+        type: string
+      rank:
+        type: integer
+      stats:
+        $ref: '#/$defs/MatchStats'
+      survived:
+        type: boolean
+    required: [boardId, name, rank, stats, survived]
+    additionalProperties: false
+  MatchOutcome:
+    description: Current completion, winner, player results, and optional team standings.
+    type: object
+    properties:
+      finished:
+        type: boolean
+      winnerId:
+        description: Null when the rules have no single winning player.
+        anyOf:
+          - $ref: '../common.yaml#/$defs/PlayerId'
+          - type: 'null'
+      results:
+        type: array
+        items:
+          $ref: '#/$defs/MatchPlayerResult'
+      winnerTeamId:
+        description: Team winner when team standings apply; null represents a draw.
+        anyOf:
+          - type: string
+          - type: 'null'
+      teams:
+        type: array
+        items:
+          $ref: '#/$defs/MatchTeamResult'
+    required: [finished, winnerId, results]
+    additionalProperties: false
+  MatchSnapshot:
+    description: Authoritative match state published at a simulation tick.
+    type: object
+    properties:
+      matchId:
+        type: string
+      matchMode:
+        $ref: '../common.yaml#/$defs/MatchMode'
+      gameMode:
+        $ref: '../common.yaml#/$defs/GameModeId'
+      blockGeometry:
+        $ref: '../common.yaml#/$defs/BlockGeometry'
+      tick:
+        type: integer
+      finished:
+        type: boolean
+      boards:
+        type: array
+        items:
+          $ref: 'board.yaml#/$defs/BoardSnapshotView'
+      outcome:
+        $ref: '#/$defs/MatchOutcome'
+    required: [matchId, matchMode, gameMode, tick, finished, boards, outcome]
+    additionalProperties: false
+  BoardEvents:
+    description: Events emitted for one board during a match update.
+    type: object
+    properties:
+      boardId:
+        type: string
+      events:
+        type: array
+        x-readonly: true
+        items:
+          $ref: '#/$defs/MatchGameEvent'
+    required: [boardId, events]
+    additionalProperties: false
+  MatchGameEvent:
+    description: One reducer event, discriminated by its event kind.
+    oneOf:
+      - type: object
+        properties:
+          kind: { const: spawn }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          piece: { $ref: '#/$defs/MatchPieceType' }
+        required: [kind, playerId, piece]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: move }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+        required: [kind, playerId]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: rotate }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          kicked: { type: boolean }
+        required: [kind, playerId, kicked]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: hold }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          piece: { $ref: '#/$defs/MatchPieceType' }
+        required: [kind, playerId, piece]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: softDrop }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          cells: { type: integer }
+        required: [kind, playerId, cells]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: hardDrop }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          distance: { type: integer }
+          cells: { type: array, x-readonly: true, items: { $ref: '#/$defs/MatchCell' } }
+        required: [kind, playerId, distance, cells]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: lock }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          cells: { type: array, x-readonly: true, items: { $ref: '#/$defs/MatchCell' } }
+        required: [kind, playerId, cells]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: lineClear }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          rows: { type: array, x-readonly: true, items: { type: integer } }
+          tSpin: { type: string, enum: [none, mini, full] }
+          backToBack: { type: boolean }
+          combo: { type: integer }
+          perfectClear: { type: boolean }
+        required: [kind, playerId, rows, tSpin, backToBack, combo, perfectClear]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: levelUp }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          level: { type: integer }
+        required: [kind, playerId, level]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: milestone }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          milestone: { type: string, enum: [half, final] }
+          progress: { type: number }
+        required: [kind, playerId, milestone, progress]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: garbage }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          lines: { type: integer }
+        required: [kind, playerId, lines]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: cosmicWarning }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          shot: { $ref: '#/$defs/MatchCosmicWarning' }
+        required: [kind, playerId, shot]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: cosmicImpact }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          shot: { $ref: '#/$defs/MatchCosmicWarning' }
+          cells: { type: array, x-readonly: true, items: { $ref: '#/$defs/MatchCell' } }
+        required: [kind, playerId, shot, cells]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: blueprintComplete }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          blueprint: { $ref: '#/$defs/MatchBlueprintId' }
+          reward: { type: integer }
+        required: [kind, playerId, blueprint, reward]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: blueprintExpired }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          blueprint: { $ref: '#/$defs/MatchBlueprintId' }
+          penalty: { type: integer }
+        required: [kind, playerId, blueprint, penalty]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: powerFired }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          power: { $ref: '#/$defs/MatchPowerId' }
+        required: [kind, playerId, power]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: powerFaded }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          power: { $ref: '#/$defs/MatchPowerId' }
+        required: [kind, playerId, power]
+        additionalProperties: false
+      - type: object
+        properties:
+          kind: { const: gameOver }
+          playerId: { anyOf: [{ $ref: '../common.yaml#/$defs/PlayerId' }, { type: 'null' }] }
+          reason: { type: string, enum: [blockOut, lockOut, goalReached, timeUp] }
+        required: [kind, playerId, reason]
+        additionalProperties: false
+    discriminator:
+      propertyName: kind
+  MatchPieceType:
+    description: One of the seven tetromino identifiers.
+    type: string
+    enum: [I, J, L, O, S, T, Z]
+  MatchPowerId:
+    description: Identifier of a gameplay power.
+    type: string
+    enum: [purge, dump, reverse, blackout, haste, drift, quake, cargo]
+  MatchBlueprintId:
+    description: Identifier of a blueprint objective in Architect mode.
+    type: string
+    enum: [foundation, tower, precision, twist, reinforcement, roofline, rhythm, momentum, lowProfile, cleanSlate]
+  MatchCell:
+    description: Integer x and y coordinate on a board.
+    type: object
+    properties:
+      x:
+        type: integer
+      y:
+        type: integer
+    required: [x, y]
+    additionalProperties: false
+  MatchCosmicWarning:
+    description: Public fixed-cell warning for an upcoming Cosmic hazard.
+    type: object
+    properties:
+      id:
+        type: integer
+      kind:
+        type: string
+        enum: [laser, splash]
+      cells:
+        type: array
+        x-readonly: true
+        items:
+          $ref: '#/$defs/MatchCell'
+      fromLeft:
+        type: boolean
+      warningTick:
+        type: integer
+      impactTick:
+        type: integer
+    required: [id, kind, cells, fromLeft, warningTick, impactTick]
+    additionalProperties: false
+  DeltaFields:
+    description: Changed fields with their new values; the rebuilt snapshot is validated as a whole.
+    type: object
+    maxProperties: 64
+    additionalProperties: true
+  DeltaRemovedFields:
+    description: Optional fields that no longer exist.
+    type: array
+    maxItems: 64
+    items:
+      type: string
+      maxLength: 64
+  DeltaShallow:
+    type: object
+    properties:
+      s:
+        $ref: '#/$defs/DeltaFields'
+      x:
+        $ref: '#/$defs/DeltaRemovedFields'
+    additionalProperties: false
+  DeltaWithStats:
+    type: object
+    properties:
+      s:
+        $ref: '#/$defs/DeltaFields'
+      x:
+        $ref: '#/$defs/DeltaRemovedFields'
+      st:
+        $ref: '#/$defs/DeltaShallow'
+    additionalProperties: false
+  DeltaBoard:
+    type: object
+    properties:
+      s:
+        $ref: '#/$defs/DeltaFields'
+      x:
+        $ref: '#/$defs/DeltaRemovedFields'
+      c:
+        description: Changed cells as flat index, value pairs.
+        type: array
+        maxItems: 4096
+        items:
+          type: integer
+          minimum: 0
+      st:
+        $ref: '#/$defs/DeltaShallow'
+      ar:
+        $ref: '#/$defs/DeltaShallow'
+      p:
+        type: object
+        maxProperties: 16
+        propertyNames:
+          pattern: '^[0-9]{1,2}$'
+        additionalProperties:
+          $ref: '#/$defs/DeltaWithStats'
+      pl:
+        type: object
+        maxProperties: 16
+        propertyNames:
+          pattern: '^[0-9]{1,2}$'
+        additionalProperties:
+          $ref: '#/$defs/DeltaShallow'
+    additionalProperties: false
+  DeltaOutcome:
+    type: object
+    properties:
+      s:
+        $ref: '#/$defs/DeltaFields'
+      x:
+        $ref: '#/$defs/DeltaRemovedFields'
+      r:
+        type: object
+        maxProperties: 16
+        propertyNames:
+          pattern: '^[0-9]{1,2}$'
+        additionalProperties:
+          $ref: '#/$defs/DeltaShallow'
+      t:
+        type: object
+        maxProperties: 16
+        propertyNames:
+          pattern: '^[0-9]{1,2}$'
+        additionalProperties:
+          $ref: '#/$defs/DeltaWithStats'
+    additionalProperties: false
+  SnapshotDelta:
+    description: >-
+      Changes from the previous broadcast snapshot (baseTick) to tick. Clock fields (board ticks and
+      elapsedTicks) advance by the tick difference and are listed only when they did not.
+    type: object
+    properties:
+      matchId:
+        type: string
+      baseTick:
+        type: integer
+        minimum: 0
+      tick:
+        type: integer
+        minimum: 0
+      s:
+        $ref: '#/$defs/DeltaFields'
+      x:
+        $ref: '#/$defs/DeltaRemovedFields'
+      b:
+        type: object
+        maxProperties: 16
+        propertyNames:
+          pattern: '^[0-9]{1,2}$'
+        additionalProperties:
+          $ref: '#/$defs/DeltaBoard'
+      o:
+        $ref: '#/$defs/DeltaOutcome'
+    required: [matchId, baseTick, tick]
+    additionalProperties: false

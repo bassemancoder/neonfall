@@ -1,0 +1,363 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, rgba(10, 4, 32, 0.72), rgba(5, 1, 15, 0.94));
+  backdrop-filter: blur(6px);
+  z-index: 10;
+  padding: 0.5rem;
+}
+
+.card {
+  box-sizing: border-box;
+  min-width: min(20rem, 82vw);
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(157, 75, 255, 0.35);
+  background: var(--bg-panel);
+  box-shadow:
+    0 0 40px rgba(157, 75, 255, 0.25),
+    inset 0 0 30px rgba(34, 240, 255, 0.06);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 18px currentColor;
+}
+
+.subtitle {
+  margin: 0 0 1.25rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.record {
+  color: var(--neon-lime);
+  text-shadow: 0 0 12px currentColor;
+}
+
+.teamResults {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(34, 240, 255, 0.2);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.teamResults dd {
+  margin: 0.2rem 0 0;
+}
+
+/*
+ * No backdrop and no blur: the count exists so the stack can be read before the piece
+ * starts falling, and the pause dimming would defeat exactly that. A soft vignette keeps
+ * the digit legible over a bright well without hiding anything behind it.
+ */
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(5, 1, 15, 0.34), rgba(5, 1, 15, 0));
+}
+
+.countdownDigit {
+  font-family: var(--font-mono);
+  font-size: clamp(5rem, 22vmin, 12rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--neon-cyan);
+  text-shadow:
+    0 0 30px currentColor,
+    0 0 70px rgba(34, 240, 255, 0.5);
+  animation: countdownPulse 1s ease-out both;
+}
+
+@keyframes countdownPulse {
+  from {
+    opacity: 0.25;
+    transform: scale(1.5);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdownDigit {
+    animation: none;
+  }
+}
+
+/** Announced but never drawn: the digit beside it already says this to everyone else. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.audioSettings {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.audioRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.audioToggle {
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+}
+
+.audioToggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.audioTrack {
+  width: 2.75rem;
+  height: 1.5rem;
+  border: 1px solid var(--text-dim);
+  border-radius: 1rem;
+  background: transparent;
+  pointer-events: none;
+}
+
+.audioTrack::before {
+  content: '';
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  margin: 0.1875rem;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.audioToggle input:checked + .audioTrack {
+  border-color: var(--neon-cyan);
+  background: rgba(34, 240, 255, 0.12);
+}
+
+.audioToggle input:checked + .audioTrack::before {
+  transform: translateX(1.25rem);
+  background: var(--neon-cyan);
+}
+
+.audioToggle input:focus-visible + .audioTrack,
+.audioToggle input[data-pad-focus] + .audioTrack {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.button {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--neon-cyan);
+  background: transparent;
+  color: var(--neon-cyan);
+  transition:
+    background 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.replayMenu .button {
+  min-height: 44px;
+}
+
+.button:hover,
+.button:focus-visible {
+  background: rgba(34, 240, 255, 0.12);
+  box-shadow: 0 0 18px rgba(34, 240, 255, 0.35);
+  outline: none;
+}
+
+.secondary {
+  border-color: rgba(157, 75, 255, 0.55);
+  color: var(--neon-violet);
+}
+
+.secondary:hover,
+.secondary:focus-visible {
+  background: rgba(157, 75, 255, 0.12);
+  box-shadow: 0 0 18px rgba(157, 75, 255, 0.3);
+}
+
+.review {
+  appearance: none;
+  cursor: pointer;
+  margin-top: 0.85rem;
+  padding: 0.35rem;
+  border: none;
+  background: none;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.review:hover,
+.review:focus-visible {
+  color: var(--neon-cyan);
+  outline: none;
+}
+
+/* Sits in the top-right toolbar slot, matching the in-game Menu button and leaving the clock visible. */
+.resultsButton {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  right: 0.75rem;
+  width: 76px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.75rem;
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  border-radius: 6px;
+  border: 1px solid var(--neon-cyan);
+  background: rgba(5, 1, 15, 0.82);
+  color: var(--neon-cyan);
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.resultsButton:hover,
+.resultsButton:focus-visible {
+  background: rgba(34, 240, 255, 0.16);
+  outline: none;
+}
+
+.hint {
+  margin: 1rem 0 0;
+  font-size: 0.65rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.resultsBackdrop {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.resultsCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+}
+
+.resultsCard > :not([data-results-scroll]) {
+  flex-shrink: 0;
+}
+
+.resultsCard .title,
+.resultsCard .button {
+  letter-spacing: 0.06em;
+}
+
+.resultsCard .button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 2.75rem;
+}
+
+.resultsHint {
+  margin: -0.35rem 0 0.85rem;
+  font-size: 0.65rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.confirmation {
+  width: min(25rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1.25rem;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: 1px solid var(--neon-cyan);
+  border-radius: 8px;
+  background: #100924;
+  color: var(--text-primary);
+  text-align: center;
+}
+.confirmation::backdrop { background: rgba(0, 0, 0, 0.8); }
+.confirmation h2 { margin: 0; font-size: 1.25rem; letter-spacing: 0; }
+.confirmation p { margin: 0.75rem 0 1.25rem; font-size: 0.85rem; }
+.confirmation .button { letter-spacing: 0; }
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

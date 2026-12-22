@@ -1,0 +1,463 @@
+$comment: Owned by wave-2 agent D. Path items for the Daily Challenge.
+daily:
+  get:
+    operationId: getDailyCatalog
+    tags: [daily]
+    summary: Get the Daily Challenge catalog
+    description: >-
+      Returns today's two immutable solo challenges and server time. The date rolls at fixed EST midnight,
+      which is 05:00 UTC year-round; only Today and Yesterday are exposed. The response is uncached.
+    responses:
+      '200':
+        description: Current Daily Challenge catalog.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/daily/daily.yaml#/$defs/DailyCatalog
+      '429':
+        description: Read rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Daily challenge service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+dailyLeaderboard:
+  get:
+    operationId: getDailyLeaderboard
+    tags: [daily]
+    summary: Get public Daily standings
+    description: >-
+      Reads standings for a valid Today or Yesterday date and Daily mode. Dates use the fixed 05:00 UTC reset;
+      older challenges are unavailable. Results are uncached. A rate-limited read may include Retry-After.
+    parameters:
+      - name: day
+        in: query
+        required: true
+        description: Calendar date in YYYY-MM-DD form, visible only while it is Today or Yesterday.
+        schema:
+          type: string
+          pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      - name: mode
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/$defs/DailyModeId
+      - name: X-Device-Id
+        in: header
+        required: false
+        description: Optional private guest device id used to mark this device's own entry.
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Public rows and any rows belonging to the supplied guest device id.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+          Vary:
+            description: Varies by Origin and X-Device-Id.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/daily/daily.yaml#/$defs/DailyLeaderboardPage
+      '400':
+        description: Invalid date or mode.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '404':
+        description: Challenge is not visible or has expired.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Read rate limit exceeded.
+        headers:
+          Retry-After:
+            description: Seconds until another request may be accepted.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Daily challenge service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+accountDailyLeaderboard:
+  get:
+    operationId: getAccountDailyLeaderboard
+    tags: [daily]
+    summary: Get account Daily standings
+    description: >-
+      Reads the same public Daily standings and the signed-in account's input-specific bests and ranks, including
+      ranks beyond the public top 200. Requires the allowed browser Origin, signed HttpOnly session cookie, and
+      matching X-Neonfall-Session marker. Only Today and Yesterday are visible; dates reset at 05:00 UTC year-round.
+      Responses are private and uncached; rate-limited reads may include Retry-After.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: day
+        in: query
+        required: true
+        description: Calendar date in YYYY-MM-DD form, visible only while it is Today or Yesterday.
+        schema:
+          type: string
+          pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      - name: mode
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/$defs/DailyModeId
+      - name: Origin
+        in: header
+        required: true
+        description: Must match an allowed frontend origin.
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Public rows plus the account's own input-specific rows.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+          Vary:
+            description: Varies by Origin, Cookie, and X-Neonfall-Session.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/daily/daily.yaml#/$defs/DailyLeaderboardPage
+      '400':
+        description: Invalid date or mode.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '401':
+        description: Session or allowed Origin is missing or invalid.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '404':
+        description: Challenge is not visible or has expired.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Read rate limit exceeded.
+        headers:
+          Retry-After:
+            description: Seconds until another request may be accepted.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Daily challenge service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+dailyReplay:
+  get:
+    operationId: getDailyReplay
+    tags: [daily]
+    summary: Get the current Daily leader's replay
+    description: >-
+      Returns a recording only when replayId still belongs to the current first-place entry for this visible
+      Today-or-Yesterday challenge. The response is uncached. A changed leader or replay id returns 409; a missing,
+      expired, or unavailable recording returns 404. Uploads must be fully received before the challenge endsAt;
+      only an already-admitted upload may finish processing after cutoff.
+    parameters:
+      - name: day
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      - name: mode
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/$defs/DailyModeId
+      - name: replayId
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    responses:
+      '200':
+        description: Current first-place recording.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/daily/daily.yaml#/$defs/DailyReplay
+      '400':
+        description: Invalid or repeated query parameter, date, mode, or replay id.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '404':
+        description: No matching current leader recording, or the challenge is no longer visible.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '409':
+        description: The current leader's replay id changed after the caller selected it.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Read rate limit exceeded.
+        headers:
+          Retry-After:
+            description: Seconds until another request may be accepted.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Replay service unavailable or replay payload exceeds its response bound.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+dailyScores:
+  post:
+    operationId: submitGuestDailyScore
+    tags: [daily]
+    summary: Submit a Daily score on the non-account route
+    description: >-
+      Accepts the Daily submission shape, but the current shared handler requires an account for both Daily score
+      routes and therefore returns 401 SCORE_AUTH_REQUIRED here. The browser posts ranked Daily results to
+      /account/daily/scores instead. Origin must be allowed. The upload must be fully received before endsAt;
+      an admitted upload can finish processing after cutoff. Responses are private and uncached.
+    parameters:
+      - name: Origin
+        in: header
+        required: false
+        description: Must match an allowed frontend origin when the server has an origin allowlist.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/daily/daily.yaml#/$defs/DailyScoreSubmission
+    responses:
+      '200':
+        description: Submission was not accepted as a new best or rankable score.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '201':
+        description: Submission was accepted as a new best.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '400':
+        description: Invalid submission or JSON body.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '401':
+        description: Current route requires an authenticated account.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '413':
+        description: Request body exceeds the accepted limit.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '415':
+        description: Unsupported content type or content encoding.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '429':
+        description: Submission rate limit exceeded; retryAfterMs is returned in the result body.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '503':
+        description: Daily score service unavailable; retryAfterMs may be returned in the result body.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+accountDailyScores:
+  post:
+    operationId: submitAccountDailyScore
+    tags: [daily]
+    summary: Submit an account Daily score
+    description: >-
+      Verifies and submits a signed-in account's Daily solo replay. Requires an allowed Origin, signed HttpOnly
+      session cookie, and matching X-Neonfall-Session header. The request must be fully received before the
+      challenge endsAt; an admitted upload may finish processing afterward. Responses are private and uncached.
+      SCORE_DAILY_CLOSED indicates the challenge cutoff; retryAfterMs is returned in the body for rate limiting.
+      With Prefer: respond-async, a result not ready shortly answers 202 with a verification id to poll at
+      GET /account/scores/verification on the same shard; admission is still decided at receipt.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: Origin
+        in: header
+        required: false
+        description: Must match an allowed frontend origin.
+        schema:
+          type: string
+      - name: Prefer
+        in: header
+        required: false
+        description: respond-async lets a slow verification answer 202 and continue in the background.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/daily/daily.yaml#/$defs/DailyScoreSubmission
+    responses:
+      '202':
+        description: >-
+          Only with Prefer: respond-async. Verification continues in the background; the body carries
+          SubmitResult.verification and no reason or code.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '200':
+        description: Submission was not accepted as a new best or rankable score.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '201':
+        description: Submission was accepted as a new best.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '400':
+        description: Invalid submission or JSON body.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '401':
+        description: Account session is missing, invalid, or expired.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '413':
+        description: Request body exceeds the accepted limit.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '415':
+        description: Unsupported content type or content encoding.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '429':
+        description: Submission rate limit exceeded; retryAfterMs is returned in the result body.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult
+      '503':
+        description: Daily score service unavailable; retryAfterMs may be returned in the result body.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult

@@ -1,0 +1,31 @@
+{
+  "name": "@neonfall/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node ../../node_modules/typescript-native/bin/tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "preview:network": "vite preview --host 0.0.0.0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@neonfall/contract": "0.1.0",
+    "@neonfall/core": "*",
+    "@use-gesture/react": "^10.3.1",
+    "i18next": "26.4.4",
+    "lucide-react": "^1.56.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-i18next": "17.0.16",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "vite": "^8.3.4",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

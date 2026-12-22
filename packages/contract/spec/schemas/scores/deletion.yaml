@@ -1,0 +1,25 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Account-requested removal of every stored record of the account, aligned with packages/server/src/http/router.ts.
+$defs:
+  DeletedScoreCounts:
+    description: Rows removed from storage, each including any stored replay recording.
+    type: object
+    properties:
+      scores:
+        description: Ordinary leaderboard rows across every board and input.
+        type: integer
+        minimum: 0
+      daily:
+        description: Daily Challenge rows for Today and Yesterday across every input.
+        type: integer
+        minimum: 0
+    required: [scores, daily]
+    additionalProperties: false
+  AccountDeleted:
+    description: The signed-in account, its scores, tournament rating and gamer tag have been removed.
+    type: object
+    properties:
+      deleted:
+        $ref: '#/$defs/DeletedScoreCounts'
+    required: [deleted]
+    additionalProperties: false

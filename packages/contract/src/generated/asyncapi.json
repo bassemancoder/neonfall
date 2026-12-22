@@ -1,0 +1,4713 @@
+{
+  "asyncapi": "3.1.0",
+  "info": {
+    "title": "Neonfall room socket",
+    "version": "46.0.0",
+    "tags": [
+      {
+        "name": "rooms"
+      }
+    ],
+    "description": "Real-time room protocol between the browser and the owning shard. Every payload in both directions is one binary WebSocket frame holding the raw DEFLATE (RFC 1951, no zlib header) compression of the message's UTF-8 JSON; a client message may inflate to at most 8 KiB, and a text frame is answered with a text versionMismatch error before the shard closes the socket. Members joined at protocol 37 or later receive live snapshots as snapshotDelta (changes since the previous broadcast) with a full snapshot at least once a second; older members receive full snapshots. The first client payload must be join and its protocolVersion must be within the inclusive range from minProtocolVersion through serverProtocolVersion; an incompatible or missing version receives versionMismatch. joined echoes the client's protocolVersion and advertises both server bounds. The shard sends ping heartbeats on a one-second cadence and expects matching pong messages; the missed-heartbeat timeout defaults to 15 seconds. Each connection is capped at 300 WebSocket messages and 128 KiB per second. Each joined room binding may submit at most 240 input actions per one-second match-scoped window. Match snapshots are published at 20 Hz from the 60 Hz simulation. CPU seats are planned by one available member's browser (the bot runner), never by the shard. The seed in started.config is always masked to 0. A Tactics replay is present in tacticsState only after the round reaches results."
+  },
+  "channels": {
+    "room": {
+      "address": "/",
+      "title": "Room WebSocket",
+      "description": "Browser connections use the owning shard's HTTP origin converted to ws or wss, at its root URL. SocketServer handles HTTP upgrades on that server without a pathname router.",
+      "messages": {
+        "clientJoin": {
+          "$ref": "#/components/messages/clientJoin"
+        },
+        "clientConfigure": {
+          "$ref": "#/components/messages/clientConfigure"
+        },
+        "clientReady": {
+          "$ref": "#/components/messages/clientReady"
+        },
+        "clientLobbyFeedback": {
+          "$ref": "#/components/messages/clientLobbyFeedback"
+        },
+        "clientSpectate": {
+          "$ref": "#/components/messages/clientSpectate"
+        },
+        "clientAddBot": {
+          "$ref": "#/components/messages/clientAddBot"
+        },
+        "clientRemoveBot": {
+          "$ref": "#/components/messages/clientRemoveBot"
+        },
+        "clientKick": {
+          "$ref": "#/components/messages/clientKick"
+        },
+        "clientStart": {
+          "$ref": "#/components/messages/clientStart"
+        },
+        "clientReturnToLobby": {
+          "$ref": "#/components/messages/clientReturnToLobby"
+        },
+        "clientInput": {
+          "$ref": "#/components/messages/clientInput"
+        },
+        "clientTacticsTurn": {
+          "$ref": "#/components/messages/clientTacticsTurn"
+        },
+        "clientTacticsDraft": {
+          "$ref": "#/components/messages/clientTacticsDraft"
+        },
+        "clientPong": {
+          "$ref": "#/components/messages/clientPong"
+        },
+        "clientLeave": {
+          "$ref": "#/components/messages/clientLeave"
+        },
+        "clientBotRunner": {
+          "$ref": "#/components/messages/clientBotRunner"
+        },
+        "clientBotPlan": {
+          "$ref": "#/components/messages/clientBotPlan"
+        },
+        "clientBotTacticsTurn": {
+          "$ref": "#/components/messages/clientBotTacticsTurn"
+        },
+        "serverJoined": {
+          "$ref": "#/components/messages/serverJoined"
+        },
+        "serverRoom": {
+          "$ref": "#/components/messages/serverRoom"
+        },
+        "serverLobbyFeedback": {
+          "$ref": "#/components/messages/serverLobbyFeedback"
+        },
+        "serverStarted": {
+          "$ref": "#/components/messages/serverStarted"
+        },
+        "serverSnapshot": {
+          "$ref": "#/components/messages/serverSnapshot"
+        },
+        "serverSnapshotDelta": {
+          "$ref": "#/components/messages/serverSnapshotDelta"
+        },
+        "serverTacticsState": {
+          "$ref": "#/components/messages/serverTacticsState"
+        },
+        "serverTacticsDraft": {
+          "$ref": "#/components/messages/serverTacticsDraft"
+        },
+        "serverPing": {
+          "$ref": "#/components/messages/serverPing"
+        },
+        "serverEnded": {
+          "$ref": "#/components/messages/serverEnded"
+        },
+        "serverScoreStatus": {
+          "$ref": "#/components/messages/serverScoreStatus"
+        },
+        "serverError": {
+          "$ref": "#/components/messages/serverError"
+        },
+        "serverBotAssignment": {
+          "$ref": "#/components/messages/serverBotAssignment"
+        }
+      }
+    }
+  },
+  "operations": {
+    "receiveClientMessages": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/room"
+      },
+      "summary": "Receive client payloads at the server.",
+      "description": "The first payload on each connection must be join with protocolVersion in the inclusive range [minProtocolVersion, serverProtocolVersion]. The joined reply echoes the client's version and advertises both server bounds. input actions are limited to 240 per one-second match-scoped window per joined binding; transport additionally limits each connection to 300 messages and 128 KiB per second. controlTypes, when supplied, must be parallel to actions.",
+      "messages": [
+        {
+          "$ref": "#/channels/room/messages/clientJoin"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientConfigure"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientReady"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientLobbyFeedback"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientSpectate"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientAddBot"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientRemoveBot"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientKick"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientStart"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientReturnToLobby"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientInput"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientTacticsTurn"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientTacticsDraft"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientPong"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientLeave"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientBotRunner"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientBotPlan"
+        },
+        {
+          "$ref": "#/channels/room/messages/clientBotTacticsTurn"
+        }
+      ]
+    },
+    "sendServerMessages": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/room"
+      },
+      "summary": "Send authoritative room payloads to clients.",
+      "description": "Real-time snapshots are published at 20 Hz. started.config.seed is masked to 0. tacticsState.replay is present only at results.",
+      "messages": [
+        {
+          "$ref": "#/channels/room/messages/serverJoined"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverRoom"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverLobbyFeedback"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverStarted"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverSnapshot"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverSnapshotDelta"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverTacticsState"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverTacticsDraft"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverPing"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverEnded"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverScoreStatus"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverError"
+        },
+        {
+          "$ref": "#/channels/room/messages/serverBotAssignment"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "clientJoin": {
+        "name": "ClientJoin",
+        "title": "Client join",
+        "summary": "Join a room or resume an existing membership.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientJoin"
+        }
+      },
+      "clientConfigure": {
+        "name": "ClientConfigure",
+        "title": "Client configure",
+        "summary": "Change lobby room settings.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientConfigure"
+        }
+      },
+      "clientReady": {
+        "name": "ClientReady",
+        "title": "Client ready",
+        "summary": "Set the sender's ready state.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientReady"
+        }
+      },
+      "clientLobbyFeedback": {
+        "name": "ClientLobbyFeedback",
+        "title": "Client lobby feedback",
+        "summary": "Send one fixed lobby phrase.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientLobbyFeedback"
+        }
+      },
+      "clientSpectate": {
+        "name": "ClientSpectate",
+        "title": "Client spectate",
+        "summary": "Move a player between playing and spectator roles.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientSpectate"
+        }
+      },
+      "clientAddBot": {
+        "name": "ClientAddBot",
+        "title": "Client add bot",
+        "summary": "Add a CPU seat at the selected difficulty.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientAddBot"
+        }
+      },
+      "clientRemoveBot": {
+        "name": "ClientRemoveBot",
+        "title": "Client remove bot",
+        "summary": "Remove a CPU by player identifier.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientRemoveBot"
+        }
+      },
+      "clientKick": {
+        "name": "ClientKick",
+        "title": "Client kick",
+        "summary": "Remove a lobby member.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientKick"
+        }
+      },
+      "clientStart": {
+        "name": "ClientStart",
+        "title": "Client start",
+        "summary": "Request that the host starts the configured round.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientStart"
+        }
+      },
+      "clientReturnToLobby": {
+        "name": "ClientReturnToLobby",
+        "title": "Client return to lobby",
+        "summary": "Return a completed round to its lobby.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientReturnToLobby"
+        }
+      },
+      "clientInput": {
+        "name": "ClientInput",
+        "title": "Client input",
+        "summary": "Submit ordered real-time gameplay actions.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientInput"
+        }
+      },
+      "clientTacticsTurn": {
+        "name": "ClientTacticsTurn",
+        "title": "Client Tactics turn",
+        "summary": "Submit the current Tactics turn.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientTacticsTurn"
+        }
+      },
+      "clientTacticsDraft": {
+        "name": "ClientTacticsDraft",
+        "title": "Client Tactics draft",
+        "summary": "Relay a legal in-progress Tactics draft.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientTacticsDraft"
+        }
+      },
+      "clientPong": {
+        "name": "ClientPong",
+        "title": "Client pong",
+        "summary": "Acknowledge a server heartbeat.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientPong"
+        }
+      },
+      "clientLeave": {
+        "name": "ClientLeave",
+        "title": "Client leave",
+        "summary": "Leave the room and close this membership.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientLeave"
+        }
+      },
+      "clientBotRunner": {
+        "name": "ClientBotRunner",
+        "title": "Client bot runner availability",
+        "summary": "Report whether this connection can run the room's CPU seats.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientBotRunner"
+        }
+      },
+      "clientBotPlan": {
+        "name": "ClientBotPlan",
+        "title": "Client bot plan",
+        "summary": "Send the bot runner's placement for an assigned real-time CPU seat.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientBotPlan"
+        }
+      },
+      "clientBotTacticsTurn": {
+        "name": "ClientBotTacticsTurn",
+        "title": "Client bot Tactics turn",
+        "summary": "Send the bot runner's turn for the Tactics CPU seat whose turn it is.",
+        "payload": {
+          "$ref": "#/components/schemas/ClientBotTacticsTurn"
+        }
+      },
+      "serverJoined": {
+        "name": "ServerJoined",
+        "title": "Server joined",
+        "summary": "Confirm membership, echo the client protocol version, and advertise server bounds.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerJoined"
+        }
+      },
+      "serverRoom": {
+        "name": "ServerRoom",
+        "title": "Server room",
+        "summary": "Publish updated lobby or room state.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerRoom"
+        }
+      },
+      "serverLobbyFeedback": {
+        "name": "ServerLobbyFeedback",
+        "title": "Server lobby feedback",
+        "summary": "Echo an accepted fixed lobby phrase.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerLobbyFeedback"
+        }
+      },
+      "serverStarted": {
+        "name": "ServerStarted",
+        "title": "Server started",
+        "summary": "Publish the authoritative round configuration and snapshot cadence.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerStarted"
+        }
+      },
+      "serverSnapshot": {
+        "name": "ServerSnapshot",
+        "title": "Server snapshot",
+        "summary": "Publish an authoritative real-time match snapshot and events.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerSnapshot"
+        }
+      },
+      "serverSnapshotDelta": {
+        "name": "ServerSnapshotDelta",
+        "title": "Server snapshot delta",
+        "summary": "Publish the changes since the previous broadcast snapshot, with its events.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerSnapshotDelta"
+        }
+      },
+      "serverTacticsState": {
+        "name": "ServerTacticsState",
+        "title": "Server Tactics state",
+        "summary": "Publish authoritative turn-based state, with replay only at results.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerTacticsState"
+        }
+      },
+      "serverTacticsDraft": {
+        "name": "ServerTacticsDraft",
+        "title": "Server Tactics draft",
+        "summary": "Relay the current legal draft to other room members.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerTacticsDraft"
+        }
+      },
+      "serverPing": {
+        "name": "ServerPing",
+        "title": "Server ping",
+        "summary": "Request a client heartbeat response.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerPing"
+        }
+      },
+      "serverEnded": {
+        "name": "ServerEnded",
+        "title": "Server ended",
+        "summary": "Announce the end of the current round.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerEnded"
+        }
+      },
+      "serverScoreStatus": {
+        "name": "ServerScoreStatus",
+        "title": "Server score status",
+        "summary": "Report the score submission status to its owner.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerScoreStatus"
+        }
+      },
+      "serverError": {
+        "name": "ServerError",
+        "title": "Server error",
+        "summary": "Report a room protocol or admission error.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerError"
+        }
+      },
+      "serverBotAssignment": {
+        "name": "ServerBotAssignment",
+        "title": "Server bot assignment",
+        "summary": "Hand the room's CPU seats to this connection, or release it with no seats.",
+        "payload": {
+          "$ref": "#/components/schemas/ServerBotAssignment"
+        }
+      }
+    },
+    "schemas": {
+      "BlockGeometry": {
+        "enum": [
+          "planar",
+          "projected3d"
+        ]
+      },
+      "BoardActivePiece": {
+        "description": "Falling tetromino pose in board coordinates.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/BoardPieceType"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/BoardRotation"
+          },
+          "projectedOrientation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "rotation",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "BoardArchitectCompletion": {
+        "description": "Most recently completed blueprint and its reward tick.",
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "$ref": "#/components/schemas/BoardBlueprintId"
+          },
+          "reward": {
+            "type": "integer"
+          },
+          "tick": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blueprint",
+          "reward",
+          "tick"
+        ],
+        "additionalProperties": false
+      },
+      "BoardArchitectExpiry": {
+        "description": "Most recently expired blueprint and its charged penalty tick.",
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "$ref": "#/components/schemas/BoardBlueprintId"
+          },
+          "penalty": {
+            "type": "integer"
+          },
+          "tick": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blueprint",
+          "penalty",
+          "tick"
+        ],
+        "additionalProperties": false
+      },
+      "BoardArchitectSnapshot": {
+        "description": "Current and next blueprint progress and bounded completion/expiry summary.",
+        "type": "object",
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/BoardBlueprintId"
+          },
+          "next": {
+            "$ref": "#/components/schemas/BoardBlueprintId"
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "target": {
+            "type": "integer"
+          },
+          "baseReward": {
+            "type": "integer"
+          },
+          "speedBonus": {
+            "type": "integer"
+          },
+          "maxSpeedBonus": {
+            "type": "integer"
+          },
+          "remainingTicks": {
+            "type": "integer"
+          },
+          "completed": {
+            "type": "integer"
+          },
+          "lastCompletion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardArchitectCompletion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expired": {
+            "type": "integer"
+          },
+          "lastExpiry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardArchitectExpiry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "current",
+          "next",
+          "progress",
+          "target",
+          "baseReward",
+          "speedBonus",
+          "maxSpeedBonus",
+          "remainingTicks",
+          "completed",
+          "lastCompletion",
+          "expired",
+          "lastExpiry"
+        ],
+        "additionalProperties": false
+      },
+      "BoardBlueprintId": {
+        "description": "Identifier of an Architect blueprint objective.",
+        "type": "string",
+        "enum": [
+          "foundation",
+          "tower",
+          "precision",
+          "twist",
+          "reinforcement",
+          "roofline",
+          "rhythm",
+          "momentum",
+          "lowProfile",
+          "cleanSlate"
+        ]
+      },
+      "BoardCellBuffer": {
+        "description": "Canonical padded base64 of row-major Uint8Array cells, exactly width times height bytes including hidden rows.",
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 1068,
+        "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+      },
+      "BoardChargedCell": {
+        "description": "Sparse board coordinate carrying a power and its remaining placements.",
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "power": {
+            "$ref": "#/components/schemas/BoardPowerId"
+          },
+          "placementsLeft": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "power",
+          "placementsLeft"
+        ],
+        "additionalProperties": false
+      },
+      "BoardConfig": {
+        "description": "One board and its participating player descriptors in a match configuration.",
+        "type": "object",
+        "properties": {
+          "boardId": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerDescriptor"
+            }
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/MatchBoardDimensions"
+          },
+          "clearDelayTicks": {
+            "type": "integer"
+          },
+          "powers": {
+            "description": "Enables charged pieces for the powers variant of versus war.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "boardId",
+          "players"
+        ],
+        "additionalProperties": false
+      },
+      "BoardCoordinate": {
+        "description": "Integer x and y coordinate used by pieces and board effects.",
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "BoardCosmicWarning": {
+        "description": "Current Cosmic hazard warning and its fixed target cells.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "laser",
+              "splash"
+            ]
+          },
+          "cells": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "$ref": "#/components/schemas/BoardCoordinate"
+            }
+          },
+          "fromLeft": {
+            "type": "boolean"
+          },
+          "warningTick": {
+            "type": "integer"
+          },
+          "impactTick": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "cells",
+          "fromLeft",
+          "warningTick",
+          "impactTick"
+        ],
+        "additionalProperties": false
+      },
+      "BoardEvents": {
+        "description": "Events emitted for one board during a match update.",
+        "type": "object",
+        "properties": {
+          "boardId": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "$ref": "#/components/schemas/MatchGameEvent"
+            }
+          }
+        },
+        "required": [
+          "boardId",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "BoardPieceType": {
+        "description": "One of the seven tetromino identifiers.",
+        "type": "string",
+        "enum": [
+          "I",
+          "J",
+          "L",
+          "O",
+          "S",
+          "T",
+          "Z"
+        ]
+      },
+      "BoardPilotSnapshot": {
+        "description": "Public per-pilot active piece, previews, held piece, and contribution counters.",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "lane": {
+            "type": "integer"
+          },
+          "active": {
+            "description": "Null after this pilot has no active falling piece.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardActivePiece"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ghostY": {
+            "type": "integer"
+          },
+          "hold": {
+            "description": "Null before a piece has been held.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardPieceType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holdLocked": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardQueuedPiece"
+            }
+          },
+          "activePower": {
+            "description": "Power on the falling piece, or null when uncharged.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardPowerId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holdPower": {
+            "description": "Power on the held piece, or null when uncharged.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardPowerId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stats": {
+            "$ref": "#/components/schemas/MatchPilotStats"
+          }
+        },
+        "required": [
+          "playerId",
+          "lane",
+          "active",
+          "ghostY",
+          "hold",
+          "holdLocked",
+          "next",
+          "activePower",
+          "holdPower",
+          "stats"
+        ],
+        "additionalProperties": false
+      },
+      "BoardPowerId": {
+        "description": "Identifier of a gameplay power.",
+        "type": "string",
+        "enum": [
+          "purge",
+          "dump",
+          "reverse",
+          "blackout",
+          "haste",
+          "drift",
+          "quake",
+          "cargo"
+        ]
+      },
+      "BoardQueuedPiece": {
+        "description": "Preview piece and its pending power charge, if any.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/BoardPieceType"
+          },
+          "power": {
+            "description": "Null when the preview piece is not charged.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardPowerId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "charge": {
+            "description": "Remaining charge value when the piece returns from hold.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "power"
+        ],
+        "additionalProperties": false
+      },
+      "BoardRotation": {
+        "description": "SRS rotation state, with zero as spawn orientation.",
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "BoardSnapshotPlayer": {
+        "description": "Player descriptor included in a snapshot, excluding local ownership and game config.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seat": {
+            "type": "integer"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "ping": {
+            "type": "number"
+          },
+          "bot": {
+            "$ref": "#/components/schemas/BotSpec"
+          },
+          "substituteBot": {
+            "description": "Temporary CPU control while retaining the original human descriptor.",
+            "$ref": "#/components/schemas/BotSpec"
+          },
+          "botAssisted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "seat"
+        ],
+        "additionalProperties": false
+      },
+      "BoardSnapshotView": {
+        "description": "JSON wire view of one authoritative board, its pilots, and public mode state.",
+        "type": "object",
+        "properties": {
+          "tick": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "playing",
+              "gameOver"
+            ]
+          },
+          "endReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "blockOut",
+                  "lockOut",
+                  "goalReached",
+                  "timeUp"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/MatchBoardDimensions"
+          },
+          "cells": {
+            "description": "Network encoding only; runtime snapshots retain detached Uint8Array cells.",
+            "$ref": "#/components/schemas/BoardCellBuffer"
+          },
+          "pilots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardPilotSnapshot"
+            }
+          },
+          "pendingClearRows": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "clearDelay": {
+            "type": "integer"
+          },
+          "garbageQueue": {
+            "type": "integer"
+          },
+          "onTopQueue": {
+            "type": "integer"
+          },
+          "charged": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardChargedCell"
+            }
+          },
+          "cosmicWarning": {
+            "description": "Absent outside Cosmic; null in Cosmic when no warning is scheduled.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardCosmicWarning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "architect": {
+            "$ref": "#/components/schemas/BoardArchitectSnapshot"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/MatchStats"
+          },
+          "boardId": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardSnapshotPlayer"
+            }
+          }
+        },
+        "required": [
+          "tick",
+          "status",
+          "endReason",
+          "dimensions",
+          "cells",
+          "pilots",
+          "pendingClearRows",
+          "clearDelay",
+          "garbageQueue",
+          "onTopQueue",
+          "charged",
+          "stats",
+          "boardId",
+          "players"
+        ],
+        "additionalProperties": false
+      },
+      "BotDifficulty": {
+        "enum": [
+          "easy",
+          "normal",
+          "hard",
+          "ace"
+        ]
+      },
+      "BotPlacement": {
+        "description": "Where a CPU piece should land; the shard steers toward it with the seat's own pacing.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/BoardPieceType"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/BoardRotation"
+          },
+          "orientation": {
+            "description": "Projected-3D facing at landing; only sent when the CPU may Tilt.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "x": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "y": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "fromHold": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/components/schemas/BotPlacementStep"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "rotation",
+          "x",
+          "y",
+          "fromHold"
+        ],
+        "additionalProperties": false
+      },
+      "BotPlacementPose": {
+        "type": "object",
+        "properties": {
+          "rotation": {
+            "$ref": "#/components/schemas/BoardRotation"
+          },
+          "x": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "y": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "rotation",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "BotPlacementStep": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "enum": [
+              "moveLeft",
+              "moveRight",
+              "moveDown",
+              "rotateCw",
+              "rotateCcw",
+              "rotateFlip"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/BotPlacementPose"
+          },
+          "to": {
+            "$ref": "#/components/schemas/BotPlacementPose"
+          }
+        },
+        "required": [
+          "action",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "BotPlan": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "description": "The pilot's piecesPlaced when planned; a plan never steers a later piece.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "placement": {
+            "$ref": "#/components/schemas/BotPlacement"
+          }
+        },
+        "required": [
+          "generation",
+          "placement"
+        ],
+        "additionalProperties": false
+      },
+      "BotSeatAssignment": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/BotDifficulty"
+          }
+        },
+        "required": [
+          "playerId",
+          "difficulty"
+        ],
+        "additionalProperties": false
+      },
+      "BotSpec": {
+        "description": "Serializable selection and difficulty for a CPU-controlled seat.",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Registered brain name; omission selects the default brain.",
+            "type": "string"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/BotDifficulty"
+          }
+        },
+        "required": [
+          "difficulty"
+        ],
+        "additionalProperties": false
+      },
+      "ClientAddBot": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "addBot"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/BotDifficulty"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "difficulty",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientBotPlan": {
+        "description": "A placement for one assigned real-time CPU seat. Accepted only from the room's current bot runner, for a seat in its latest assignment, during the matching round.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "botPlan"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/BotPlan"
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "playerId",
+          "plan"
+        ],
+        "additionalProperties": false
+      },
+      "ClientBotRunner": {
+        "description": "Whether this connection can run the room's CPU seats right now: the page is visible and its bot runner is ready. The shard assigns CPU work only to available connections.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "botRunner"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "ClientBotTacticsTurn": {
+        "description": "The turn an assigned Tactics CPU seat plays. Accepted only from the room's current bot runner, for the seat whose turn it is; the shard validates it like any turn.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "botTacticsTurn"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "move": {
+            "$ref": "#/components/schemas/TacticsMove"
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "playerId",
+          "move"
+        ],
+        "additionalProperties": false
+      },
+      "ClientConfigure": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "configure"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/RoomSettings"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "settings",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "input"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputAction"
+            }
+          },
+          "controlTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlType"
+            },
+            "description": "Optional attribution parallel to actions; server requires the same array length."
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "actions"
+        ],
+        "additionalProperties": false
+      },
+      "ClientJoin": {
+        "description": "First message on a connection; the server admits protocolVersion within [minProtocolVersion, serverProtocolVersion] and otherwise replies versionMismatch.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "join"
+          },
+          "protocolVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "description": "Room code; the server normalizes user-entered case and separators before lookup."
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoomJoinRole"
+          },
+          "resumeToken": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Opaque membership credential used for reconnect or explicit rejoin."
+          },
+          "resumeMatchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Match associated with the saved resume token."
+          },
+          "resumeGeneration": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Must accompany a resume token; when resuming a match it accompanies resumeMatchId."
+          },
+          "rejoin": {
+            "type": "boolean",
+            "description": "Explicit rejoin requires both resumeToken and resumeMatchId."
+          },
+          "rotationMode": {
+            "$ref": "#/components/schemas/RotationMode"
+          },
+          "clientId": {
+            "type": "string",
+            "description": "Guest device identity; mutually exclusive with accountSessionId."
+          },
+          "accountSessionId": {
+            "type": "string",
+            "description": "Account session marker; mutually exclusive with clientId."
+          }
+        },
+        "required": [
+          "type",
+          "protocolVersion",
+          "code",
+          "nickname"
+        ],
+        "additionalProperties": false
+      },
+      "ClientKick": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "kick"
+          },
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "playerId",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientLeave": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "leave"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "ClientLobbyFeedback": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "lobbyFeedback"
+          },
+          "preset": {
+            "$ref": "#/components/schemas/LobbyFeedbackPreset"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "preset",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientPong": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pong"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "ClientReady": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "ready"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "ready",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientRemoveBot": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "removeBot"
+          },
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "playerId",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientReturnToLobby": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "returnToLobby"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "type",
+          "matchId"
+        ],
+        "additionalProperties": false
+      },
+      "ClientSpectate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "spectate"
+          },
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "spectator": {
+            "type": "boolean"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "playerId",
+          "spectator",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientStart": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "start"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "accountSessionId": {
+            "type": "string",
+            "description": "Account proof supplied by a signed-in room host when starting a round."
+          }
+        },
+        "required": [
+          "type",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ClientTacticsDraft": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "tacticsDraft"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "move": {
+            "$ref": "#/components/schemas/TacticsMove"
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "move"
+        ],
+        "additionalProperties": false
+      },
+      "ClientTacticsTurn": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "tacticsTurn"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "move": {
+            "$ref": "#/components/schemas/TacticsMove"
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "move"
+        ],
+        "additionalProperties": false
+      },
+      "ControlType": {
+        "enum": [
+          "keyboard",
+          "touch",
+          "gamepad",
+          "unknown"
+        ]
+      },
+      "DeltaBoard": {
+        "type": "object",
+        "properties": {
+          "s": {
+            "$ref": "#/components/schemas/DeltaFields"
+          },
+          "x": {
+            "$ref": "#/components/schemas/DeltaRemovedFields"
+          },
+          "c": {
+            "description": "Changed cells as flat index, value pairs.",
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "st": {
+            "$ref": "#/components/schemas/DeltaShallow"
+          },
+          "ar": {
+            "$ref": "#/components/schemas/DeltaShallow"
+          },
+          "p": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "pattern": "^[0-9]{1,2}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DeltaWithStats"
+            }
+          },
+          "pl": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "pattern": "^[0-9]{1,2}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DeltaShallow"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeltaFields": {
+        "description": "Changed fields with their new values; the rebuilt snapshot is validated as a whole.",
+        "type": "object",
+        "maxProperties": 64,
+        "additionalProperties": true
+      },
+      "DeltaOutcome": {
+        "type": "object",
+        "properties": {
+          "s": {
+            "$ref": "#/components/schemas/DeltaFields"
+          },
+          "x": {
+            "$ref": "#/components/schemas/DeltaRemovedFields"
+          },
+          "r": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "pattern": "^[0-9]{1,2}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DeltaShallow"
+            }
+          },
+          "t": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "pattern": "^[0-9]{1,2}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DeltaWithStats"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeltaRemovedFields": {
+        "description": "Optional fields that no longer exist.",
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "DeltaShallow": {
+        "type": "object",
+        "properties": {
+          "s": {
+            "$ref": "#/components/schemas/DeltaFields"
+          },
+          "x": {
+            "$ref": "#/components/schemas/DeltaRemovedFields"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeltaWithStats": {
+        "type": "object",
+        "properties": {
+          "s": {
+            "$ref": "#/components/schemas/DeltaFields"
+          },
+          "x": {
+            "$ref": "#/components/schemas/DeltaRemovedFields"
+          },
+          "st": {
+            "$ref": "#/components/schemas/DeltaShallow"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GameModeId": {
+        "enum": [
+          "marathon",
+          "sprint",
+          "ultra",
+          "blitz",
+          "chill",
+          "cosmic",
+          "architect"
+        ]
+      },
+      "InputAction": {
+        "description": "One accepted real-time gameplay action.",
+        "type": "string",
+        "enum": [
+          "moveLeft",
+          "moveRight",
+          "moveDown",
+          "rotateCw",
+          "rotateCcw",
+          "rotateFlip",
+          "tilt",
+          "softDropStart",
+          "softDropStop",
+          "hardDrop",
+          "hold"
+        ]
+      },
+      "LeaderboardScope": {
+        "enum": [
+          "solo",
+          "coopStandard",
+          "coopWide",
+          "versus",
+          "war",
+          "powers",
+          "teamWar"
+        ]
+      },
+      "LobbyFeedbackPreset": {
+        "description": "Fixed lobby phrase identifier; free text is never sent.",
+        "enum": [
+          "hi",
+          "oneMoment",
+          "letsGo",
+          "goodGame",
+          "playAgain",
+          "thanks",
+          "goodLuck",
+          "lastGame",
+          "niceOne"
+        ]
+      },
+      "MatchBlueprintId": {
+        "description": "Identifier of a blueprint objective in Architect mode.",
+        "type": "string",
+        "enum": [
+          "foundation",
+          "tower",
+          "precision",
+          "twist",
+          "reinforcement",
+          "roofline",
+          "rhythm",
+          "momentum",
+          "lowProfile",
+          "cleanSlate"
+        ]
+      },
+      "MatchBoardDimensions": {
+        "description": "Full board size and the visible-row window within its hidden buffer.",
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "visibleHeight": {
+            "type": "integer"
+          },
+          "visibleTop": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "visibleHeight",
+          "visibleTop"
+        ],
+        "additionalProperties": false
+      },
+      "MatchCell": {
+        "description": "Integer x and y coordinate on a board.",
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "MatchClearCounts": {
+        "description": "Board-level counts of clears, spins, chains, holds, and fired powers.",
+        "type": "object",
+        "properties": {
+          "singles": {
+            "type": "integer"
+          },
+          "doubles": {
+            "type": "integer"
+          },
+          "triples": {
+            "type": "integer"
+          },
+          "fourLineClears": {
+            "type": "integer"
+          },
+          "tSpins": {
+            "description": "All recognized T-spins, including minis and spins without a line clear.",
+            "type": "integer"
+          },
+          "tSpinSingles": {
+            "type": "integer"
+          },
+          "tSpinDoubles": {
+            "type": "integer"
+          },
+          "tSpinTriples": {
+            "type": "integer"
+          },
+          "perfectClears": {
+            "type": "integer"
+          },
+          "maxCombo": {
+            "type": "integer"
+          },
+          "backToBackChain": {
+            "type": "integer"
+          },
+          "maxBackToBack": {
+            "type": "integer"
+          },
+          "holds": {
+            "type": "integer"
+          },
+          "powersFired": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "singles",
+          "doubles",
+          "triples",
+          "fourLineClears",
+          "tSpins",
+          "tSpinSingles",
+          "tSpinDoubles",
+          "tSpinTriples",
+          "perfectClears",
+          "maxCombo",
+          "backToBackChain",
+          "maxBackToBack",
+          "holds",
+          "powersFired"
+        ],
+        "additionalProperties": false
+      },
+      "MatchConfig": {
+        "description": "Deterministic match setup shared by the host, replay, and participants.",
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "matchMode": {
+            "$ref": "#/components/schemas/MatchMode"
+          },
+          "gameMode": {
+            "$ref": "#/components/schemas/GameModeId"
+          },
+          "seed": {
+            "description": "Shared match seed; online started messages mask this value to zero.",
+            "type": "integer"
+          },
+          "blockGeometry": {
+            "description": "Match-wide piece geometry; omission preserves legacy planar play.",
+            "$ref": "#/components/schemas/BlockGeometry"
+          },
+          "boards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardConfig"
+            }
+          },
+          "chillLevel": {
+            "type": "integer"
+          },
+          "maxDurationTicks": {
+            "type": "integer"
+          },
+          "timeCapTicks": {
+            "description": "Versus Marathon only; ends the match at this tick with survivors ranked first.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "dailyChallengeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "matchId",
+          "matchMode",
+          "gameMode",
+          "seed",
+          "boards"
+        ],
+        "additionalProperties": false
+      },
+      "MatchCosmicWarning": {
+        "description": "Public fixed-cell warning for an upcoming Cosmic hazard.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "laser",
+              "splash"
+            ]
+          },
+          "cells": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "$ref": "#/components/schemas/MatchCell"
+            }
+          },
+          "fromLeft": {
+            "type": "boolean"
+          },
+          "warningTick": {
+            "type": "integer"
+          },
+          "impactTick": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "cells",
+          "fromLeft",
+          "warningTick",
+          "impactTick"
+        ],
+        "additionalProperties": false
+      },
+      "MatchGameConfig": {
+        "description": "Per-player simulation settings preserved in match replays.",
+        "type": "object",
+        "properties": {
+          "softDropMultiplier": {
+            "type": "number"
+          },
+          "rotationMode": {
+            "$ref": "#/components/schemas/RotationMode"
+          }
+        },
+        "required": [
+          "softDropMultiplier"
+        ],
+        "additionalProperties": false
+      },
+      "MatchGameEvent": {
+        "description": "One reducer event, discriminated by its event kind.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "spawn"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "piece": {
+                "$ref": "#/components/schemas/MatchPieceType"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "piece"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "move"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "playerId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "rotate"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kicked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "kicked"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "hold"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "piece": {
+                "$ref": "#/components/schemas/MatchPieceType"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "piece"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "softDrop"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cells": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "cells"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "hardDrop"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "distance": {
+                "type": "integer"
+              },
+              "cells": {
+                "type": "array",
+                "x-readonly": true,
+                "items": {
+                  "$ref": "#/components/schemas/MatchCell"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "distance",
+              "cells"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "lock"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cells": {
+                "type": "array",
+                "x-readonly": true,
+                "items": {
+                  "$ref": "#/components/schemas/MatchCell"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "cells"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "lineClear"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rows": {
+                "type": "array",
+                "x-readonly": true,
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "tSpin": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "mini",
+                  "full"
+                ]
+              },
+              "backToBack": {
+                "type": "boolean"
+              },
+              "combo": {
+                "type": "integer"
+              },
+              "perfectClear": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "rows",
+              "tSpin",
+              "backToBack",
+              "combo",
+              "perfectClear"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "levelUp"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "level": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "level"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "milestone"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "milestone": {
+                "type": "string",
+                "enum": [
+                  "half",
+                  "final"
+                ]
+              },
+              "progress": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "milestone",
+              "progress"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "garbage"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lines": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "lines"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "cosmicWarning"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "shot": {
+                "$ref": "#/components/schemas/MatchCosmicWarning"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "shot"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "cosmicImpact"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "shot": {
+                "$ref": "#/components/schemas/MatchCosmicWarning"
+              },
+              "cells": {
+                "type": "array",
+                "x-readonly": true,
+                "items": {
+                  "$ref": "#/components/schemas/MatchCell"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "shot",
+              "cells"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "blueprintComplete"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "blueprint": {
+                "$ref": "#/components/schemas/MatchBlueprintId"
+              },
+              "reward": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "blueprint",
+              "reward"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "blueprintExpired"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "blueprint": {
+                "$ref": "#/components/schemas/MatchBlueprintId"
+              },
+              "penalty": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "blueprint",
+              "penalty"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "powerFired"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "power": {
+                "$ref": "#/components/schemas/MatchPowerId"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "power"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "powerFaded"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "power": {
+                "$ref": "#/components/schemas/MatchPowerId"
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "power"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "gameOver"
+              },
+              "playerId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayerId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "blockOut",
+                  "lockOut",
+                  "goalReached",
+                  "timeUp"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "playerId",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind"
+        },
+        "type": "object"
+      },
+      "MatchMode": {
+        "enum": [
+          "solo",
+          "coop",
+          "versus",
+          "versusWar",
+          "teamWar"
+        ]
+      },
+      "MatchOutcome": {
+        "description": "Current completion, winner, player results, and optional team standings.",
+        "type": "object",
+        "properties": {
+          "finished": {
+            "type": "boolean"
+          },
+          "winnerId": {
+            "description": "Null when the rules have no single winning player.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayerId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchPlayerResult"
+            }
+          },
+          "winnerTeamId": {
+            "description": "Team winner when team standings apply; null represents a draw.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchTeamResult"
+            }
+          }
+        },
+        "required": [
+          "finished",
+          "winnerId",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "MatchPieceType": {
+        "description": "One of the seven tetromino identifiers.",
+        "type": "string",
+        "enum": [
+          "I",
+          "J",
+          "L",
+          "O",
+          "S",
+          "T",
+          "Z"
+        ]
+      },
+      "MatchPilotStats": {
+        "description": "Score and placement counters attributed to one pilot.",
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer"
+          },
+          "lines": {
+            "type": "integer"
+          },
+          "piecesPlaced": {
+            "type": "integer"
+          },
+          "attackSent": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "score",
+          "lines",
+          "piecesPlaced",
+          "attackSent"
+        ],
+        "additionalProperties": false
+      },
+      "MatchPlayerResult": {
+        "description": "One player's final rank and board result, including elimination versus completion.",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "boardId": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "lines": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "piecesPlaced": {
+            "type": "integer"
+          },
+          "attackSent": {
+            "type": "integer"
+          },
+          "garbageSent": {
+            "type": "integer"
+          },
+          "garbageReceived": {
+            "type": "integer"
+          },
+          "elapsedTicks": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "playing",
+              "gameOver"
+            ]
+          },
+          "endReason": {
+            "description": "Null while the player has no terminal reason.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "blockOut",
+                  "lockOut",
+                  "goalReached",
+                  "timeUp"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clears": {
+            "$ref": "#/components/schemas/MatchClearCounts"
+          },
+          "survived": {
+            "type": "boolean"
+          },
+          "eliminated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "playerId",
+          "name",
+          "boardId",
+          "rank",
+          "score",
+          "lines",
+          "level",
+          "piecesPlaced",
+          "attackSent",
+          "garbageSent",
+          "garbageReceived",
+          "elapsedTicks",
+          "status",
+          "endReason",
+          "clears",
+          "survived",
+          "eliminated"
+        ],
+        "additionalProperties": false
+      },
+      "MatchPowerId": {
+        "description": "Identifier of a gameplay power.",
+        "type": "string",
+        "enum": [
+          "purge",
+          "dump",
+          "reverse",
+          "blackout",
+          "haste",
+          "drift",
+          "quake",
+          "cargo"
+        ]
+      },
+      "MatchSnapshot": {
+        "description": "Authoritative match state published at a simulation tick.",
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "matchMode": {
+            "$ref": "#/components/schemas/MatchMode"
+          },
+          "gameMode": {
+            "$ref": "#/components/schemas/GameModeId"
+          },
+          "blockGeometry": {
+            "$ref": "#/components/schemas/BlockGeometry"
+          },
+          "tick": {
+            "type": "integer"
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "boards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardSnapshotView"
+            }
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/MatchOutcome"
+          }
+        },
+        "required": [
+          "matchId",
+          "matchMode",
+          "gameMode",
+          "tick",
+          "finished",
+          "boards",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "MatchStats": {
+        "description": "Board totals and clear counters exposed by a live snapshot or result.",
+        "type": "object",
+        "properties": {
+          "singles": {
+            "type": "integer"
+          },
+          "doubles": {
+            "type": "integer"
+          },
+          "triples": {
+            "type": "integer"
+          },
+          "fourLineClears": {
+            "type": "integer"
+          },
+          "tSpins": {
+            "type": "integer"
+          },
+          "tSpinSingles": {
+            "type": "integer"
+          },
+          "tSpinDoubles": {
+            "type": "integer"
+          },
+          "tSpinTriples": {
+            "type": "integer"
+          },
+          "perfectClears": {
+            "type": "integer"
+          },
+          "maxCombo": {
+            "type": "integer"
+          },
+          "backToBackChain": {
+            "type": "integer"
+          },
+          "maxBackToBack": {
+            "type": "integer"
+          },
+          "holds": {
+            "type": "integer"
+          },
+          "powersFired": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "lines": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "piecesPlaced": {
+            "type": "integer"
+          },
+          "combo": {
+            "description": "Negative one means there is no active clear chain.",
+            "type": "integer"
+          },
+          "backToBack": {
+            "type": "boolean"
+          },
+          "attackSent": {
+            "type": "integer"
+          },
+          "garbageSent": {
+            "description": "Garbage rows routed to opponents after cancelling pending attacks.",
+            "type": "integer"
+          },
+          "garbageReceived": {
+            "description": "All incoming garbage rows, including cancelled or waiting rows.",
+            "type": "integer"
+          },
+          "elapsedTicks": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "singles",
+          "doubles",
+          "triples",
+          "fourLineClears",
+          "tSpins",
+          "tSpinSingles",
+          "tSpinDoubles",
+          "tSpinTriples",
+          "perfectClears",
+          "maxCombo",
+          "backToBackChain",
+          "maxBackToBack",
+          "holds",
+          "powersFired",
+          "score",
+          "lines",
+          "level",
+          "piecesPlaced",
+          "combo",
+          "backToBack",
+          "attackSent",
+          "garbageSent",
+          "garbageReceived",
+          "elapsedTicks"
+        ],
+        "additionalProperties": false
+      },
+      "MatchTeamResult": {
+        "description": "One team's final board rank and shared-board result.",
+        "type": "object",
+        "properties": {
+          "boardId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/MatchStats"
+          },
+          "survived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "boardId",
+          "name",
+          "rank",
+          "stats",
+          "survived"
+        ],
+        "additionalProperties": false
+      },
+      "PlayerDescriptor": {
+        "description": "Match configuration for one human, CPU, or temporarily substituted seat.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "local": {
+            "description": "Whether this seat takes input from the local device.",
+            "type": "boolean"
+          },
+          "seat": {
+            "description": "Stable control-layout seat, independent of displayed position.",
+            "type": "integer"
+          },
+          "connected": {
+            "description": "False while an online player's socket is disconnected.",
+            "type": "boolean"
+          },
+          "ping": {
+            "description": "Online round-trip time in milliseconds.",
+            "type": "number"
+          },
+          "bot": {
+            "$ref": "#/components/schemas/BotSpec"
+          },
+          "substituteBot": {
+            "description": "Temporary CPU control while retaining the original human descriptor.",
+            "$ref": "#/components/schemas/BotSpec"
+          },
+          "botAssisted": {
+            "description": "True when temporary CPU control has assisted this seat.",
+            "type": "boolean"
+          },
+          "config": {
+            "$ref": "#/components/schemas/MatchGameConfig"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "local",
+          "seat"
+        ],
+        "additionalProperties": false
+      },
+      "PlayerId": {
+        "description": "Public seat identity such as p1 or s1, never a private device or account id.",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "RoomEligibleLeaderboard": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "eligible"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/LeaderboardScope"
+          },
+          "recipientId": {
+            "$ref": "#/components/schemas/RoomLeaderboardRecipientId",
+            "description": "Public player identifier that owns the leaderboard result."
+          }
+        },
+        "required": [
+          "state",
+          "scope",
+          "recipientId"
+        ],
+        "additionalProperties": false
+      },
+      "RoomErrorCode": {
+        "enum": [
+          "roomNotFound",
+          "roomFull",
+          "spectatorsFull",
+          "roomStarted",
+          "notHost",
+          "badNickname",
+          "badRequest",
+          "wrongShard",
+          "tooManyRequests",
+          "notReady",
+          "staleRound",
+          "versionMismatch",
+          "authenticationRequired",
+          "authenticationUnavailable",
+          "resumeUnavailable",
+          "membershipReplaced",
+          "kicked"
+        ]
+      },
+      "RoomJoinRole": {
+        "enum": [
+          "player",
+          "spectator"
+        ]
+      },
+      "RoomLeaderboardEligibility": {
+        "description": "Whether the room's original score recipient can submit a ranked result.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RoomEligibleLeaderboard"
+          },
+          {
+            "$ref": "#/components/schemas/RoomUnrankedLeaderboard"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "state"
+        },
+        "type": "object"
+      },
+      "RoomLeaderboardRecipientId": {
+        "description": "Eligible score recipient id accepted by the room eligibility parser.",
+        "type": "string",
+        "pattern": "^(?:p[1-6]|s[1-9][0-9]{0,9})$"
+      },
+      "RoomPhase": {
+        "enum": [
+          "lobby",
+          "playing",
+          "results"
+        ]
+      },
+      "RoomPlayer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "True when the name is a signed-in account's gamer tag; absent for guests and CPUs."
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "connected": {
+            "type": "boolean",
+            "description": "False while disconnected; the player retains their seat and board."
+          },
+          "host": {
+            "type": "boolean"
+          },
+          "spectator": {
+            "type": "boolean",
+            "description": "Spectators have no playing seat, board, or gameplay input."
+          },
+          "bot": {
+            "$ref": "#/components/schemas/BotSpec",
+            "description": "Present when this seat is controlled by a configured CPU."
+          },
+          "substituteBot": {
+            "$ref": "#/components/schemas/BotSpec",
+            "description": "Present while a CPU temporarily controls an absent human's seat."
+          },
+          "botAssisted": {
+            "type": "boolean"
+          },
+          "ping": {
+            "description": "Round-trip time in milliseconds, or null before the first exchange.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "ready",
+          "connected",
+          "host",
+          "spectator",
+          "ping"
+        ],
+        "additionalProperties": false
+      },
+      "RoomSettings": {
+        "description": "Room configuration; Tactics rooms retain the ordinary real-time fields as placeholders.",
+        "type": "object",
+        "properties": {
+          "matchMode": {
+            "$ref": "#/components/schemas/MatchMode"
+          },
+          "gameMode": {
+            "$ref": "#/components/schemas/GameModeId"
+          },
+          "blockGeometry": {
+            "$ref": "#/components/schemas/BlockGeometry"
+          },
+          "playerLimit": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 6
+          },
+          "chillLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Present only for Chill rooms."
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "powers": {
+            "type": "boolean"
+          },
+          "teamOrder": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "description": "Four-seat permutation used by Team War."
+          },
+          "tactics": {
+            "$ref": "#/components/schemas/TacticsRoomSettings",
+            "description": "Present for turn-based Tactics rooms."
+          }
+        },
+        "required": [
+          "matchMode",
+          "gameMode",
+          "extended",
+          "powers"
+        ],
+        "additionalProperties": false
+      },
+      "RoomState": {
+        "description": "Full room state sent to admitted players and spectators.",
+        "type": "object",
+        "properties": {
+          "matchMode": {
+            "$ref": "#/components/schemas/MatchMode"
+          },
+          "gameMode": {
+            "$ref": "#/components/schemas/GameModeId"
+          },
+          "blockGeometry": {
+            "$ref": "#/components/schemas/BlockGeometry"
+          },
+          "playerLimit": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 6
+          },
+          "chillLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "powers": {
+            "type": "boolean"
+          },
+          "teamOrder": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "tactics": {
+            "$ref": "#/components/schemas/TacticsRoomSettings"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/RoomVisibility"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomPlayer"
+            }
+          },
+          "started": {
+            "type": "boolean"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/RoomPhase"
+          },
+          "roundId": {
+            "description": "Active or completed round identifier, null after returning to the lobby.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxPlayers": {
+            "type": "integer"
+          },
+          "maxSpectators": {
+            "type": "integer"
+          },
+          "maintenance": {
+            "type": "boolean",
+            "description": "The room is held for a planned handover; new commands must wait."
+          },
+          "botAssisted": {
+            "type": "boolean"
+          },
+          "leaderboardEligibility": {
+            "$ref": "#/components/schemas/RoomLeaderboardEligibility"
+          },
+          "tournament": {
+            "$ref": "#/components/schemas/RoomTournament"
+          }
+        },
+        "required": [
+          "matchMode",
+          "gameMode",
+          "extended",
+          "powers",
+          "code",
+          "visibility",
+          "name",
+          "players",
+          "started",
+          "phase",
+          "roundId",
+          "lobbyRevision",
+          "maxPlayers",
+          "maxSpectators"
+        ],
+        "additionalProperties": false
+      },
+      "RoomTournament": {
+        "description": "Present when a room hosts one scheduled tournament match.",
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "$ref": "#/components/schemas/TournamentId"
+          },
+          "matchId": {
+            "type": "string",
+            "pattern": "^r[1-6]m[0-9]{1,2}$"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "rounds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "bestOf": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "wins": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "games": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "watchable": {
+            "type": "boolean"
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "nextGameAt": {
+            "$ref": "#/components/schemas/TournamentTimestamp"
+          },
+          "gameStartsAt": {
+            "description": "When the current game's start countdown ends and the simulation begins; input is ignored until then.",
+            "$ref": "#/components/schemas/TournamentTimestamp"
+          }
+        },
+        "required": [
+          "tournamentId",
+          "matchId",
+          "round",
+          "rounds",
+          "bestOf",
+          "wins",
+          "games",
+          "watchable",
+          "finished"
+        ],
+        "additionalProperties": false
+      },
+      "RoomUnrankedLeaderboard": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "unranked"
+          },
+          "reason": {
+            "enum": [
+              "configuration",
+              "hostAccount",
+              "substitute"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "RoomVisibility": {
+        "enum": [
+          "private",
+          "public"
+        ]
+      },
+      "RotationMode": {
+        "enum": [
+          "srs",
+          "stable"
+        ]
+      },
+      "ScoreFailureCode": {
+        "enum": [
+          "SCORE_NETWORK",
+          "SCORE_REQUEST_TIMEOUT",
+          "SCORE_RESPONSE_INVALID",
+          "SCORE_RATE_LIMITED",
+          "SCORE_QUEUE_BUSY",
+          "SCORE_SERVICE_UNAVAILABLE",
+          "SCORE_STORE_UNAVAILABLE",
+          "SCORE_VERIFY_TIMEOUT",
+          "SCORE_PAYLOAD_INVALID",
+          "SCORE_PAYLOAD_TOO_LARGE",
+          "SCORE_BAD_JSON",
+          "SCORE_BAD_ENCODING",
+          "SCORE_BAD_CONTENT_TYPE",
+          "SCORE_REPLAY_INVALID",
+          "SCORE_REPLAY_UNFINISHED",
+          "SCORE_REPLAY_UNAVAILABLE",
+          "SCORE_FORBIDDEN",
+          "SCORE_HTTP_REJECTED",
+          "SCORE_INVALID",
+          "SCORE_AUTH_REQUIRED",
+          "SCORE_DAILY_CLOSED",
+          "SCORE_DAILY_UNAVAILABLE",
+          "SCORE_REPLAY_IMPLAUSIBLE",
+          "SCORE_TICKET_REQUIRED",
+          "SCORE_TICKET_INVALID",
+          "SCORE_TICKET_TIMING"
+        ]
+      },
+      "ScoreSubmissionCancelledStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "cancelled"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreSubmissionIdleStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "idle"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreSubmissionLocalStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "local"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreSubmissionResultStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "result"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SubmitResult"
+          },
+          "attempt": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "state",
+          "result"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreSubmissionStatus": {
+        "description": "Progress and terminal state reported by the score uploader.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ScoreSubmissionIdleStatus"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreSubmissionLocalStatus"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreSubmissionUnavailableStatus"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreSubmissionSubmittingStatus"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreSubmissionResultStatus"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreSubmissionUnknownStatus"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreSubmissionCancelledStatus"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "state"
+        },
+        "type": "object"
+      },
+      "ScoreSubmissionSubmittingStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "submitting"
+          },
+          "attempt": {
+            "type": "number"
+          },
+          "retryInMs": {
+            "type": "number"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ScoreFailureCode"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreSubmissionUnavailableStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "unavailable"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreSubmissionUnknownStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "unknown"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ScoreFailureCode"
+          },
+          "attempt": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreVerificationPending": {
+        "description": "Present only while an upload sent with Prefer: respond-async is still being verified. Such a result is not accepted, has rank null and no reason or code; poll the same shard with the id.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Opaque, owner-bound verification job id.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{22}$"
+          },
+          "pollAfterMs": {
+            "description": "Suggested delay before the next status read.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          }
+        },
+        "required": [
+          "id",
+          "pollAfterMs"
+        ],
+        "additionalProperties": false
+      },
+      "ServerBotAssignment": {
+        "description": "Sent only to the connection chosen to run the room's CPU seats: every configured CPU and every temporary stand-in of the given round, at the difficulty to plan for. An empty seat list releases the connection. The shard never searches for CPU moves itself; without a runner CPU seats idle.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "botAssignment"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "seats": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/BotSeatAssignment"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "seats"
+        ],
+        "additionalProperties": false
+      },
+      "ServerEnded": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "ended"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "type",
+          "matchId"
+        ],
+        "additionalProperties": false
+      },
+      "ServerError": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "error"
+          },
+          "code": {
+            "$ref": "#/components/schemas/RoomErrorCode"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ServerJoined": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "joined"
+          },
+          "protocolVersion": {
+            "type": "integer",
+            "description": "Echoes the protocol version the client joined with, which the server accepted."
+          },
+          "serverProtocolVersion": {
+            "type": "integer",
+            "description": "Newest protocol version this server speaks."
+          },
+          "minProtocolVersion": {
+            "type": "integer",
+            "description": "Oldest protocol version this server still accepts."
+          },
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "resumeToken": {
+            "type": "string"
+          },
+          "resumeGeneration": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomState"
+          }
+        },
+        "required": [
+          "type",
+          "protocolVersion",
+          "serverProtocolVersion",
+          "minProtocolVersion",
+          "playerId",
+          "resumeToken",
+          "room"
+        ],
+        "additionalProperties": false
+      },
+      "ServerLobbyFeedback": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "lobbyFeedback"
+          },
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "preset": {
+            "$ref": "#/components/schemas/LobbyFeedbackPreset"
+          },
+          "lobbyRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "type",
+          "playerId",
+          "preset",
+          "lobbyRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ServerPing": {
+        "description": "Server heartbeat; clients answer with a pong carrying the same id.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "ping"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "ServerRoom": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "room"
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomState"
+          }
+        },
+        "required": [
+          "type",
+          "room"
+        ],
+        "additionalProperties": false
+      },
+      "ServerScoreStatus": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "scoreStatus"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScoreSubmissionStatus"
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ServerSnapshot": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "snapshot"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/MatchSnapshot"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardEvents"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "snapshot",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "ServerSnapshotDelta": {
+        "description": "Changes since the previous broadcast snapshot of the same match, with the events since it. A full snapshot follows at least once a second; a delta whose base does not match is ignored.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "snapshotDelta"
+          },
+          "delta": {
+            "$ref": "#/components/schemas/SnapshotDelta"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardEvents"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "delta",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "ServerStarted": {
+        "description": "The server masks config.seed to 0 before broadcasting the started configuration.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "started"
+          },
+          "config": {
+            "$ref": "#/components/schemas/MatchConfig"
+          },
+          "snapshotHz": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 20,
+            "description": "Snapshot publication cadence in Hz; the match simulation itself runs at 60 Hz."
+          },
+          "leaderboardEligibility": {
+            "$ref": "#/components/schemas/RoomLeaderboardEligibility"
+          }
+        },
+        "required": [
+          "type",
+          "config",
+          "snapshotHz"
+        ],
+        "additionalProperties": false
+      },
+      "ServerTacticsDraft": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "tacticsDraft"
+          },
+          "matchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "move": {
+            "$ref": "#/components/schemas/TacticsMove"
+          }
+        },
+        "required": [
+          "type",
+          "matchId",
+          "move"
+        ],
+        "additionalProperties": false
+      },
+      "ServerTacticsState": {
+        "description": "Tactics replay is omitted during play and included only in the results state.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "tacticsState"
+          },
+          "state": {
+            "$ref": "#/components/schemas/TacticsRoundState"
+          }
+        },
+        "required": [
+          "type",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "SnapshotDelta": {
+        "description": "Changes from the previous broadcast snapshot (baseTick) to tick. Clock fields (board ticks and elapsedTicks) advance by the tick difference and are listed only when they did not.",
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "baseTick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "s": {
+            "$ref": "#/components/schemas/DeltaFields"
+          },
+          "x": {
+            "$ref": "#/components/schemas/DeltaRemovedFields"
+          },
+          "b": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "pattern": "^[0-9]{1,2}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DeltaBoard"
+            }
+          },
+          "o": {
+            "$ref": "#/components/schemas/DeltaOutcome"
+          }
+        },
+        "required": [
+          "matchId",
+          "baseTick",
+          "tick"
+        ],
+        "additionalProperties": false
+      },
+      "SubmitRejection": {
+        "enum": [
+          "invalid",
+          "duplicate",
+          "ineligible",
+          "belowCutoff",
+          "notBetter",
+          "busy",
+          "tooManyRequests"
+        ]
+      },
+      "SubmitResult": {
+        "description": "Score operation result. accepted results have a nullable rank; rejected results have rank null. The accepted/reason/code relationships are validated by isSubmitResult in code.",
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "rank": {
+            "description": "Ordinary boards cap this at 200 (checked in code); Daily personal ranks can be higher.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SubmitRejection"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ScoreFailureCode"
+          },
+          "retryAfterMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "verification": {
+            "$ref": "#/components/schemas/ScoreVerificationPending"
+          }
+        },
+        "required": [
+          "accepted",
+          "rank"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsCell": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsGameStats": {
+        "type": "object",
+        "properties": {
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TacticsPlayerStats"
+            }
+          },
+          "hottest": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "players",
+          "hottest"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsLastTurn": {
+        "type": "object",
+        "properties": {
+          "move": {
+            "$ref": "#/components/schemas/TacticsMove"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/TacticsOutcome"
+          },
+          "heatBefore": {
+            "type": "number"
+          },
+          "byCpu": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "move",
+          "outcome",
+          "heatBefore"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsLength": {
+        "enum": [
+          "quick",
+          "standard",
+          "long"
+        ]
+      },
+      "TacticsMove": {
+        "description": "Turn or draft submitted by the current player; the server measures elapsed seconds.",
+        "type": "object",
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pick": {
+            "type": "integer"
+          },
+          "fromHold": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TacticsStep"
+            },
+            "maxItems": 128
+          },
+          "burn": {
+            "type": "boolean"
+          },
+          "blow": {
+            "type": "boolean",
+            "description": "Blow instead of build; never together with burn."
+          }
+        },
+        "required": [
+          "turn",
+          "pick",
+          "fromHold",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsOutcome": {
+        "type": "object",
+        "properties": {
+          "player": {
+            "type": "number"
+          },
+          "piece": {
+            "$ref": "#/components/schemas/TacticsPieceType"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TacticsCell"
+            }
+          },
+          "clearedRows": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "tSpin": {
+            "$ref": "#/components/schemas/TacticsTSpin"
+          },
+          "bonus": {
+            "type": "number"
+          },
+          "heat": {
+            "type": "number"
+          },
+          "timePenalty": {
+            "type": "number"
+          },
+          "speedBonus": {
+            "type": "number"
+          },
+          "potWon": {
+            "type": "number"
+          },
+          "newHoles": {
+            "type": "number"
+          },
+          "holeTax": {
+            "type": "number"
+          },
+          "perfectClear": {
+            "type": "boolean"
+          },
+          "awards": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "overflow": {
+            "type": "boolean"
+          },
+          "burn": {
+            "type": "boolean"
+          },
+          "burned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TacticsCell"
+            }
+          },
+          "opened": {
+            "type": "number",
+            "description": "Columns a burn left with fewer covered holes; any pays the opening bonus instead of the burn cost."
+          },
+          "blow": {
+            "type": "boolean"
+          },
+          "pushed": {
+            "type": "number",
+            "description": "Blocks a blow moved, knocked-out ones included."
+          },
+          "knocked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TacticsCell"
+            }
+          },
+          "blowBonus": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "player",
+          "piece",
+          "cells",
+          "clearedRows",
+          "tSpin",
+          "bonus",
+          "heat",
+          "timePenalty",
+          "speedBonus",
+          "potWon",
+          "newHoles",
+          "holeTax",
+          "perfectClear",
+          "awards",
+          "overflow",
+          "burn",
+          "burned",
+          "opened",
+          "blow",
+          "pushed",
+          "knocked",
+          "blowBonus"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsPieceType": {
+        "enum": [
+          "I",
+          "J",
+          "L",
+          "O",
+          "S",
+          "T",
+          "Z"
+        ]
+      },
+      "TacticsPlayerStats": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "number"
+          },
+          "clears": {
+            "type": "number"
+          },
+          "bestTurn": {
+            "type": "number"
+          },
+          "tSpins": {
+            "type": "number"
+          },
+          "perfectClears": {
+            "type": "number"
+          },
+          "timeLost": {
+            "type": "number"
+          },
+          "speedBonus": {
+            "type": "number"
+          },
+          "overflows": {
+            "type": "number"
+          },
+          "burns": {
+            "type": "number"
+          },
+          "blocksBurned": {
+            "type": "number"
+          },
+          "potWon": {
+            "type": "number"
+          },
+          "holeTax": {
+            "type": "number"
+          },
+          "burnLoss": {
+            "type": "number",
+            "description": "Points this player paid for their own burns that opened no column."
+          },
+          "columnsOpened": {
+            "type": "number"
+          },
+          "blows": {
+            "type": "number"
+          },
+          "blocksPushed": {
+            "type": "number"
+          },
+          "blocksKnocked": {
+            "type": "number"
+          },
+          "blowBonus": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lines",
+          "clears",
+          "bestTurn",
+          "tSpins",
+          "perfectClears",
+          "timeLost",
+          "speedBonus",
+          "overflows",
+          "burns",
+          "blocksBurned",
+          "potWon",
+          "holeTax",
+          "burnLoss",
+          "columnsOpened",
+          "blows",
+          "blocksPushed",
+          "blocksKnocked",
+          "blowBonus"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsReplay": {
+        "description": "Full Tactics configuration and ordered turns, published only at results.",
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/TacticsReplayConfig"
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TacticsTurn"
+            },
+            "description": "Ordered turns; the maximum count is players multiplied by piecesPerPlayer."
+          }
+        },
+        "required": [
+          "config",
+          "turns"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsReplayConfig": {
+        "description": "Full deterministic game configuration; unlike the live view, the replay includes its seed.",
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "players": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 6
+          },
+          "piecesPerPlayer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "firstPlayer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "rotationMode": {
+            "$ref": "#/components/schemas/RotationMode"
+          },
+          "blockGeometry": {
+            "$ref": "#/components/schemas/BlockGeometry"
+          }
+        },
+        "required": [
+          "seed",
+          "players",
+          "piecesPerPlayer",
+          "firstPlayer",
+          "rotationMode"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsRoomSettings": {
+        "description": "Length selection for a Tactics room; real-time room fields remain placeholders.",
+        "type": "object",
+        "properties": {
+          "length": {
+            "$ref": "#/components/schemas/TacticsLength"
+          },
+          "advanced": {
+            "type": "boolean",
+            "description": "Hides the points and dynamics previews while steering; omitted means false."
+          }
+        },
+        "required": [
+          "length"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsRoundState": {
+        "description": "Current public round state; replay is included only once the game reaches results.",
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "view": {
+            "$ref": "#/components/schemas/TacticsWireView"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TacticsSeat"
+            }
+          },
+          "remainingMs": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "last": {
+            "$ref": "#/components/schemas/TacticsLastTurn"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/TacticsGameStats"
+          },
+          "replay": {
+            "$ref": "#/components/schemas/TacticsReplay"
+          }
+        },
+        "required": [
+          "matchId",
+          "view",
+          "seats",
+          "remainingMs"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsSeat": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "$ref": "#/components/schemas/PlayerId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bot": {
+            "$ref": "#/components/schemas/BotDifficulty"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "substitute": {
+            "type": "boolean",
+            "description": "True while a Normal CPU is taking this absent human's turns."
+          }
+        },
+        "required": [
+          "playerId",
+          "name",
+          "connected",
+          "substitute"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsStep": {
+        "enum": [
+          "left",
+          "right",
+          "down",
+          "cw",
+          "ccw",
+          "flip",
+          "tilt"
+        ]
+      },
+      "TacticsTSpin": {
+        "enum": [
+          "none",
+          "mini",
+          "full"
+        ]
+      },
+      "TacticsTurn": {
+        "type": "object",
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pick": {
+            "type": "integer"
+          },
+          "fromHold": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "$ref": "#/components/schemas/TacticsStep"
+            },
+            "maxItems": 128
+          },
+          "burn": {
+            "type": "boolean"
+          },
+          "blow": {
+            "type": "boolean"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Whole server-measured seconds; absent denotes an untimed local turn."
+          }
+        },
+        "required": [
+          "turn",
+          "pick",
+          "fromHold",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsWireConfig": {
+        "type": "object",
+        "properties": {
+          "players": {
+            "type": "integer",
+            "x-readonly": true,
+            "minimum": 2,
+            "maximum": 6
+          },
+          "piecesPerPlayer": {
+            "type": "integer",
+            "x-readonly": true
+          },
+          "firstPlayer": {
+            "type": "integer",
+            "x-readonly": true,
+            "description": "Must be less than players; replay parsing validates this cross-field rule."
+          },
+          "rotationMode": {
+            "$ref": "#/components/schemas/RotationMode",
+            "x-readonly": true
+          },
+          "blockGeometry": {
+            "$ref": "#/components/schemas/BlockGeometry",
+            "x-readonly": true
+          }
+        },
+        "required": [
+          "players",
+          "piecesPerPlayer",
+          "firstPlayer",
+          "rotationMode"
+        ],
+        "additionalProperties": false
+      },
+      "TacticsWireView": {
+        "description": "Public Tactics view; the seed and bag order are omitted and grid bytes are sent as cells.",
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/TacticsWireConfig",
+            "x-readonly": true
+          },
+          "market": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "$ref": "#/components/schemas/TacticsPieceType"
+            }
+          },
+          "holds": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "$ref": "#/components/schemas/TacticsPieceType"
+            }
+          },
+          "scores": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "type": "number"
+            }
+          },
+          "lines": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "type": "number"
+            }
+          },
+          "turn": {
+            "type": "number",
+            "x-readonly": true
+          },
+          "heat": {
+            "type": "number",
+            "x-readonly": true
+          },
+          "pot": {
+            "type": "number",
+            "x-readonly": true
+          },
+          "bagRemaining": {
+            "type": "array",
+            "x-readonly": true,
+            "items": {
+              "$ref": "#/components/schemas/TacticsPieceType"
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          }
+        },
+        "required": [
+          "config",
+          "market",
+          "holds",
+          "scores",
+          "lines",
+          "turn",
+          "heat",
+          "pot",
+          "bagRemaining",
+          "cells"
+        ],
+        "additionalProperties": false
+      },
+      "TournamentId": {
+        "type": "string",
+        "pattern": "^tournament:[0-9]{4}-[0-9]{2}-[0-9]{2}:(est22|jst|jst22|utc|utc22|est)$"
+      },
+      "TournamentTimestamp": {
+        "description": "Unix timestamp in milliseconds.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8640000000000000
+      }
+    }
+  }
+}

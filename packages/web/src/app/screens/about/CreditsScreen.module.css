@@ -1,0 +1,85 @@
+.screen {
+  --menu-content-width: 32rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: start center;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem 1.25rem 3rem;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% -10%, rgba(34, 240, 255, 0.1), transparent 50%);
+}
+
+.inner {
+  width: min(var(--menu-content-width), 100%);
+  min-width: 0;
+}
+
+.title {
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  color: var(--neon-cyan);
+  font-size: 1.4rem;
+  line-height: 1.35;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.documents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.group {
+  margin-top: 1.25rem;
+}
+
+.heading {
+  margin: 0 0 0.5rem;
+  color: var(--neon-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 0.15rem 0;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.documentButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--neon-lime);
+  font: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  cursor: pointer;
+}
+
+.documentButton:hover {
+  color: var(--neon-cyan);
+}
+
+.screen :focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}

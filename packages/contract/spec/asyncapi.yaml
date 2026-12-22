@@ -1,0 +1,336 @@
+asyncapi: 3.1.0
+info:
+  title: Neonfall room socket
+  version: 46.0.0
+  tags:
+    - name: rooms
+  description: >-
+    Real-time room protocol between the browser and the owning shard. Every payload in both
+    directions is one binary WebSocket frame holding the raw DEFLATE (RFC 1951, no zlib header)
+    compression of the message's UTF-8 JSON; a client message may inflate to at most 8 KiB, and a
+    text frame is answered with a text versionMismatch error before the shard closes the socket.
+    Members joined at protocol 37 or later receive live snapshots as snapshotDelta (changes since the
+    previous broadcast) with a full snapshot at least once a second; older members receive full snapshots.
+    The first client payload
+    must be join and its protocolVersion must be within the inclusive range from minProtocolVersion
+    through serverProtocolVersion; an incompatible or missing version receives versionMismatch.
+    joined echoes the client's protocolVersion and advertises both server bounds. The shard sends
+    ping heartbeats on a one-second cadence and expects matching pong messages; the missed-heartbeat
+    timeout defaults to 15 seconds. Each connection is capped at 300 WebSocket messages and 128 KiB
+    per second. Each joined room binding may submit at most 240 input actions per one-second
+    match-scoped window. Match snapshots are published at 20 Hz from the 60 Hz simulation. CPU seats are
+    planned by one available member's browser (the bot runner), never by the shard. The
+    seed in started.config is always masked to 0. A Tactics replay is present in tacticsState
+    only after the round reaches results.
+channels:
+  room:
+    address: /
+    title: Room WebSocket
+    description: >-
+      Browser connections use the owning shard's HTTP origin converted to ws or wss, at its
+      root URL. SocketServer handles HTTP upgrades on that server without a pathname router.
+    messages:
+      clientJoin:
+        $ref: '#/components/messages/clientJoin'
+      clientConfigure:
+        $ref: '#/components/messages/clientConfigure'
+      clientReady:
+        $ref: '#/components/messages/clientReady'
+      clientLobbyFeedback:
+        $ref: '#/components/messages/clientLobbyFeedback'
+      clientSpectate:
+        $ref: '#/components/messages/clientSpectate'
+      clientAddBot:
+        $ref: '#/components/messages/clientAddBot'
+      clientRemoveBot:
+        $ref: '#/components/messages/clientRemoveBot'
+      clientKick:
+        $ref: '#/components/messages/clientKick'
+      clientStart:
+        $ref: '#/components/messages/clientStart'
+      clientReturnToLobby:
+        $ref: '#/components/messages/clientReturnToLobby'
+      clientInput:
+        $ref: '#/components/messages/clientInput'
+      clientTacticsTurn:
+        $ref: '#/components/messages/clientTacticsTurn'
+      clientTacticsDraft:
+        $ref: '#/components/messages/clientTacticsDraft'
+      clientPong:
+        $ref: '#/components/messages/clientPong'
+      clientLeave:
+        $ref: '#/components/messages/clientLeave'
+      clientBotRunner:
+        $ref: '#/components/messages/clientBotRunner'
+      clientBotPlan:
+        $ref: '#/components/messages/clientBotPlan'
+      clientBotTacticsTurn:
+        $ref: '#/components/messages/clientBotTacticsTurn'
+      serverJoined:
+        $ref: '#/components/messages/serverJoined'
+      serverRoom:
+        $ref: '#/components/messages/serverRoom'
+      serverLobbyFeedback:
+        $ref: '#/components/messages/serverLobbyFeedback'
+      serverStarted:
+        $ref: '#/components/messages/serverStarted'
+      serverSnapshot:
+        $ref: '#/components/messages/serverSnapshot'
+      serverSnapshotDelta:
+        $ref: '#/components/messages/serverSnapshotDelta'
+      serverTacticsState:
+        $ref: '#/components/messages/serverTacticsState'
+      serverTacticsDraft:
+        $ref: '#/components/messages/serverTacticsDraft'
+      serverPing:
+        $ref: '#/components/messages/serverPing'
+      serverEnded:
+        $ref: '#/components/messages/serverEnded'
+      serverScoreStatus:
+        $ref: '#/components/messages/serverScoreStatus'
+      serverError:
+        $ref: '#/components/messages/serverError'
+      serverBotAssignment:
+        $ref: '#/components/messages/serverBotAssignment'
+operations:
+  receiveClientMessages:
+    action: receive
+    channel:
+      $ref: '#/channels/room'
+    summary: Receive client payloads at the server.
+    description: >-
+      The first payload on each connection must be join with protocolVersion in the inclusive
+      range [minProtocolVersion, serverProtocolVersion]. The joined reply echoes the client's
+      version and advertises both server bounds.
+      input actions are limited to 240 per one-second match-scoped window per joined binding;
+      transport additionally limits each connection to 300 messages and 128 KiB per second.
+      controlTypes, when supplied, must be parallel to actions.
+    messages:
+      - $ref: '#/channels/room/messages/clientJoin'
+      - $ref: '#/channels/room/messages/clientConfigure'
+      - $ref: '#/channels/room/messages/clientReady'
+      - $ref: '#/channels/room/messages/clientLobbyFeedback'
+      - $ref: '#/channels/room/messages/clientSpectate'
+      - $ref: '#/channels/room/messages/clientAddBot'
+      - $ref: '#/channels/room/messages/clientRemoveBot'
+      - $ref: '#/channels/room/messages/clientKick'
+      - $ref: '#/channels/room/messages/clientStart'
+      - $ref: '#/channels/room/messages/clientReturnToLobby'
+      - $ref: '#/channels/room/messages/clientInput'
+      - $ref: '#/channels/room/messages/clientTacticsTurn'
+      - $ref: '#/channels/room/messages/clientTacticsDraft'
+      - $ref: '#/channels/room/messages/clientPong'
+      - $ref: '#/channels/room/messages/clientLeave'
+      - $ref: '#/channels/room/messages/clientBotRunner'
+      - $ref: '#/channels/room/messages/clientBotPlan'
+      - $ref: '#/channels/room/messages/clientBotTacticsTurn'
+  sendServerMessages:
+    action: send
+    channel:
+      $ref: '#/channels/room'
+    summary: Send authoritative room payloads to clients.
+    description: >-
+      Real-time snapshots are published at 20 Hz. started.config.seed is masked to 0.
+      tacticsState.replay is present only at results.
+    messages:
+      - $ref: '#/channels/room/messages/serverJoined'
+      - $ref: '#/channels/room/messages/serverRoom'
+      - $ref: '#/channels/room/messages/serverLobbyFeedback'
+      - $ref: '#/channels/room/messages/serverStarted'
+      - $ref: '#/channels/room/messages/serverSnapshot'
+      - $ref: '#/channels/room/messages/serverSnapshotDelta'
+      - $ref: '#/channels/room/messages/serverTacticsState'
+      - $ref: '#/channels/room/messages/serverTacticsDraft'
+      - $ref: '#/channels/room/messages/serverPing'
+      - $ref: '#/channels/room/messages/serverEnded'
+      - $ref: '#/channels/room/messages/serverScoreStatus'
+      - $ref: '#/channels/room/messages/serverError'
+      - $ref: '#/channels/room/messages/serverBotAssignment'
+components:
+  messages:
+    clientJoin:
+      name: ClientJoin
+      title: Client join
+      summary: Join a room or resume an existing membership.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientJoin'
+    clientConfigure:
+      name: ClientConfigure
+      title: Client configure
+      summary: Change lobby room settings.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientConfigure'
+    clientReady:
+      name: ClientReady
+      title: Client ready
+      summary: Set the sender's ready state.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientReady'
+    clientLobbyFeedback:
+      name: ClientLobbyFeedback
+      title: Client lobby feedback
+      summary: Send one fixed lobby phrase.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientLobbyFeedback'
+    clientSpectate:
+      name: ClientSpectate
+      title: Client spectate
+      summary: Move a player between playing and spectator roles.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientSpectate'
+    clientAddBot:
+      name: ClientAddBot
+      title: Client add bot
+      summary: Add a CPU seat at the selected difficulty.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientAddBot'
+    clientRemoveBot:
+      name: ClientRemoveBot
+      title: Client remove bot
+      summary: Remove a CPU by player identifier.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientRemoveBot'
+    clientKick:
+      name: ClientKick
+      title: Client kick
+      summary: Remove a lobby member.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientKick'
+    clientStart:
+      name: ClientStart
+      title: Client start
+      summary: Request that the host starts the configured round.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientStart'
+    clientReturnToLobby:
+      name: ClientReturnToLobby
+      title: Client return to lobby
+      summary: Return a completed round to its lobby.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientReturnToLobby'
+    clientInput:
+      name: ClientInput
+      title: Client input
+      summary: Submit ordered real-time gameplay actions.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientInput'
+    clientTacticsTurn:
+      name: ClientTacticsTurn
+      title: Client Tactics turn
+      summary: Submit the current Tactics turn.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientTacticsTurn'
+    clientTacticsDraft:
+      name: ClientTacticsDraft
+      title: Client Tactics draft
+      summary: Relay a legal in-progress Tactics draft.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientTacticsDraft'
+    clientPong:
+      name: ClientPong
+      title: Client pong
+      summary: Acknowledge a server heartbeat.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientPong'
+    clientLeave:
+      name: ClientLeave
+      title: Client leave
+      summary: Leave the room and close this membership.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientLeave'
+    clientBotRunner:
+      name: ClientBotRunner
+      title: Client bot runner availability
+      summary: Report whether this connection can run the room's CPU seats.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientBotRunner'
+    clientBotPlan:
+      name: ClientBotPlan
+      title: Client bot plan
+      summary: Send the bot runner's placement for an assigned real-time CPU seat.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientBotPlan'
+    clientBotTacticsTurn:
+      name: ClientBotTacticsTurn
+      title: Client bot Tactics turn
+      summary: Send the bot runner's turn for the Tactics CPU seat whose turn it is.
+      payload:
+        $ref: './schemas/ws/client.yaml#/$defs/ClientBotTacticsTurn'
+    serverJoined:
+      name: ServerJoined
+      title: Server joined
+      summary: Confirm membership, echo the client protocol version, and advertise server bounds.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerJoined'
+    serverRoom:
+      name: ServerRoom
+      title: Server room
+      summary: Publish updated lobby or room state.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerRoom'
+    serverLobbyFeedback:
+      name: ServerLobbyFeedback
+      title: Server lobby feedback
+      summary: Echo an accepted fixed lobby phrase.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerLobbyFeedback'
+    serverStarted:
+      name: ServerStarted
+      title: Server started
+      summary: Publish the authoritative round configuration and snapshot cadence.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerStarted'
+    serverSnapshot:
+      name: ServerSnapshot
+      title: Server snapshot
+      summary: Publish an authoritative real-time match snapshot and events.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerSnapshot'
+    serverSnapshotDelta:
+      name: ServerSnapshotDelta
+      title: Server snapshot delta
+      summary: Publish the changes since the previous broadcast snapshot, with its events.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerSnapshotDelta'
+    serverTacticsState:
+      name: ServerTacticsState
+      title: Server Tactics state
+      summary: Publish authoritative turn-based state, with replay only at results.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerTacticsState'
+    serverTacticsDraft:
+      name: ServerTacticsDraft
+      title: Server Tactics draft
+      summary: Relay the current legal draft to other room members.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerTacticsDraft'
+    serverPing:
+      name: ServerPing
+      title: Server ping
+      summary: Request a client heartbeat response.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerPing'
+    serverEnded:
+      name: ServerEnded
+      title: Server ended
+      summary: Announce the end of the current round.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerEnded'
+    serverScoreStatus:
+      name: ServerScoreStatus
+      title: Server score status
+      summary: Report the score submission status to its owner.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerScoreStatus'
+    serverError:
+      name: ServerError
+      title: Server error
+      summary: Report a room protocol or admission error.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerError'
+    serverBotAssignment:
+      name: ServerBotAssignment
+      title: Server bot assignment
+      summary: Hand the room's CPU seats to this connection, or release it with no seats.
+      payload:
+        $ref: './schemas/ws/server.yaml#/$defs/ServerBotAssignment'

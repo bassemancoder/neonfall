@@ -1,0 +1,7505 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neonfall.local/contract",
+  "$defs": {
+    "AccountDeleted": {
+      "description": "The signed-in account, its scores, tournament rating and gamer tag have been removed.",
+      "type": "object",
+      "properties": {
+        "deleted": {
+          "$ref": "#/$defs/DeletedScoreCounts"
+        }
+      },
+      "required": [
+        "deleted"
+      ],
+      "additionalProperties": false
+    },
+    "AccountScoreSubmission": {
+      "description": "Account upload form without server-owned playerId/name. The server explicitly rejects those fields and ownerId, accountId and leaderboardName; mode-dependent constraints are shared with ScoreSubmission and checked by code.",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": false,
+        "ownerId": false,
+        "accountId": false,
+        "name": false,
+        "leaderboardName": false,
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "matchMode": {
+          "description": "May be absent only for the solo form; cross-field requirements are checked in code.",
+          "enum": [
+            "solo",
+            "coop",
+            "versus",
+            "versusWar",
+            "teamWar"
+          ]
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "powers": {
+          "type": "boolean"
+        },
+        "war": false,
+        "config": false,
+        "rules": false,
+        "clearDelayTicks": false,
+        "bots": false,
+        "replayTicks": false,
+        "dailyChallengeId": false,
+        "challengeId": false,
+        "maxDurationTicks": false,
+        "chillLevel": false,
+        "cosmic": false,
+        "cosmicWarning": false,
+        "hazardSeed": false,
+        "hazardInterval": false,
+        "scoringPlayerId": false,
+        "scoringSeat": false,
+        "scope": false,
+        "source": false
+      },
+      "required": [
+        "rulesVersion",
+        "gameMode",
+        "seed",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "AccountSession": {
+      "description": "Public account session details; the signed session cookie remains HttpOnly.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "leaderboardName": {
+          "description": "The account's gamer tag, its only public name. Unique regardless of case.",
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 10,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      },
+      "required": [
+        "sessionId",
+        "expiresAt",
+        "leaderboardName"
+      ],
+      "additionalProperties": false
+    },
+    "AuthAttempt": {
+      "description": "Caller-generated marker that binds Google sign-in start, completion, or cancellation.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      },
+      "required": [
+        "attemptId"
+      ],
+      "additionalProperties": false
+    },
+    "AuthCancelled": {
+      "type": "object",
+      "properties": {
+        "cancelled": {
+          "const": true
+        }
+      },
+      "required": [
+        "cancelled"
+      ],
+      "additionalProperties": false
+    },
+    "AuthExchange": {
+      "description": "Google's redirect parameters, relayed by the site's static callback page, for the attempt they belong to.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "attemptId",
+        "state",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "AuthExchanged": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "AuthStartResponse": {
+      "description": "Google authorization destination; the server also sets a short-lived HttpOnly flow cookie.",
+      "type": "object",
+      "properties": {
+        "authorizationUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "authorizationUrl"
+      ],
+      "additionalProperties": false
+    },
+    "BlockGeometry": {
+      "enum": [
+        "planar",
+        "projected3d"
+      ]
+    },
+    "BoardActivePiece": {
+      "description": "Falling tetromino pose in board coordinates.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/BoardPieceType"
+        },
+        "rotation": {
+          "$ref": "#/$defs/BoardRotation"
+        },
+        "projectedOrientation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "rotation",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "BoardArchitectCompletion": {
+      "description": "Most recently completed blueprint and its reward tick.",
+      "type": "object",
+      "properties": {
+        "blueprint": {
+          "$ref": "#/$defs/BoardBlueprintId"
+        },
+        "reward": {
+          "type": "integer"
+        },
+        "tick": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blueprint",
+        "reward",
+        "tick"
+      ],
+      "additionalProperties": false
+    },
+    "BoardArchitectExpiry": {
+      "description": "Most recently expired blueprint and its charged penalty tick.",
+      "type": "object",
+      "properties": {
+        "blueprint": {
+          "$ref": "#/$defs/BoardBlueprintId"
+        },
+        "penalty": {
+          "type": "integer"
+        },
+        "tick": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blueprint",
+        "penalty",
+        "tick"
+      ],
+      "additionalProperties": false
+    },
+    "BoardArchitectSnapshot": {
+      "description": "Current and next blueprint progress and bounded completion/expiry summary.",
+      "type": "object",
+      "properties": {
+        "current": {
+          "$ref": "#/$defs/BoardBlueprintId"
+        },
+        "next": {
+          "$ref": "#/$defs/BoardBlueprintId"
+        },
+        "progress": {
+          "type": "integer"
+        },
+        "target": {
+          "type": "integer"
+        },
+        "baseReward": {
+          "type": "integer"
+        },
+        "speedBonus": {
+          "type": "integer"
+        },
+        "maxSpeedBonus": {
+          "type": "integer"
+        },
+        "remainingTicks": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "integer"
+        },
+        "lastCompletion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardArchitectCompletion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expired": {
+          "type": "integer"
+        },
+        "lastExpiry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardArchitectExpiry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "current",
+        "next",
+        "progress",
+        "target",
+        "baseReward",
+        "speedBonus",
+        "maxSpeedBonus",
+        "remainingTicks",
+        "completed",
+        "lastCompletion",
+        "expired",
+        "lastExpiry"
+      ],
+      "additionalProperties": false
+    },
+    "BoardBlueprintId": {
+      "description": "Identifier of an Architect blueprint objective.",
+      "type": "string",
+      "enum": [
+        "foundation",
+        "tower",
+        "precision",
+        "twist",
+        "reinforcement",
+        "roofline",
+        "rhythm",
+        "momentum",
+        "lowProfile",
+        "cleanSlate"
+      ]
+    },
+    "BoardCellBuffer": {
+      "description": "Canonical padded base64 of row-major Uint8Array cells, exactly width times height bytes including hidden rows.",
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 1068,
+      "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+    },
+    "BoardChargedCell": {
+      "description": "Sparse board coordinate carrying a power and its remaining placements.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        },
+        "power": {
+          "$ref": "#/$defs/BoardPowerId"
+        },
+        "placementsLeft": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "power",
+        "placementsLeft"
+      ],
+      "additionalProperties": false
+    },
+    "BoardConfig": {
+      "description": "One board and its participating player descriptors in a match configuration.",
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string"
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlayerDescriptor"
+          }
+        },
+        "dimensions": {
+          "$ref": "#/$defs/MatchBoardDimensions"
+        },
+        "clearDelayTicks": {
+          "type": "integer"
+        },
+        "powers": {
+          "description": "Enables charged pieces for the powers variant of versus war.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "boardId",
+        "players"
+      ],
+      "additionalProperties": false
+    },
+    "BoardCoordinate": {
+      "description": "Integer x and y coordinate used by pieces and board effects.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "BoardCosmicWarning": {
+      "description": "Current Cosmic hazard warning and its fixed target cells.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "laser",
+            "splash"
+          ]
+        },
+        "cells": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "$ref": "#/$defs/BoardCoordinate"
+          }
+        },
+        "fromLeft": {
+          "type": "boolean"
+        },
+        "warningTick": {
+          "type": "integer"
+        },
+        "impactTick": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "cells",
+        "fromLeft",
+        "warningTick",
+        "impactTick"
+      ],
+      "additionalProperties": false
+    },
+    "BoardEvents": {
+      "description": "Events emitted for one board during a match update.",
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "$ref": "#/$defs/MatchGameEvent"
+          }
+        }
+      },
+      "required": [
+        "boardId",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "BoardPieceType": {
+      "description": "One of the seven tetromino identifiers.",
+      "type": "string",
+      "enum": [
+        "I",
+        "J",
+        "L",
+        "O",
+        "S",
+        "T",
+        "Z"
+      ]
+    },
+    "BoardPilotSnapshot": {
+      "description": "Public per-pilot active piece, previews, held piece, and contribution counters.",
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "lane": {
+          "type": "integer"
+        },
+        "active": {
+          "description": "Null after this pilot has no active falling piece.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardActivePiece"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ghostY": {
+          "type": "integer"
+        },
+        "hold": {
+          "description": "Null before a piece has been held.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardPieceType"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "holdLocked": {
+          "type": "boolean"
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardQueuedPiece"
+          }
+        },
+        "activePower": {
+          "description": "Power on the falling piece, or null when uncharged.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardPowerId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "holdPower": {
+          "description": "Power on the held piece, or null when uncharged.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardPowerId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stats": {
+          "$ref": "#/$defs/MatchPilotStats"
+        }
+      },
+      "required": [
+        "playerId",
+        "lane",
+        "active",
+        "ghostY",
+        "hold",
+        "holdLocked",
+        "next",
+        "activePower",
+        "holdPower",
+        "stats"
+      ],
+      "additionalProperties": false
+    },
+    "BoardPowerId": {
+      "description": "Identifier of a gameplay power.",
+      "type": "string",
+      "enum": [
+        "purge",
+        "dump",
+        "reverse",
+        "blackout",
+        "haste",
+        "drift",
+        "quake",
+        "cargo"
+      ]
+    },
+    "BoardQueuedPiece": {
+      "description": "Preview piece and its pending power charge, if any.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/BoardPieceType"
+        },
+        "power": {
+          "description": "Null when the preview piece is not charged.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardPowerId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "charge": {
+          "description": "Remaining charge value when the piece returns from hold.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "power"
+      ],
+      "additionalProperties": false
+    },
+    "BoardRotation": {
+      "description": "SRS rotation state, with zero as spawn orientation.",
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "BoardSnapshotPlayer": {
+      "description": "Player descriptor included in a snapshot, excluding local ownership and game config.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "seat": {
+          "type": "integer"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "ping": {
+          "type": "number"
+        },
+        "bot": {
+          "$ref": "#/$defs/BotSpec"
+        },
+        "substituteBot": {
+          "description": "Temporary CPU control while retaining the original human descriptor.",
+          "$ref": "#/$defs/BotSpec"
+        },
+        "botAssisted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "seat"
+      ],
+      "additionalProperties": false
+    },
+    "BoardSnapshotView": {
+      "description": "JSON wire view of one authoritative board, its pilots, and public mode state.",
+      "type": "object",
+      "properties": {
+        "tick": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "playing",
+            "gameOver"
+          ]
+        },
+        "endReason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "blockOut",
+                "lockOut",
+                "goalReached",
+                "timeUp"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dimensions": {
+          "$ref": "#/$defs/MatchBoardDimensions"
+        },
+        "cells": {
+          "description": "Network encoding only; runtime snapshots retain detached Uint8Array cells.",
+          "$ref": "#/$defs/BoardCellBuffer"
+        },
+        "pilots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardPilotSnapshot"
+          }
+        },
+        "pendingClearRows": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "clearDelay": {
+          "type": "integer"
+        },
+        "garbageQueue": {
+          "type": "integer"
+        },
+        "onTopQueue": {
+          "type": "integer"
+        },
+        "charged": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardChargedCell"
+          }
+        },
+        "cosmicWarning": {
+          "description": "Absent outside Cosmic; null in Cosmic when no warning is scheduled.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoardCosmicWarning"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "architect": {
+          "$ref": "#/$defs/BoardArchitectSnapshot"
+        },
+        "stats": {
+          "$ref": "#/$defs/MatchStats"
+        },
+        "boardId": {
+          "type": "string"
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardSnapshotPlayer"
+          }
+        }
+      },
+      "required": [
+        "tick",
+        "status",
+        "endReason",
+        "dimensions",
+        "cells",
+        "pilots",
+        "pendingClearRows",
+        "clearDelay",
+        "garbageQueue",
+        "onTopQueue",
+        "charged",
+        "stats",
+        "boardId",
+        "players"
+      ],
+      "additionalProperties": false
+    },
+    "BotDifficulty": {
+      "enum": [
+        "easy",
+        "normal",
+        "hard",
+        "ace"
+      ]
+    },
+    "BotPlacement": {
+      "description": "Where a CPU piece should land; the shard steers toward it with the seat's own pacing.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/BoardPieceType"
+        },
+        "rotation": {
+          "$ref": "#/$defs/BoardRotation"
+        },
+        "orientation": {
+          "description": "Projected-3D facing at landing; only sent when the CPU may Tilt.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "fromHold": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/BotPlacementStep"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "rotation",
+        "x",
+        "y",
+        "fromHold"
+      ],
+      "additionalProperties": false
+    },
+    "BotPlacementPose": {
+      "type": "object",
+      "properties": {
+        "rotation": {
+          "$ref": "#/$defs/BoardRotation"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "rotation",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "BotPlacementStep": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "moveLeft",
+            "moveRight",
+            "moveDown",
+            "rotateCw",
+            "rotateCcw",
+            "rotateFlip"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/BotPlacementPose"
+        },
+        "to": {
+          "$ref": "#/$defs/BotPlacementPose"
+        }
+      },
+      "required": [
+        "action",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "BotPlan": {
+      "type": "object",
+      "properties": {
+        "generation": {
+          "description": "The pilot's piecesPlaced when planned; a plan never steers a later piece.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "placement": {
+          "$ref": "#/$defs/BotPlacement"
+        }
+      },
+      "required": [
+        "generation",
+        "placement"
+      ],
+      "additionalProperties": false
+    },
+    "BotSeatAssignment": {
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "difficulty": {
+          "$ref": "#/$defs/BotDifficulty"
+        }
+      },
+      "required": [
+        "playerId",
+        "difficulty"
+      ],
+      "additionalProperties": false
+    },
+    "BotSpec": {
+      "description": "Serializable selection and difficulty for a CPU-controlled seat.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Registered brain name; omission selects the default brain.",
+          "type": "string"
+        },
+        "difficulty": {
+          "$ref": "#/$defs/BotDifficulty"
+        }
+      },
+      "required": [
+        "difficulty"
+      ],
+      "additionalProperties": false
+    },
+    "ClientAddBot": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "addBot"
+        },
+        "difficulty": {
+          "$ref": "#/$defs/BotDifficulty"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "difficulty",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientBotPlan": {
+      "description": "A placement for one assigned real-time CPU seat. Accepted only from the room's current bot runner, for a seat in its latest assignment, during the matching round.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "botPlan"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "plan": {
+          "$ref": "#/$defs/BotPlan"
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "playerId",
+        "plan"
+      ],
+      "additionalProperties": false
+    },
+    "ClientBotRunner": {
+      "description": "Whether this connection can run the room's CPU seats right now: the page is visible and its bot runner is ready. The shard assigns CPU work only to available connections.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "botRunner"
+        },
+        "available": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "available"
+      ],
+      "additionalProperties": false
+    },
+    "ClientBotTacticsTurn": {
+      "description": "The turn an assigned Tactics CPU seat plays. Accepted only from the room's current bot runner, for the seat whose turn it is; the shard validates it like any turn.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "botTacticsTurn"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "move": {
+          "$ref": "#/$defs/TacticsMove"
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "playerId",
+        "move"
+      ],
+      "additionalProperties": false
+    },
+    "ClientConfigure": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "configure"
+        },
+        "settings": {
+          "$ref": "#/$defs/RoomSettings"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "settings",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientInput": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "input"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputAction"
+          }
+        },
+        "controlTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ControlType"
+          },
+          "description": "Optional attribution parallel to actions; server requires the same array length."
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "ClientJoin": {
+      "description": "First message on a connection; the server admits protocolVersion within [minProtocolVersion, serverProtocolVersion] and otherwise replies versionMismatch.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "join"
+        },
+        "protocolVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "code": {
+          "type": "string",
+          "description": "Room code; the server normalizes user-entered case and separators before lookup."
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/RoomJoinRole"
+        },
+        "resumeToken": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Opaque membership credential used for reconnect or explicit rejoin."
+        },
+        "resumeMatchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Match associated with the saved resume token."
+        },
+        "resumeGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Must accompany a resume token; when resuming a match it accompanies resumeMatchId."
+        },
+        "rejoin": {
+          "type": "boolean",
+          "description": "Explicit rejoin requires both resumeToken and resumeMatchId."
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Guest device identity; mutually exclusive with accountSessionId."
+        },
+        "accountSessionId": {
+          "type": "string",
+          "description": "Account session marker; mutually exclusive with clientId."
+        }
+      },
+      "required": [
+        "type",
+        "protocolVersion",
+        "code",
+        "nickname"
+      ],
+      "additionalProperties": false
+    },
+    "ClientKick": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "kick"
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "playerId",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientLeave": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "leave"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "ClientLobbyFeedback": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lobbyFeedback"
+        },
+        "preset": {
+          "$ref": "#/$defs/LobbyFeedbackPreset"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "preset",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientMessage": {
+      "description": "One client-to-server WebSocket payload. The first payload on a connection must be join.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ClientJoin"
+        },
+        {
+          "$ref": "#/$defs/ClientConfigure"
+        },
+        {
+          "$ref": "#/$defs/ClientReady"
+        },
+        {
+          "$ref": "#/$defs/ClientLobbyFeedback"
+        },
+        {
+          "$ref": "#/$defs/ClientSpectate"
+        },
+        {
+          "$ref": "#/$defs/ClientAddBot"
+        },
+        {
+          "$ref": "#/$defs/ClientRemoveBot"
+        },
+        {
+          "$ref": "#/$defs/ClientKick"
+        },
+        {
+          "$ref": "#/$defs/ClientStart"
+        },
+        {
+          "$ref": "#/$defs/ClientReturnToLobby"
+        },
+        {
+          "$ref": "#/$defs/ClientInput"
+        },
+        {
+          "$ref": "#/$defs/ClientTacticsTurn"
+        },
+        {
+          "$ref": "#/$defs/ClientTacticsDraft"
+        },
+        {
+          "$ref": "#/$defs/ClientPong"
+        },
+        {
+          "$ref": "#/$defs/ClientLeave"
+        },
+        {
+          "$ref": "#/$defs/ClientBotRunner"
+        },
+        {
+          "$ref": "#/$defs/ClientBotPlan"
+        },
+        {
+          "$ref": "#/$defs/ClientBotTacticsTurn"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "type": "object"
+    },
+    "ClientPong": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "pong"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "ClientReady": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ready"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "ready",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientRemoveBot": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "removeBot"
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "playerId",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientReturnToLobby": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "returnToLobby"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "type",
+        "matchId"
+      ],
+      "additionalProperties": false
+    },
+    "ClientSpectate": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "spectate"
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "spectator": {
+          "type": "boolean"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "type",
+        "playerId",
+        "spectator",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientStart": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "start"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "accountSessionId": {
+          "type": "string",
+          "description": "Account proof supplied by a signed-in room host when starting a round."
+        }
+      },
+      "required": [
+        "type",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ClientTacticsDraft": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tacticsDraft"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "move": {
+          "$ref": "#/$defs/TacticsMove"
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "move"
+      ],
+      "additionalProperties": false
+    },
+    "ClientTacticsTurn": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tacticsTurn"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "move": {
+          "$ref": "#/$defs/TacticsMove"
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "move"
+      ],
+      "additionalProperties": false
+    },
+    "ControlType": {
+      "enum": [
+        "keyboard",
+        "touch",
+        "gamepad",
+        "unknown"
+      ]
+    },
+    "CoopScoreSubmission": {
+      "description": "Co-op form; playerCount must equal the unique playerOrder length (2 through 6).",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact UTF-16 name limit is enforced in code."
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "matchMode": {
+          "const": "coop"
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "powers": false,
+        "war": false,
+        "config": false,
+        "rules": false,
+        "clearDelayTicks": false,
+        "bots": false,
+        "replayTicks": false,
+        "dailyChallengeId": false,
+        "challengeId": false,
+        "maxDurationTicks": false,
+        "chillLevel": false,
+        "cosmic": false,
+        "cosmicWarning": false,
+        "hazardSeed": false,
+        "hazardInterval": false,
+        "scoringPlayerId": false,
+        "scoringSeat": false,
+        "scope": false,
+        "source": false
+      },
+      "required": [
+        "rulesVersion",
+        "playerId",
+        "name",
+        "gameMode",
+        "seed",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks",
+        "matchMode",
+        "playerCount",
+        "extended",
+        "playerOrder"
+      ],
+      "additionalProperties": false
+    },
+    "CreatedRoom": {
+      "description": "Room creation result; the room-code prefix selects its owning shard.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "shard": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "maxPlayers": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        }
+      },
+      "required": [
+        "code",
+        "shard"
+      ],
+      "additionalProperties": false
+    },
+    "DailyCatalog": {
+      "description": "Current and previous fixed-EST-date challenge catalog; only Today and Yesterday are exposed.",
+      "type": "object",
+      "properties": {
+        "serverNow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "today": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "yesterday": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "challenges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DailyChallenge"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "serverNow",
+        "today",
+        "yesterday",
+        "challenges"
+      ],
+      "additionalProperties": false
+    },
+    "DailyChallenge": {
+      "description": "Immutable server-issued solo challenge; its date window starts at 05:00 UTC year-round.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^daily:[0-9]{4}-[0-9]{2}-[0-9]{2}:(blitz|ultra|marathon)$"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "mode": {
+          "$ref": "#/$defs/DailyModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "startsAt": {
+          "description": "Unix timestamp in milliseconds; calendar validity and the 05:00 UTC boundary are checked in code.",
+          "type": "integer",
+          "minimum": -8640000000000000,
+          "maximum": 8640000000000000
+        },
+        "endsAt": {
+          "description": "Unix timestamp in milliseconds exactly one fixed 24-hour day after startsAt.",
+          "type": "integer",
+          "minimum": -8640000000000000,
+          "maximum": 8640000000000000
+        },
+        "rulesVersion": {
+          "const": 2
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "mode",
+        "seed",
+        "startsAt",
+        "endsAt",
+        "rulesVersion"
+      ],
+      "additionalProperties": false
+    },
+    "DailyLeaderboardPage": {
+      "description": "Daily standings for a visible date and mode; own contains at most four distinct input categories.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "mode": {
+          "$ref": "#/$defs/DailyModeId"
+        },
+        "serverNow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "endsAt": {
+          "description": "Unix timestamp in milliseconds; this date's visibility ends after its following fixed-EST day.",
+          "type": "integer",
+          "minimum": -8640000000000000,
+          "maximum": 8640000000000000
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DailyRankedEntry"
+          },
+          "maxItems": 200
+        },
+        "own": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DailyRankedEntry"
+          },
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "date",
+        "mode",
+        "serverNow",
+        "endsAt",
+        "entries",
+        "own"
+      ],
+      "additionalProperties": false
+    },
+    "DailyModeId": {
+      "enum": [
+        "blitz",
+        "ultra",
+        "marathon"
+      ]
+    },
+    "DailyRankedEntry": {
+      "description": "Public Daily result; private player identity and replay fingerprint are omitted.",
+      "type": "object",
+      "properties": {
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8640000000000000
+        },
+        "isMine": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "elapsedTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "piecesPlaced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8640000000000000
+        },
+        "replayId": {
+          "description": "Public replay identifier, present only for a currently available first-place recording.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      },
+      "required": [
+        "controlType",
+        "rank",
+        "isMine",
+        "name",
+        "country",
+        "playerCount",
+        "score",
+        "lines",
+        "level",
+        "elapsedTicks",
+        "piecesPlaced",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "DailyReplay": {
+      "description": "Current Daily leaderboard leader's replay; leader and recording consistency are checked in code.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "challenge": {
+          "$ref": "#/$defs/DailyChallenge"
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          },
+          "maxItems": 120000
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "replayId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "entry": {
+          "$ref": "#/$defs/DailyRankedEntry"
+        }
+      },
+      "required": [
+        "version",
+        "challenge",
+        "softDropMultiplier",
+        "rotationMode",
+        "frames",
+        "totalTicks",
+        "replayId",
+        "entry"
+      ],
+      "additionalProperties": false
+    },
+    "DailyReplayRecording": {
+      "description": "Public verified Daily replay recording; tick limits depend on the challenge mode.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "challenge": {
+          "$ref": "#/$defs/DailyChallenge"
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          },
+          "maxItems": 120000
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        }
+      },
+      "required": [
+        "version",
+        "challenge",
+        "softDropMultiplier",
+        "rotationMode",
+        "frames",
+        "totalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "DailyRunTicketRequest": {
+      "description": "Request a ticket bound to an open fixed-EST Daily Challenge.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "daily"
+        },
+        "challengeId": {
+          "description": "Must be daily:YYYY-MM-DD:blitz, daily:YYYY-MM-DD:ultra or daily:YYYY-MM-DD:marathon with a valid calendar date.",
+          "type": "string",
+          "pattern": "^daily:[0-9]{4}-[0-9]{2}-[0-9]{2}:(blitz|ultra|marathon)$"
+        }
+      },
+      "required": [
+        "kind",
+        "challengeId"
+      ],
+      "additionalProperties": false
+    },
+    "DailyScoreSubmission": {
+      "description": "Daily solo replay claim; identity, seed, board geometry, and duration are server-owned and rejected if supplied.",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "const": 2
+        },
+        "challengeId": {
+          "type": "string",
+          "pattern": "^daily:[0-9]{4}-[0-9]{2}-[0-9]{2}:(blitz|ultra|marathon)$"
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          },
+          "maxItems": 120000
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "description": "Optional server-signed ranked-run ticket.",
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "playerId": false,
+        "name": false,
+        "ownerId": false,
+        "accountId": false,
+        "leaderboardName": false,
+        "seed": false,
+        "gameMode": false,
+        "matchMode": false,
+        "playerCount": false,
+        "extended": false,
+        "playerOrder": false,
+        "powers": false,
+        "width": false,
+        "height": false,
+        "visibleHeight": false,
+        "visibleTop": false,
+        "dimensions": false,
+        "board": false,
+        "config": false,
+        "maxDurationTicks": false,
+        "duration": false
+      },
+      "required": [
+        "rulesVersion",
+        "challengeId",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "DeletedScoreCounts": {
+      "description": "Rows removed from storage, each including any stored replay recording.",
+      "type": "object",
+      "properties": {
+        "scores": {
+          "description": "Ordinary leaderboard rows across every board and input.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "daily": {
+          "description": "Daily Challenge rows for Today and Yesterday across every input.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "scores",
+        "daily"
+      ],
+      "additionalProperties": false
+    },
+    "DeltaBoard": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/DeltaFields"
+        },
+        "x": {
+          "$ref": "#/$defs/DeltaRemovedFields"
+        },
+        "c": {
+          "description": "Changed cells as flat index, value pairs.",
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "st": {
+          "$ref": "#/$defs/DeltaShallow"
+        },
+        "ar": {
+          "$ref": "#/$defs/DeltaShallow"
+        },
+        "p": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[0-9]{1,2}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/DeltaWithStats"
+          }
+        },
+        "pl": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[0-9]{1,2}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/DeltaShallow"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeltaFields": {
+      "description": "Changed fields with their new values; the rebuilt snapshot is validated as a whole.",
+      "type": "object",
+      "maxProperties": 64,
+      "additionalProperties": true
+    },
+    "DeltaOutcome": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/DeltaFields"
+        },
+        "x": {
+          "$ref": "#/$defs/DeltaRemovedFields"
+        },
+        "r": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[0-9]{1,2}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/DeltaShallow"
+          }
+        },
+        "t": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[0-9]{1,2}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/DeltaWithStats"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeltaRemovedFields": {
+      "description": "Optional fields that no longer exist.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "maxLength": 64
+      }
+    },
+    "DeltaShallow": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/DeltaFields"
+        },
+        "x": {
+          "$ref": "#/$defs/DeltaRemovedFields"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeltaWithStats": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/DeltaFields"
+        },
+        "x": {
+          "$ref": "#/$defs/DeltaRemovedFields"
+        },
+        "st": {
+          "$ref": "#/$defs/DeltaShallow"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GameModeId": {
+      "enum": [
+        "marathon",
+        "sprint",
+        "ultra",
+        "blitz",
+        "chill",
+        "cosmic",
+        "architect"
+      ]
+    },
+    "GamerTagClaim": {
+      "description": "The gamer tag chosen for a Google account that has none yet, bound to its sign-in attempt.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "gamerTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "attemptId",
+        "gamerTag"
+      ],
+      "additionalProperties": false
+    },
+    "GamerTagError": {
+      "description": "Sign-in needs a gamer tag (GAMER_TAG_REQUIRED), the chosen one belongs to another account (GAMER_TAG_TAKEN), or it breaks the gamer tag rules (GAMER_TAG_INVALID).",
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "GAMER_TAG_REQUIRED",
+            "GAMER_TAG_TAKEN",
+            "GAMER_TAG_INVALID"
+          ]
+        }
+      },
+      "required": [
+        "error",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "HandoverManagementEndpoint": {
+      "type": "object",
+      "description": "Public peer identity used only by signed internal handover management requests. URLs must be an origin URL: HTTPS in deployment, or HTTP on localhost for local operation. The server also validates URL origin, topology membership and role before acting.",
+      "properties": {
+        "shard": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "instance": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,32}$"
+        },
+        "partition": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,32}$"
+        },
+        "generation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "shard",
+        "instance",
+        "partition",
+        "generation",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "HandoverManagementJob": {
+      "type": "object",
+      "description": "Signed management instruction binding one handoff ID to source and target peer generations. Both endpoints must identify the same shard and partition, and their generations must differ. This contains no room state or checkpoint data; server-side semantic validation is stricter than the tolerant schema reader.",
+      "properties": {
+        "handoffId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "source": {
+          "$ref": "#/$defs/HandoverManagementEndpoint"
+        },
+        "target": {
+          "$ref": "#/$defs/HandoverManagementEndpoint"
+        }
+      },
+      "required": [
+        "handoffId",
+        "source",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "HandoverManagementReply": {
+      "type": "object",
+      "description": "Minimal handover management status. Error responses use fenced; no checkpoint or private room data is returned.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "prepared",
+            "ready",
+            "drained",
+            "fenced"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "HealthStatus": {
+      "description": "Cheap uncached shard health used to rank accepting shards by round-trip time.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "shard": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "version": {
+          "type": "string"
+        },
+        "accepting": {
+          "type": "boolean"
+        },
+        "rooms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "protocolVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Newest socket protocol version the shard speaks."
+        },
+        "minProtocolVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Oldest socket protocol version the shard still accepts."
+        },
+        "ready": {
+          "type": "boolean",
+          "description": "This instance has completed restoration and owns its assigned rooms."
+        },
+        "uptimeSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Whole seconds since this server process started."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "warming",
+            "standby",
+            "restoring",
+            "ready",
+            "handoff",
+            "drained"
+          ]
+        },
+        "instance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "partition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "handoffId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "successor": {
+          "type": "object",
+          "properties": {
+            "instance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "generation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "instance",
+            "generation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ok",
+        "shard",
+        "version",
+        "accepting",
+        "rooms",
+        "protocolVersion",
+        "minProtocolVersion"
+      ],
+      "additionalProperties": false
+    },
+    "HttpError": {
+      "description": "Generic error body for non-score endpoints.",
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "InputAction": {
+      "description": "One accepted real-time gameplay action.",
+      "type": "string",
+      "enum": [
+        "moveLeft",
+        "moveRight",
+        "moveDown",
+        "rotateCw",
+        "rotateCcw",
+        "rotateFlip",
+        "tilt",
+        "softDropStart",
+        "softDropStop",
+        "hardDrop",
+        "hold"
+      ]
+    },
+    "LeaderboardEntry": {
+      "description": "Public leaderboard row; private player and replay hashes are never returned.",
+      "type": "object",
+      "properties": {
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "isMine": {
+          "description": "Whether this row belongs to the requesting guest device or account.",
+          "type": "boolean"
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "name": {
+          "description": "Public display name; exact UTF-16 length moderation remains in code.",
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "source": {
+          "$ref": "#/$defs/ScoreSource"
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "elapsedTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "piecesPlaced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "replayId": {
+          "description": "Present only for the current compatible public replay leader.",
+          "$ref": "#/$defs/LeaderboardReplayId"
+        }
+      },
+      "required": [
+        "rank",
+        "isMine",
+        "playerCount",
+        "controlType",
+        "blockGeometry",
+        "name",
+        "country",
+        "source",
+        "score",
+        "lines",
+        "level",
+        "elapsedTicks",
+        "piecesPlaced",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "LeaderboardPage": {
+      "type": "object",
+      "properties": {
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "scope": {
+          "$ref": "#/$defs/LeaderboardScope"
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/LeaderboardEntry"
+          }
+        }
+      },
+      "required": [
+        "gameMode",
+        "scope",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "LeaderboardReplay": {
+      "description": "Current public leader's full ordinary replay recording and its public score row.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "Public replay version for the board, including its rules revision.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "scope": {
+          "$ref": "#/$defs/LeaderboardScope"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "players": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/ReplayPlayerSettings"
+          }
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "replayId": {
+          "$ref": "#/$defs/LeaderboardReplayId"
+        },
+        "entry": {
+          "$ref": "#/$defs/LeaderboardEntry"
+        }
+      },
+      "required": [
+        "version",
+        "gameMode",
+        "scope",
+        "seed",
+        "extended",
+        "playerOrder",
+        "players",
+        "frames",
+        "totalTicks",
+        "replayId",
+        "entry"
+      ],
+      "additionalProperties": false
+    },
+    "LeaderboardReplayId": {
+      "description": "Lowercase UUIDv4 public replay identifier.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "LeaderboardReplayRecording": {
+      "description": "Canonical winning recording without its public ID or leader entry. Scope/mode compatibility, player-order semantics, board revision and replay legality are checked by code.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "Public replay version for the board, including its rules revision.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "scope": {
+          "$ref": "#/$defs/LeaderboardScope"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "players": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/ReplayPlayerSettings"
+          }
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        }
+      },
+      "required": [
+        "version",
+        "gameMode",
+        "scope",
+        "seed",
+        "extended",
+        "playerOrder",
+        "players",
+        "frames",
+        "totalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "LeaderboardScope": {
+      "enum": [
+        "solo",
+        "coopStandard",
+        "coopWide",
+        "versus",
+        "war",
+        "powers",
+        "teamWar"
+      ]
+    },
+    "LobbyFeedback": {
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "preset": {
+          "$ref": "#/$defs/LobbyFeedbackPreset"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Revision of the lobby in which the preset was accepted."
+        }
+      },
+      "required": [
+        "playerId",
+        "preset",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "LobbyFeedbackPreset": {
+      "description": "Fixed lobby phrase identifier; free text is never sent.",
+      "enum": [
+        "hi",
+        "oneMoment",
+        "letsGo",
+        "goodGame",
+        "playAgain",
+        "thanks",
+        "goodLuck",
+        "lastGame",
+        "niceOne"
+      ]
+    },
+    "MatchBlueprintId": {
+      "description": "Identifier of a blueprint objective in Architect mode.",
+      "type": "string",
+      "enum": [
+        "foundation",
+        "tower",
+        "precision",
+        "twist",
+        "reinforcement",
+        "roofline",
+        "rhythm",
+        "momentum",
+        "lowProfile",
+        "cleanSlate"
+      ]
+    },
+    "MatchBoardDimensions": {
+      "description": "Full board size and the visible-row window within its hidden buffer.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "visibleHeight": {
+          "type": "integer"
+        },
+        "visibleTop": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "visibleHeight",
+        "visibleTop"
+      ],
+      "additionalProperties": false
+    },
+    "MatchCell": {
+      "description": "Integer x and y coordinate on a board.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "MatchClearCounts": {
+      "description": "Board-level counts of clears, spins, chains, holds, and fired powers.",
+      "type": "object",
+      "properties": {
+        "singles": {
+          "type": "integer"
+        },
+        "doubles": {
+          "type": "integer"
+        },
+        "triples": {
+          "type": "integer"
+        },
+        "fourLineClears": {
+          "type": "integer"
+        },
+        "tSpins": {
+          "description": "All recognized T-spins, including minis and spins without a line clear.",
+          "type": "integer"
+        },
+        "tSpinSingles": {
+          "type": "integer"
+        },
+        "tSpinDoubles": {
+          "type": "integer"
+        },
+        "tSpinTriples": {
+          "type": "integer"
+        },
+        "perfectClears": {
+          "type": "integer"
+        },
+        "maxCombo": {
+          "type": "integer"
+        },
+        "backToBackChain": {
+          "type": "integer"
+        },
+        "maxBackToBack": {
+          "type": "integer"
+        },
+        "holds": {
+          "type": "integer"
+        },
+        "powersFired": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "singles",
+        "doubles",
+        "triples",
+        "fourLineClears",
+        "tSpins",
+        "tSpinSingles",
+        "tSpinDoubles",
+        "tSpinTriples",
+        "perfectClears",
+        "maxCombo",
+        "backToBackChain",
+        "maxBackToBack",
+        "holds",
+        "powersFired"
+      ],
+      "additionalProperties": false
+    },
+    "MatchConfig": {
+      "description": "Deterministic match setup shared by the host, replay, and participants.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string"
+        },
+        "matchMode": {
+          "$ref": "#/$defs/MatchMode"
+        },
+        "gameMode": {
+          "$ref": "#/$defs/GameModeId"
+        },
+        "seed": {
+          "description": "Shared match seed; online started messages mask this value to zero.",
+          "type": "integer"
+        },
+        "blockGeometry": {
+          "description": "Match-wide piece geometry; omission preserves legacy planar play.",
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "boards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardConfig"
+          }
+        },
+        "chillLevel": {
+          "type": "integer"
+        },
+        "maxDurationTicks": {
+          "type": "integer"
+        },
+        "timeCapTicks": {
+          "description": "Versus Marathon only; ends the match at this tick with survivors ranked first.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "dailyChallengeId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "matchId",
+        "matchMode",
+        "gameMode",
+        "seed",
+        "boards"
+      ],
+      "additionalProperties": false
+    },
+    "MatchCosmicWarning": {
+      "description": "Public fixed-cell warning for an upcoming Cosmic hazard.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "laser",
+            "splash"
+          ]
+        },
+        "cells": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "$ref": "#/$defs/MatchCell"
+          }
+        },
+        "fromLeft": {
+          "type": "boolean"
+        },
+        "warningTick": {
+          "type": "integer"
+        },
+        "impactTick": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "cells",
+        "fromLeft",
+        "warningTick",
+        "impactTick"
+      ],
+      "additionalProperties": false
+    },
+    "MatchGameConfig": {
+      "description": "Per-player simulation settings preserved in match replays.",
+      "type": "object",
+      "properties": {
+        "softDropMultiplier": {
+          "type": "number"
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        }
+      },
+      "required": [
+        "softDropMultiplier"
+      ],
+      "additionalProperties": false
+    },
+    "MatchGameEvent": {
+      "description": "One reducer event, discriminated by its event kind.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "spawn"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "piece": {
+              "$ref": "#/$defs/MatchPieceType"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "piece"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "move"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "playerId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "rotate"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kicked": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "kicked"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "hold"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "piece": {
+              "$ref": "#/$defs/MatchPieceType"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "piece"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "softDrop"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cells": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "hardDrop"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "distance": {
+              "type": "integer"
+            },
+            "cells": {
+              "type": "array",
+              "x-readonly": true,
+              "items": {
+                "$ref": "#/$defs/MatchCell"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "distance",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "lock"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cells": {
+              "type": "array",
+              "x-readonly": true,
+              "items": {
+                "$ref": "#/$defs/MatchCell"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "lineClear"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "x-readonly": true,
+              "items": {
+                "type": "integer"
+              }
+            },
+            "tSpin": {
+              "type": "string",
+              "enum": [
+                "none",
+                "mini",
+                "full"
+              ]
+            },
+            "backToBack": {
+              "type": "boolean"
+            },
+            "combo": {
+              "type": "integer"
+            },
+            "perfectClear": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "rows",
+            "tSpin",
+            "backToBack",
+            "combo",
+            "perfectClear"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "levelUp"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "level": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "level"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "milestone"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "milestone": {
+              "type": "string",
+              "enum": [
+                "half",
+                "final"
+              ]
+            },
+            "progress": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "milestone",
+            "progress"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "garbage"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lines": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "cosmicWarning"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "shot": {
+              "$ref": "#/$defs/MatchCosmicWarning"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "shot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "cosmicImpact"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "shot": {
+              "$ref": "#/$defs/MatchCosmicWarning"
+            },
+            "cells": {
+              "type": "array",
+              "x-readonly": true,
+              "items": {
+                "$ref": "#/$defs/MatchCell"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "shot",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "blueprintComplete"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "blueprint": {
+              "$ref": "#/$defs/MatchBlueprintId"
+            },
+            "reward": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "blueprint",
+            "reward"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "blueprintExpired"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "blueprint": {
+              "$ref": "#/$defs/MatchBlueprintId"
+            },
+            "penalty": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "blueprint",
+            "penalty"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "powerFired"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "power": {
+              "$ref": "#/$defs/MatchPowerId"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "power"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "powerFaded"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "power": {
+              "$ref": "#/$defs/MatchPowerId"
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "power"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "gameOver"
+            },
+            "playerId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PlayerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "blockOut",
+                "lockOut",
+                "goalReached",
+                "timeUp"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "playerId",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      },
+      "type": "object"
+    },
+    "MatchMode": {
+      "enum": [
+        "solo",
+        "coop",
+        "versus",
+        "versusWar",
+        "teamWar"
+      ]
+    },
+    "MatchOutcome": {
+      "description": "Current completion, winner, player results, and optional team standings.",
+      "type": "object",
+      "properties": {
+        "finished": {
+          "type": "boolean"
+        },
+        "winnerId": {
+          "description": "Null when the rules have no single winning player.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayerId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchPlayerResult"
+          }
+        },
+        "winnerTeamId": {
+          "description": "Team winner when team standings apply; null represents a draw.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchTeamResult"
+          }
+        }
+      },
+      "required": [
+        "finished",
+        "winnerId",
+        "results"
+      ],
+      "additionalProperties": false
+    },
+    "MatchPieceType": {
+      "description": "One of the seven tetromino identifiers.",
+      "type": "string",
+      "enum": [
+        "I",
+        "J",
+        "L",
+        "O",
+        "S",
+        "T",
+        "Z"
+      ]
+    },
+    "MatchPilotStats": {
+      "description": "Score and placement counters attributed to one pilot.",
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "integer"
+        },
+        "lines": {
+          "type": "integer"
+        },
+        "piecesPlaced": {
+          "type": "integer"
+        },
+        "attackSent": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "score",
+        "lines",
+        "piecesPlaced",
+        "attackSent"
+      ],
+      "additionalProperties": false
+    },
+    "MatchPlayerResult": {
+      "description": "One player's final rank and board result, including elimination versus completion.",
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "boardId": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "lines": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "piecesPlaced": {
+          "type": "integer"
+        },
+        "attackSent": {
+          "type": "integer"
+        },
+        "garbageSent": {
+          "type": "integer"
+        },
+        "garbageReceived": {
+          "type": "integer"
+        },
+        "elapsedTicks": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "playing",
+            "gameOver"
+          ]
+        },
+        "endReason": {
+          "description": "Null while the player has no terminal reason.",
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "blockOut",
+                "lockOut",
+                "goalReached",
+                "timeUp"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clears": {
+          "$ref": "#/$defs/MatchClearCounts"
+        },
+        "survived": {
+          "type": "boolean"
+        },
+        "eliminated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "playerId",
+        "name",
+        "boardId",
+        "rank",
+        "score",
+        "lines",
+        "level",
+        "piecesPlaced",
+        "attackSent",
+        "garbageSent",
+        "garbageReceived",
+        "elapsedTicks",
+        "status",
+        "endReason",
+        "clears",
+        "survived",
+        "eliminated"
+      ],
+      "additionalProperties": false
+    },
+    "MatchPowerId": {
+      "description": "Identifier of a gameplay power.",
+      "type": "string",
+      "enum": [
+        "purge",
+        "dump",
+        "reverse",
+        "blackout",
+        "haste",
+        "drift",
+        "quake",
+        "cargo"
+      ]
+    },
+    "MatchReplayFrame": {
+      "description": "Sparse per-tick player inputs used to deterministically replay a match.",
+      "type": "object",
+      "properties": {
+        "tick": {
+          "type": "integer"
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputAction"
+          }
+        }
+      },
+      "required": [
+        "tick",
+        "playerId",
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "MatchSnapshot": {
+      "description": "Authoritative match state published at a simulation tick.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string"
+        },
+        "matchMode": {
+          "$ref": "#/$defs/MatchMode"
+        },
+        "gameMode": {
+          "$ref": "#/$defs/GameModeId"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "tick": {
+          "type": "integer"
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "boards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardSnapshotView"
+          }
+        },
+        "outcome": {
+          "$ref": "#/$defs/MatchOutcome"
+        }
+      },
+      "required": [
+        "matchId",
+        "matchMode",
+        "gameMode",
+        "tick",
+        "finished",
+        "boards",
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "MatchStats": {
+      "description": "Board totals and clear counters exposed by a live snapshot or result.",
+      "type": "object",
+      "properties": {
+        "singles": {
+          "type": "integer"
+        },
+        "doubles": {
+          "type": "integer"
+        },
+        "triples": {
+          "type": "integer"
+        },
+        "fourLineClears": {
+          "type": "integer"
+        },
+        "tSpins": {
+          "type": "integer"
+        },
+        "tSpinSingles": {
+          "type": "integer"
+        },
+        "tSpinDoubles": {
+          "type": "integer"
+        },
+        "tSpinTriples": {
+          "type": "integer"
+        },
+        "perfectClears": {
+          "type": "integer"
+        },
+        "maxCombo": {
+          "type": "integer"
+        },
+        "backToBackChain": {
+          "type": "integer"
+        },
+        "maxBackToBack": {
+          "type": "integer"
+        },
+        "holds": {
+          "type": "integer"
+        },
+        "powersFired": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "lines": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "piecesPlaced": {
+          "type": "integer"
+        },
+        "combo": {
+          "description": "Negative one means there is no active clear chain.",
+          "type": "integer"
+        },
+        "backToBack": {
+          "type": "boolean"
+        },
+        "attackSent": {
+          "type": "integer"
+        },
+        "garbageSent": {
+          "description": "Garbage rows routed to opponents after cancelling pending attacks.",
+          "type": "integer"
+        },
+        "garbageReceived": {
+          "description": "All incoming garbage rows, including cancelled or waiting rows.",
+          "type": "integer"
+        },
+        "elapsedTicks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "singles",
+        "doubles",
+        "triples",
+        "fourLineClears",
+        "tSpins",
+        "tSpinSingles",
+        "tSpinDoubles",
+        "tSpinTriples",
+        "perfectClears",
+        "maxCombo",
+        "backToBackChain",
+        "maxBackToBack",
+        "holds",
+        "powersFired",
+        "score",
+        "lines",
+        "level",
+        "piecesPlaced",
+        "combo",
+        "backToBack",
+        "attackSent",
+        "garbageSent",
+        "garbageReceived",
+        "elapsedTicks"
+      ],
+      "additionalProperties": false
+    },
+    "MatchTeamResult": {
+      "description": "One team's final board rank and shared-board result.",
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "stats": {
+          "$ref": "#/$defs/MatchStats"
+        },
+        "survived": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "boardId",
+        "name",
+        "rank",
+        "stats",
+        "survived"
+      ],
+      "additionalProperties": false
+    },
+    "OrdinaryRunTicketRequest": {
+      "description": "Request a server-selected seed and signed ticket for an ordinary ranked local run.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ordinary"
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "matchMode": {
+          "$ref": "#/$defs/MatchMode"
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "extended": {
+          "description": "Required for co-op only; width and player-count compatibility are checked in code.",
+          "type": "boolean"
+        },
+        "powers": {
+          "description": "Required for versusWar only; all other match-mode compatibility is checked in code.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "gameMode",
+        "matchMode",
+        "playerCount"
+      ],
+      "additionalProperties": false
+    },
+    "PlayerDescriptor": {
+      "description": "Match configuration for one human, CPU, or temporarily substituted seat.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "local": {
+          "description": "Whether this seat takes input from the local device.",
+          "type": "boolean"
+        },
+        "seat": {
+          "description": "Stable control-layout seat, independent of displayed position.",
+          "type": "integer"
+        },
+        "connected": {
+          "description": "False while an online player's socket is disconnected.",
+          "type": "boolean"
+        },
+        "ping": {
+          "description": "Online round-trip time in milliseconds.",
+          "type": "number"
+        },
+        "bot": {
+          "$ref": "#/$defs/BotSpec"
+        },
+        "substituteBot": {
+          "description": "Temporary CPU control while retaining the original human descriptor.",
+          "$ref": "#/$defs/BotSpec"
+        },
+        "botAssisted": {
+          "description": "True when temporary CPU control has assisted this seat.",
+          "type": "boolean"
+        },
+        "config": {
+          "$ref": "#/$defs/MatchGameConfig"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "local",
+        "seat"
+      ],
+      "additionalProperties": false
+    },
+    "PlayerId": {
+      "description": "Public seat identity such as p1 or s1, never a private device or account id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "ProfileUnlock": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "definitionVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "unlockedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "definitionVersion",
+        "unlockedAt"
+      ],
+      "additionalProperties": false
+    },
+    "ProfileView": {
+      "description": "Private account profile. No owner ids, account incarnations or calendar receipts are returned.",
+      "type": "object",
+      "properties": {
+        "gamerTag": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{5,10}$"
+        },
+        "serverNow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unlocks": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/ProfileUnlock"
+          }
+        },
+        "dailyModes": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/DailyModeId"
+          }
+        },
+        "dailyStreak": {
+          "type": "object",
+          "properties": {
+            "lastCompletedDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "length": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "lastCompletedDate",
+            "length"
+          ],
+          "additionalProperties": false
+        },
+        "dailyLines": {
+          "description": "Lines counted on the latest Daily day with any; private dedupe keys are never returned.",
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "lines": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "date",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        "dailyRuns": {
+          "description": "Finished Daily runs counted in total, on any days and in any modes; private dedupe keys are never returned.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totals": {
+          "description": "Lifetime totals of the player's own play in counted ranked games; ticks are active 60Hz ticks.",
+          "type": "object",
+          "properties": {
+            "games": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "lines": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "pieces": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "games",
+            "lines",
+            "pieces",
+            "ticks"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "gamerTag",
+        "serverNow",
+        "unlocks",
+        "dailyModes",
+        "dailyStreak"
+      ],
+      "additionalProperties": false
+    },
+    "PublicRoomPage": {
+      "type": "object",
+      "properties": {
+        "shard": {
+          "type": "integer"
+        },
+        "protocolVersion": {
+          "type": "integer",
+          "description": "Newest protocol version the shard speaks."
+        },
+        "minProtocolVersion": {
+          "type": "integer",
+          "description": "Oldest protocol version the shard still accepts."
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PublicRoomSummary"
+          }
+        }
+      },
+      "required": [
+        "shard",
+        "protocolVersion",
+        "minProtocolVersion",
+        "rooms"
+      ],
+      "additionalProperties": false
+    },
+    "PublicRoomSummary": {
+      "description": "Public discovery entry; private room identities and player rosters are omitted.",
+      "type": "object",
+      "properties": {
+        "matchMode": {
+          "$ref": "#/$defs/MatchMode"
+        },
+        "gameMode": {
+          "$ref": "#/$defs/GameModeId"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "chillLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "powers": {
+          "type": "boolean"
+        },
+        "teamOrder": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "tactics": {
+          "$ref": "#/$defs/TacticsRoomSettings"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "phase": {
+          "$ref": "#/$defs/RoomPhase"
+        },
+        "playerCount": {
+          "type": "integer"
+        },
+        "spectatorCount": {
+          "type": "integer"
+        },
+        "maxPlayers": {
+          "type": "integer"
+        },
+        "maxSpectators": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "matchMode",
+        "gameMode",
+        "extended",
+        "powers",
+        "code",
+        "name",
+        "phase",
+        "playerCount",
+        "spectatorCount",
+        "maxPlayers",
+        "maxSpectators"
+      ],
+      "additionalProperties": false
+    },
+    "RankedEntry": {
+      "description": "Stored ranked row including private identifiers; public pages use LeaderboardEntry instead.",
+      "type": "object",
+      "properties": {
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "replayHash": {
+          "type": "string"
+        },
+        "replayTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "description": "Public display name; exact UTF-16 length moderation remains in code.",
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "elapsedTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "piecesPlaced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "playerId",
+        "playerCount",
+        "name",
+        "country",
+        "score",
+        "lines",
+        "level",
+        "elapsedTicks",
+        "piecesPlaced",
+        "createdAt",
+        "rank"
+      ],
+      "additionalProperties": false
+    },
+    "RankedGameModeId": {
+      "enum": [
+        "marathon",
+        "sprint",
+        "ultra",
+        "blitz",
+        "cosmic",
+        "architect"
+      ]
+    },
+    "ReplayPlayerSettings": {
+      "type": "object",
+      "properties": {
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "rotationMode",
+        "softDropMultiplier"
+      ],
+      "additionalProperties": false
+    },
+    "RoomEligibleLeaderboard": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "eligible"
+        },
+        "scope": {
+          "$ref": "#/$defs/LeaderboardScope"
+        },
+        "recipientId": {
+          "$ref": "#/$defs/RoomLeaderboardRecipientId",
+          "description": "Public player identifier that owns the leaderboard result."
+        }
+      },
+      "required": [
+        "state",
+        "scope",
+        "recipientId"
+      ],
+      "additionalProperties": false
+    },
+    "RoomErrorCode": {
+      "enum": [
+        "roomNotFound",
+        "roomFull",
+        "spectatorsFull",
+        "roomStarted",
+        "notHost",
+        "badNickname",
+        "badRequest",
+        "wrongShard",
+        "tooManyRequests",
+        "notReady",
+        "staleRound",
+        "versionMismatch",
+        "authenticationRequired",
+        "authenticationUnavailable",
+        "resumeUnavailable",
+        "membershipReplaced",
+        "kicked"
+      ]
+    },
+    "RoomJoinRole": {
+      "enum": [
+        "player",
+        "spectator"
+      ]
+    },
+    "RoomLeaderboardEligibility": {
+      "description": "Whether the room's original score recipient can submit a ranked result.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RoomEligibleLeaderboard"
+        },
+        {
+          "$ref": "#/$defs/RoomUnrankedLeaderboard"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "state"
+      },
+      "type": "object"
+    },
+    "RoomLeaderboardRecipientId": {
+      "description": "Eligible score recipient id accepted by the room eligibility parser.",
+      "type": "string",
+      "pattern": "^(?:p[1-6]|s[1-9][0-9]{0,9})$"
+    },
+    "RoomPhase": {
+      "enum": [
+        "lobby",
+        "playing",
+        "results"
+      ]
+    },
+    "RoomPlayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "True when the name is a signed-in account's gamer tag; absent for guests and CPUs."
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "connected": {
+          "type": "boolean",
+          "description": "False while disconnected; the player retains their seat and board."
+        },
+        "host": {
+          "type": "boolean"
+        },
+        "spectator": {
+          "type": "boolean",
+          "description": "Spectators have no playing seat, board, or gameplay input."
+        },
+        "bot": {
+          "$ref": "#/$defs/BotSpec",
+          "description": "Present when this seat is controlled by a configured CPU."
+        },
+        "substituteBot": {
+          "$ref": "#/$defs/BotSpec",
+          "description": "Present while a CPU temporarily controls an absent human's seat."
+        },
+        "botAssisted": {
+          "type": "boolean"
+        },
+        "ping": {
+          "description": "Round-trip time in milliseconds, or null before the first exchange.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ready",
+        "connected",
+        "host",
+        "spectator",
+        "ping"
+      ],
+      "additionalProperties": false
+    },
+    "RoomResumeStatusRequest": {
+      "type": "object",
+      "description": "Existing membership proof for a read-only room recovery check. Never log this body.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "resumeToken": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resumeMatchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resumeGeneration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejoin": {
+          "type": "boolean"
+        },
+        "accountSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "code",
+        "resumeToken"
+      ],
+      "additionalProperties": false
+    },
+    "RoomResumeStatusResponse": {
+      "type": "object",
+      "description": "Minimal recovery availability without exposing private rooms or memberships.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "restoring",
+            "unavailable"
+          ]
+        },
+        "instance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "RoomSettings": {
+      "description": "Room configuration; Tactics rooms retain the ordinary real-time fields as placeholders.",
+      "type": "object",
+      "properties": {
+        "matchMode": {
+          "$ref": "#/$defs/MatchMode"
+        },
+        "gameMode": {
+          "$ref": "#/$defs/GameModeId"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerLimit": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "chillLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Present only for Chill rooms."
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "powers": {
+          "type": "boolean"
+        },
+        "teamOrder": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "description": "Four-seat permutation used by Team War."
+        },
+        "tactics": {
+          "$ref": "#/$defs/TacticsRoomSettings",
+          "description": "Present for turn-based Tactics rooms."
+        }
+      },
+      "required": [
+        "matchMode",
+        "gameMode",
+        "extended",
+        "powers"
+      ],
+      "additionalProperties": false
+    },
+    "RoomState": {
+      "description": "Full room state sent to admitted players and spectators.",
+      "type": "object",
+      "properties": {
+        "matchMode": {
+          "$ref": "#/$defs/MatchMode"
+        },
+        "gameMode": {
+          "$ref": "#/$defs/GameModeId"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerLimit": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "chillLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "powers": {
+          "type": "boolean"
+        },
+        "teamOrder": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "tactics": {
+          "$ref": "#/$defs/TacticsRoomSettings"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "visibility": {
+          "$ref": "#/$defs/RoomVisibility"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RoomPlayer"
+          }
+        },
+        "started": {
+          "type": "boolean"
+        },
+        "phase": {
+          "$ref": "#/$defs/RoomPhase"
+        },
+        "roundId": {
+          "description": "Active or completed round identifier, null after returning to the lobby.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxPlayers": {
+          "type": "integer"
+        },
+        "maxSpectators": {
+          "type": "integer"
+        },
+        "maintenance": {
+          "type": "boolean",
+          "description": "The room is held for a planned handover; new commands must wait."
+        },
+        "botAssisted": {
+          "type": "boolean"
+        },
+        "leaderboardEligibility": {
+          "$ref": "#/$defs/RoomLeaderboardEligibility"
+        },
+        "tournament": {
+          "$ref": "#/$defs/RoomTournament"
+        }
+      },
+      "required": [
+        "matchMode",
+        "gameMode",
+        "extended",
+        "powers",
+        "code",
+        "visibility",
+        "name",
+        "players",
+        "started",
+        "phase",
+        "roundId",
+        "lobbyRevision",
+        "maxPlayers",
+        "maxSpectators"
+      ],
+      "additionalProperties": false
+    },
+    "RoomTournament": {
+      "description": "Present when a room hosts one scheduled tournament match.",
+      "type": "object",
+      "properties": {
+        "tournamentId": {
+          "$ref": "#/$defs/TournamentId"
+        },
+        "matchId": {
+          "type": "string",
+          "pattern": "^r[1-6]m[0-9]{1,2}$"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "bestOf": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        },
+        "wins": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "games": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "watchable": {
+          "type": "boolean"
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "nextGameAt": {
+          "$ref": "#/$defs/TournamentTimestamp"
+        },
+        "gameStartsAt": {
+          "description": "When the current game's start countdown ends and the simulation begins; input is ignored until then.",
+          "$ref": "#/$defs/TournamentTimestamp"
+        }
+      },
+      "required": [
+        "tournamentId",
+        "matchId",
+        "round",
+        "rounds",
+        "bestOf",
+        "wins",
+        "games",
+        "watchable",
+        "finished"
+      ],
+      "additionalProperties": false
+    },
+    "RoomUnrankedLeaderboard": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "unranked"
+        },
+        "reason": {
+          "enum": [
+            "configuration",
+            "hostAccount",
+            "substitute"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "RoomVisibility": {
+      "enum": [
+        "private",
+        "public"
+      ]
+    },
+    "RotationMode": {
+      "enum": [
+        "srs",
+        "stable"
+      ]
+    },
+    "RunTicketGrant": {
+      "description": "Ticket is an HMAC-signed bearer value. Ordinary grants include a server-selected seed; Daily grants omit seed. Ticket/request agreement and expiry ordering are validated in code.",
+      "type": "object",
+      "properties": {
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "seed": {
+          "description": "Required for ordinary tickets and absent for Daily tickets.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "issuedAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "ticket",
+        "issuedAt",
+        "expiresAt"
+      ],
+      "additionalProperties": false
+    },
+    "RunTicketRequest": {
+      "description": "Ordinary or Daily run-ticket request, discriminated by kind.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/OrdinaryRunTicketRequest"
+        },
+        {
+          "$ref": "#/$defs/DailyRunTicketRequest"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "kind"
+      },
+      "type": "object"
+    },
+    "ScoreClaim": {
+      "description": "Client-claimed totals used only for early eligibility and cutoff checks; the replay is authoritative.",
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "elapsedTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ownLines": {
+          "description": "Lines the scoring pilot cleared itself, for the private daily lines count when the shard does not replay the run.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "ownPieces": {
+          "description": "Pieces the scoring pilot placed itself, for the private lifetime totals when the shard does not replay the run.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "score",
+        "lines",
+        "elapsedTicks"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreFailureCode": {
+      "enum": [
+        "SCORE_NETWORK",
+        "SCORE_REQUEST_TIMEOUT",
+        "SCORE_RESPONSE_INVALID",
+        "SCORE_RATE_LIMITED",
+        "SCORE_QUEUE_BUSY",
+        "SCORE_SERVICE_UNAVAILABLE",
+        "SCORE_STORE_UNAVAILABLE",
+        "SCORE_VERIFY_TIMEOUT",
+        "SCORE_PAYLOAD_INVALID",
+        "SCORE_PAYLOAD_TOO_LARGE",
+        "SCORE_BAD_JSON",
+        "SCORE_BAD_ENCODING",
+        "SCORE_BAD_CONTENT_TYPE",
+        "SCORE_REPLAY_INVALID",
+        "SCORE_REPLAY_UNFINISHED",
+        "SCORE_REPLAY_UNAVAILABLE",
+        "SCORE_FORBIDDEN",
+        "SCORE_HTTP_REJECTED",
+        "SCORE_INVALID",
+        "SCORE_AUTH_REQUIRED",
+        "SCORE_DAILY_CLOSED",
+        "SCORE_DAILY_UNAVAILABLE",
+        "SCORE_REPLAY_IMPLAUSIBLE",
+        "SCORE_TICKET_REQUIRED",
+        "SCORE_TICKET_INVALID",
+        "SCORE_TICKET_TIMING"
+      ]
+    },
+    "ScoreSource": {
+      "enum": [
+        "local",
+        "online"
+      ]
+    },
+    "ScoreSubmission": {
+      "description": "A flattened wire shape for the five TypeScript submission variants. Solo accepts an omitted matchMode or solo; multiplayer mode-specific required fields, forbidden fields, player-order permutation/length, exact rulesVersion for the derived board, replay legality and mode tick limits are validated by code. A discriminator union cannot represent the omitted solo tag without narrowing current accepted input, so the flattened shape intentionally leaves those cross-field rules to the existing validator.",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact UTF-16 name limit is enforced in code."
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "matchMode": {
+          "description": "May be absent only for the solo form; cross-field requirements are checked in code.",
+          "enum": [
+            "solo",
+            "coop",
+            "versus",
+            "versusWar",
+            "teamWar"
+          ]
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "extended": {
+          "type": "boolean"
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "powers": {
+          "type": "boolean"
+        },
+        "war": false,
+        "config": false,
+        "rules": false,
+        "clearDelayTicks": false,
+        "bots": false,
+        "replayTicks": false,
+        "dailyChallengeId": false,
+        "challengeId": false,
+        "maxDurationTicks": false,
+        "chillLevel": false,
+        "cosmic": false,
+        "cosmicWarning": false,
+        "hazardSeed": false,
+        "hazardInterval": false,
+        "scoringPlayerId": false,
+        "scoringSeat": false,
+        "scope": false,
+        "source": false
+      },
+      "required": [
+        "rulesVersion",
+        "playerId",
+        "name",
+        "gameMode",
+        "seed",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreSubmissionCancelledStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "cancelled"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreSubmissionIdleStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "idle"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreSubmissionLocalStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "local"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreSubmissionOutcome": {
+      "description": "A terminal upload result, unknown outcome, or cancellation.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ScoreSubmissionResultStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionUnknownStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionCancelledStatus"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "state"
+      },
+      "type": "object"
+    },
+    "ScoreSubmissionResultStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "result"
+        },
+        "result": {
+          "$ref": "#/$defs/SubmitResult"
+        },
+        "attempt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "state",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreSubmissionStatus": {
+      "description": "Progress and terminal state reported by the score uploader.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ScoreSubmissionIdleStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionLocalStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionUnavailableStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionSubmittingStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionResultStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionUnknownStatus"
+        },
+        {
+          "$ref": "#/$defs/ScoreSubmissionCancelledStatus"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "state"
+      },
+      "type": "object"
+    },
+    "ScoreSubmissionSubmittingStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "submitting"
+        },
+        "attempt": {
+          "type": "number"
+        },
+        "retryInMs": {
+          "type": "number"
+        },
+        "code": {
+          "$ref": "#/$defs/ScoreFailureCode"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreSubmissionUnavailableStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "unavailable"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreSubmissionUnknownStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "unknown"
+        },
+        "code": {
+          "$ref": "#/$defs/ScoreFailureCode"
+        },
+        "attempt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreVerificationPending": {
+      "description": "Present only while an upload sent with Prefer: respond-async is still being verified. Such a result is not accepted, has rank null and no reason or code; poll the same shard with the id.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Opaque, owner-bound verification job id.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22}$"
+        },
+        "pollAfterMs": {
+          "description": "Suggested delay before the next status read.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        }
+      },
+      "required": [
+        "id",
+        "pollAfterMs"
+      ],
+      "additionalProperties": false
+    },
+    "ServerBotAssignment": {
+      "description": "Sent only to the connection chosen to run the room's CPU seats: every configured CPU and every temporary stand-in of the given round, at the difficulty to plan for. An empty seat list releases the connection. The shard never searches for CPU moves itself; without a runner CPU seats idle.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "botAssignment"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "seats": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/BotSeatAssignment"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "seats"
+      ],
+      "additionalProperties": false
+    },
+    "ServerEnded": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ended"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "type",
+        "matchId"
+      ],
+      "additionalProperties": false
+    },
+    "ServerError": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "$ref": "#/$defs/RoomErrorCode"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "ServerJoined": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "joined"
+        },
+        "protocolVersion": {
+          "type": "integer",
+          "description": "Echoes the protocol version the client joined with, which the server accepted."
+        },
+        "serverProtocolVersion": {
+          "type": "integer",
+          "description": "Newest protocol version this server speaks."
+        },
+        "minProtocolVersion": {
+          "type": "integer",
+          "description": "Oldest protocol version this server still accepts."
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "resumeToken": {
+          "type": "string"
+        },
+        "resumeGeneration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "room": {
+          "$ref": "#/$defs/RoomState"
+        }
+      },
+      "required": [
+        "type",
+        "protocolVersion",
+        "serverProtocolVersion",
+        "minProtocolVersion",
+        "playerId",
+        "resumeToken",
+        "room"
+      ],
+      "additionalProperties": false
+    },
+    "ServerLobbyFeedback": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lobbyFeedback"
+        },
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "preset": {
+          "$ref": "#/$defs/LobbyFeedbackPreset"
+        },
+        "lobbyRevision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "playerId",
+        "preset",
+        "lobbyRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ServerMessage": {
+      "description": "One server-to-client WebSocket payload.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ServerJoined"
+        },
+        {
+          "$ref": "#/$defs/ServerRoom"
+        },
+        {
+          "$ref": "#/$defs/ServerLobbyFeedback"
+        },
+        {
+          "$ref": "#/$defs/ServerStarted"
+        },
+        {
+          "$ref": "#/$defs/ServerSnapshot"
+        },
+        {
+          "$ref": "#/$defs/ServerSnapshotDelta"
+        },
+        {
+          "$ref": "#/$defs/ServerTacticsState"
+        },
+        {
+          "$ref": "#/$defs/ServerTacticsDraft"
+        },
+        {
+          "$ref": "#/$defs/ServerPing"
+        },
+        {
+          "$ref": "#/$defs/ServerEnded"
+        },
+        {
+          "$ref": "#/$defs/ServerScoreStatus"
+        },
+        {
+          "$ref": "#/$defs/ServerError"
+        },
+        {
+          "$ref": "#/$defs/ServerBotAssignment"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "type": "object"
+    },
+    "ServerPing": {
+      "description": "Server heartbeat; clients answer with a pong carrying the same id.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ping"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "ServerRoom": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "room"
+        },
+        "room": {
+          "$ref": "#/$defs/RoomState"
+        }
+      },
+      "required": [
+        "type",
+        "room"
+      ],
+      "additionalProperties": false
+    },
+    "ServerScoreStatus": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "scoreStatus"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "$ref": "#/$defs/ScoreSubmissionStatus"
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "ServerSnapshot": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "snapshot"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/MatchSnapshot"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardEvents"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "snapshot",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "ServerSnapshotDelta": {
+      "description": "Changes since the previous broadcast snapshot of the same match, with the events since it. A full snapshot follows at least once a second; a delta whose base does not match is ignored.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "snapshotDelta"
+        },
+        "delta": {
+          "$ref": "#/$defs/SnapshotDelta"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardEvents"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "delta",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "ServerStarted": {
+      "description": "The server masks config.seed to 0 before broadcasting the started configuration.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "started"
+        },
+        "config": {
+          "$ref": "#/$defs/MatchConfig"
+        },
+        "snapshotHz": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 20,
+          "description": "Snapshot publication cadence in Hz; the match simulation itself runs at 60 Hz."
+        },
+        "leaderboardEligibility": {
+          "$ref": "#/$defs/RoomLeaderboardEligibility"
+        }
+      },
+      "required": [
+        "type",
+        "config",
+        "snapshotHz"
+      ],
+      "additionalProperties": false
+    },
+    "ServerTacticsDraft": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tacticsDraft"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "move": {
+          "$ref": "#/$defs/TacticsMove"
+        }
+      },
+      "required": [
+        "type",
+        "matchId",
+        "move"
+      ],
+      "additionalProperties": false
+    },
+    "ServerTacticsState": {
+      "description": "Tactics replay is omitted during play and included only in the results state.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "tacticsState"
+        },
+        "state": {
+          "$ref": "#/$defs/TacticsRoundState"
+        }
+      },
+      "required": [
+        "type",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "SignedOut": {
+      "type": "object",
+      "properties": {
+        "signedOut": {
+          "const": true
+        }
+      },
+      "required": [
+        "signedOut"
+      ],
+      "additionalProperties": false
+    },
+    "SnapshotDelta": {
+      "description": "Changes from the previous broadcast snapshot (baseTick) to tick. Clock fields (board ticks and elapsedTicks) advance by the tick difference and are listed only when they did not.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string"
+        },
+        "baseTick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "s": {
+          "$ref": "#/$defs/DeltaFields"
+        },
+        "x": {
+          "$ref": "#/$defs/DeltaRemovedFields"
+        },
+        "b": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[0-9]{1,2}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/DeltaBoard"
+          }
+        },
+        "o": {
+          "$ref": "#/$defs/DeltaOutcome"
+        }
+      },
+      "required": [
+        "matchId",
+        "baseTick",
+        "tick"
+      ],
+      "additionalProperties": false
+    },
+    "SoloScoreSubmission": {
+      "description": "Solo form; matchMode may be absent or solo on the wire.",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact UTF-16 name limit is enforced in code."
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "matchMode": {
+          "const": "solo"
+        },
+        "playerCount": false,
+        "extended": false,
+        "playerOrder": false,
+        "powers": false,
+        "war": false,
+        "config": false,
+        "rules": false,
+        "clearDelayTicks": false,
+        "bots": false,
+        "replayTicks": false,
+        "dailyChallengeId": false,
+        "challengeId": false,
+        "maxDurationTicks": false,
+        "chillLevel": false,
+        "cosmic": false,
+        "cosmicWarning": false,
+        "hazardSeed": false,
+        "hazardInterval": false,
+        "scoringPlayerId": false,
+        "scoringSeat": false,
+        "scope": false,
+        "source": false
+      },
+      "required": [
+        "rulesVersion",
+        "playerId",
+        "name",
+        "gameMode",
+        "seed",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "SubmitRejection": {
+      "enum": [
+        "invalid",
+        "duplicate",
+        "ineligible",
+        "belowCutoff",
+        "notBetter",
+        "busy",
+        "tooManyRequests"
+      ]
+    },
+    "SubmitResult": {
+      "description": "Score operation result. accepted results have a nullable rank; rejected results have rank null. The accepted/reason/code relationships are validated by isSubmitResult in code.",
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "rank": {
+          "description": "Ordinary boards cap this at 200 (checked in code); Daily personal ranks can be higher.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "reason": {
+          "$ref": "#/$defs/SubmitRejection"
+        },
+        "code": {
+          "$ref": "#/$defs/ScoreFailureCode"
+        },
+        "retryAfterMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "verification": {
+          "$ref": "#/$defs/ScoreVerificationPending"
+        }
+      },
+      "required": [
+        "accepted",
+        "rank"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsCell": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsGameStats": {
+      "type": "object",
+      "properties": {
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TacticsPlayerStats"
+          }
+        },
+        "hottest": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "players",
+        "hottest"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsLastTurn": {
+      "type": "object",
+      "properties": {
+        "move": {
+          "$ref": "#/$defs/TacticsMove"
+        },
+        "outcome": {
+          "$ref": "#/$defs/TacticsOutcome"
+        },
+        "heatBefore": {
+          "type": "number"
+        },
+        "byCpu": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "move",
+        "outcome",
+        "heatBefore"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsLength": {
+      "enum": [
+        "quick",
+        "standard",
+        "long"
+      ]
+    },
+    "TacticsMove": {
+      "description": "Turn or draft submitted by the current player; the server measures elapsed seconds.",
+      "type": "object",
+      "properties": {
+        "turn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pick": {
+          "type": "integer"
+        },
+        "fromHold": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TacticsStep"
+          },
+          "maxItems": 128
+        },
+        "burn": {
+          "type": "boolean"
+        },
+        "blow": {
+          "type": "boolean",
+          "description": "Blow instead of build; never together with burn."
+        }
+      },
+      "required": [
+        "turn",
+        "pick",
+        "fromHold",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsOutcome": {
+      "type": "object",
+      "properties": {
+        "player": {
+          "type": "number"
+        },
+        "piece": {
+          "$ref": "#/$defs/TacticsPieceType"
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TacticsCell"
+          }
+        },
+        "clearedRows": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "tSpin": {
+          "$ref": "#/$defs/TacticsTSpin"
+        },
+        "bonus": {
+          "type": "number"
+        },
+        "heat": {
+          "type": "number"
+        },
+        "timePenalty": {
+          "type": "number"
+        },
+        "speedBonus": {
+          "type": "number"
+        },
+        "potWon": {
+          "type": "number"
+        },
+        "newHoles": {
+          "type": "number"
+        },
+        "holeTax": {
+          "type": "number"
+        },
+        "perfectClear": {
+          "type": "boolean"
+        },
+        "awards": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "overflow": {
+          "type": "boolean"
+        },
+        "burn": {
+          "type": "boolean"
+        },
+        "burned": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TacticsCell"
+          }
+        },
+        "opened": {
+          "type": "number",
+          "description": "Columns a burn left with fewer covered holes; any pays the opening bonus instead of the burn cost."
+        },
+        "blow": {
+          "type": "boolean"
+        },
+        "pushed": {
+          "type": "number",
+          "description": "Blocks a blow moved, knocked-out ones included."
+        },
+        "knocked": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TacticsCell"
+          }
+        },
+        "blowBonus": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "player",
+        "piece",
+        "cells",
+        "clearedRows",
+        "tSpin",
+        "bonus",
+        "heat",
+        "timePenalty",
+        "speedBonus",
+        "potWon",
+        "newHoles",
+        "holeTax",
+        "perfectClear",
+        "awards",
+        "overflow",
+        "burn",
+        "burned",
+        "opened",
+        "blow",
+        "pushed",
+        "knocked",
+        "blowBonus"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsPieceType": {
+      "enum": [
+        "I",
+        "J",
+        "L",
+        "O",
+        "S",
+        "T",
+        "Z"
+      ]
+    },
+    "TacticsPlayerStats": {
+      "type": "object",
+      "properties": {
+        "lines": {
+          "type": "number"
+        },
+        "clears": {
+          "type": "number"
+        },
+        "bestTurn": {
+          "type": "number"
+        },
+        "tSpins": {
+          "type": "number"
+        },
+        "perfectClears": {
+          "type": "number"
+        },
+        "timeLost": {
+          "type": "number"
+        },
+        "speedBonus": {
+          "type": "number"
+        },
+        "overflows": {
+          "type": "number"
+        },
+        "burns": {
+          "type": "number"
+        },
+        "blocksBurned": {
+          "type": "number"
+        },
+        "potWon": {
+          "type": "number"
+        },
+        "holeTax": {
+          "type": "number"
+        },
+        "burnLoss": {
+          "type": "number",
+          "description": "Points this player paid for their own burns that opened no column."
+        },
+        "columnsOpened": {
+          "type": "number"
+        },
+        "blows": {
+          "type": "number"
+        },
+        "blocksPushed": {
+          "type": "number"
+        },
+        "blocksKnocked": {
+          "type": "number"
+        },
+        "blowBonus": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "lines",
+        "clears",
+        "bestTurn",
+        "tSpins",
+        "perfectClears",
+        "timeLost",
+        "speedBonus",
+        "overflows",
+        "burns",
+        "blocksBurned",
+        "potWon",
+        "holeTax",
+        "burnLoss",
+        "columnsOpened",
+        "blows",
+        "blocksPushed",
+        "blocksKnocked",
+        "blowBonus"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsReplay": {
+      "description": "Full Tactics configuration and ordered turns, published only at results.",
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/TacticsReplayConfig"
+        },
+        "turns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TacticsTurn"
+          },
+          "description": "Ordered turns; the maximum count is players multiplied by piecesPerPlayer."
+        }
+      },
+      "required": [
+        "config",
+        "turns"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsReplayConfig": {
+      "description": "Full deterministic game configuration; unlike the live view, the replay includes its seed.",
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "players": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "piecesPerPlayer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "firstPlayer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        }
+      },
+      "required": [
+        "seed",
+        "players",
+        "piecesPerPlayer",
+        "firstPlayer",
+        "rotationMode"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsRoomSettings": {
+      "description": "Length selection for a Tactics room; real-time room fields remain placeholders.",
+      "type": "object",
+      "properties": {
+        "length": {
+          "$ref": "#/$defs/TacticsLength"
+        }
+      },
+      "required": [
+        "length"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsRoundState": {
+      "description": "Current public round state; replay is included only once the game reaches results.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string"
+        },
+        "view": {
+          "$ref": "#/$defs/TacticsWireView"
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TacticsSeat"
+          }
+        },
+        "remainingMs": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "last": {
+          "$ref": "#/$defs/TacticsLastTurn"
+        },
+        "stats": {
+          "$ref": "#/$defs/TacticsGameStats"
+        },
+        "replay": {
+          "$ref": "#/$defs/TacticsReplay"
+        }
+      },
+      "required": [
+        "matchId",
+        "view",
+        "seats",
+        "remainingMs"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsSeat": {
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "$ref": "#/$defs/PlayerId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bot": {
+          "$ref": "#/$defs/BotDifficulty"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "substitute": {
+          "type": "boolean",
+          "description": "True while a Normal CPU is taking this absent human's turns."
+        }
+      },
+      "required": [
+        "playerId",
+        "name",
+        "connected",
+        "substitute"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsStep": {
+      "enum": [
+        "left",
+        "right",
+        "down",
+        "cw",
+        "ccw",
+        "flip",
+        "tilt"
+      ]
+    },
+    "TacticsTSpin": {
+      "enum": [
+        "none",
+        "mini",
+        "full"
+      ]
+    },
+    "TacticsTurn": {
+      "type": "object",
+      "properties": {
+        "turn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pick": {
+          "type": "integer"
+        },
+        "fromHold": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "$ref": "#/$defs/TacticsStep"
+          },
+          "maxItems": 128
+        },
+        "burn": {
+          "type": "boolean"
+        },
+        "blow": {
+          "type": "boolean"
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Whole server-measured seconds; absent denotes an untimed local turn."
+        }
+      },
+      "required": [
+        "turn",
+        "pick",
+        "fromHold",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsWireConfig": {
+      "type": "object",
+      "properties": {
+        "players": {
+          "type": "integer",
+          "x-readonly": true,
+          "minimum": 2,
+          "maximum": 6
+        },
+        "piecesPerPlayer": {
+          "type": "integer",
+          "x-readonly": true
+        },
+        "firstPlayer": {
+          "type": "integer",
+          "x-readonly": true,
+          "description": "Must be less than players; replay parsing validates this cross-field rule."
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode",
+          "x-readonly": true
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry",
+          "x-readonly": true
+        }
+      },
+      "required": [
+        "players",
+        "piecesPerPlayer",
+        "firstPlayer",
+        "rotationMode"
+      ],
+      "additionalProperties": false
+    },
+    "TacticsWireView": {
+      "description": "Public Tactics view; the seed and bag order are omitted and grid bytes are sent as cells.",
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/TacticsWireConfig",
+          "x-readonly": true
+        },
+        "market": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "$ref": "#/$defs/TacticsPieceType"
+          }
+        },
+        "holds": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "$ref": "#/$defs/TacticsPieceType"
+          }
+        },
+        "scores": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "type": "number"
+          }
+        },
+        "lines": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "type": "number"
+          }
+        },
+        "turn": {
+          "type": "number",
+          "x-readonly": true
+        },
+        "heat": {
+          "type": "number",
+          "x-readonly": true
+        },
+        "pot": {
+          "type": "number",
+          "x-readonly": true
+        },
+        "bagRemaining": {
+          "type": "array",
+          "x-readonly": true,
+          "items": {
+            "$ref": "#/$defs/TacticsPieceType"
+          }
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        }
+      },
+      "required": [
+        "config",
+        "market",
+        "holds",
+        "scores",
+        "lines",
+        "turn",
+        "heat",
+        "pot",
+        "bagRemaining",
+        "cells"
+      ],
+      "additionalProperties": false
+    },
+    "TeamWarScoreSubmission": {
+      "description": "Team War form; the authoritative rules require exactly four players.",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact UTF-16 name limit is enforced in code."
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "matchMode": {
+          "const": "teamWar"
+        },
+        "playerCount": {
+          "const": 4
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "extended": false,
+        "powers": false,
+        "war": false,
+        "config": false,
+        "rules": false,
+        "clearDelayTicks": false,
+        "bots": false,
+        "replayTicks": false,
+        "dailyChallengeId": false,
+        "challengeId": false,
+        "maxDurationTicks": false,
+        "chillLevel": false,
+        "cosmic": false,
+        "cosmicWarning": false,
+        "hazardSeed": false,
+        "hazardInterval": false,
+        "scoringPlayerId": false,
+        "scoringSeat": false,
+        "scope": false,
+        "source": false
+      },
+      "required": [
+        "rulesVersion",
+        "playerId",
+        "name",
+        "gameMode",
+        "seed",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks",
+        "matchMode",
+        "playerCount",
+        "playerOrder"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentCatalog": {
+      "type": "object",
+      "properties": {
+        "serverNow": {
+          "$ref": "#/$defs/TournamentTimestamp"
+        },
+        "tournaments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TournamentSummary"
+          },
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "serverNow",
+        "tournaments"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentEntrant": {
+      "description": "Public entrant; seed is the projected seed before the start and the actual seed after it.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "checkedIn": {
+          "type": "boolean"
+        },
+        "dropped": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "rating",
+        "seed",
+        "checkedIn",
+        "dropped"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentGame": {
+      "type": "object",
+      "properties": {
+        "winner": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8640000000000000
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "winner",
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentId": {
+      "type": "string",
+      "pattern": "^tournament:[0-9]{4}-[0-9]{2}-[0-9]{2}:(est22|jst|jst22|utc|utc22|est)$"
+    },
+    "TournamentLiveMatch": {
+      "description": "A watchable semifinal or final currently being played.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "pattern": "^r[1-6]m[0-9]{1,2}$"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "roomCode": {
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "matchId",
+        "round",
+        "roomCode",
+        "names"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentMatchView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^r[1-6]m[0-9]{1,2}$"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "players": {
+          "description": "Entrant indexes into the seeded list; null while unresolved, -1 for an empty side.",
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 63
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "ready",
+            "playing",
+            "done"
+          ]
+        },
+        "wins": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "games": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TournamentGame"
+          },
+          "maxItems": 6
+        },
+        "winner": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "end": {
+          "enum": [
+            "played",
+            "bye",
+            "walkover",
+            "noShow",
+            "cap",
+            "empty"
+          ]
+        },
+        "watchable": {
+          "type": "boolean"
+        },
+        "roomCode": {
+          "description": "Present only while a watchable match is live.",
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "replays": {
+          "description": "Game indexes of the finished final that have a public recording.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "uniqueItems": true,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "id",
+        "round",
+        "index",
+        "players",
+        "status",
+        "wins",
+        "games",
+        "winner",
+        "watchable"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentMe": {
+      "description": "The signed-in account's own tournament state; fetching it also counts as check-in while registered.",
+      "type": "object",
+      "properties": {
+        "tournamentId": {
+          "$ref": "#/$defs/TournamentId"
+        },
+        "serverNow": {
+          "$ref": "#/$defs/TournamentTimestamp"
+        },
+        "state": {
+          "enum": [
+            "notRegistered",
+            "registered",
+            "dropped",
+            "waiting",
+            "ready",
+            "playing",
+            "eliminated",
+            "champion",
+            "cancelled",
+            "finished"
+          ]
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "ratedMatches": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "matchId": {
+          "type": "string",
+          "pattern": "^r[1-6]m[0-9]{1,2}$"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "roomCode": {
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "opponent": {
+          "$ref": "#/$defs/TournamentOpponent"
+        },
+        "wins": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "tournamentId",
+        "serverNow",
+        "state",
+        "rating",
+        "ratedMatches"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentOpponent": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "name",
+        "rating"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentRankingEntry": {
+      "type": "object",
+      "properties": {
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8640000000000000
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "ratedMatches": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "matchWins": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "titles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "isMine": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rank",
+        "name",
+        "rating",
+        "ratedMatches",
+        "matchWins",
+        "titles",
+        "isMine"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentRankingPage": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TournamentRankingEntry"
+          },
+          "maxItems": 200
+        },
+        "own": {
+          "$ref": "#/$defs/TournamentRankingEntry"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentRegistration": {
+      "type": "object",
+      "properties": {
+        "tournamentId": {
+          "$ref": "#/$defs/TournamentId"
+        },
+        "ownerId": false,
+        "name": false,
+        "rating": false
+      },
+      "required": [
+        "tournamentId"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentReplay": {
+      "description": "One recorded game of a finished tournament final. The versus War Marathon configuration is rebuilt from the seed, the game length and the players' settings; replay legality is checked by code.",
+      "type": "object",
+      "properties": {
+        "tournamentId": {
+          "$ref": "#/$defs/TournamentId"
+        },
+        "matchId": {
+          "type": "string",
+          "pattern": "^r[1-6]m[0-9]{1,2}$"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "game": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "games": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "winner": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8640000000000000
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "version": {
+          "description": "Public replay version of the War Marathon board, including its rules revision.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "timeCapTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "players": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/ReplayPlayerSettings"
+          }
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        }
+      },
+      "required": [
+        "tournamentId",
+        "matchId",
+        "round",
+        "game",
+        "games",
+        "names",
+        "winner",
+        "scores",
+        "version",
+        "seed",
+        "timeCapTicks",
+        "players",
+        "frames",
+        "totalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentSlot": {
+      "enum": [
+        "est22",
+        "jst",
+        "jst22",
+        "utc",
+        "utc22",
+        "est"
+      ]
+    },
+    "TournamentStatus": {
+      "enum": [
+        "scheduled",
+        "registration",
+        "running",
+        "finished",
+        "cancelled"
+      ]
+    },
+    "TournamentSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/TournamentId"
+        },
+        "slot": {
+          "$ref": "#/$defs/TournamentSlot"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "startsAt": {
+          "$ref": "#/$defs/TournamentTimestamp"
+        },
+        "registrationOpensAt": {
+          "$ref": "#/$defs/TournamentTimestamp"
+        },
+        "status": {
+          "$ref": "#/$defs/TournamentStatus"
+        },
+        "entrants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "maxEntrants": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 64
+        },
+        "hostShard": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "currentRound": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "champion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "live": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TournamentLiveMatch"
+          },
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "id",
+        "slot",
+        "date",
+        "startsAt",
+        "registrationOpensAt",
+        "status",
+        "entrants",
+        "maxEntrants",
+        "hostShard",
+        "rounds",
+        "currentRound",
+        "live"
+      ],
+      "additionalProperties": false
+    },
+    "TournamentTimestamp": {
+      "description": "Unix timestamp in milliseconds.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8640000000000000
+    },
+    "TournamentView": {
+      "type": "object",
+      "properties": {
+        "serverNow": {
+          "$ref": "#/$defs/TournamentTimestamp"
+        },
+        "summary": {
+          "$ref": "#/$defs/TournamentSummary"
+        },
+        "entrants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TournamentEntrant"
+          },
+          "maxItems": 64
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TournamentMatchView"
+          },
+          "maxItems": 63
+        }
+      },
+      "required": [
+        "serverNow",
+        "summary",
+        "entrants",
+        "matches"
+      ],
+      "additionalProperties": false
+    },
+    "VersusScoreSubmission": {
+      "description": "Versus form; playerCount must equal the unique playerOrder length (2 through 6).",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact UTF-16 name limit is enforced in code."
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "matchMode": {
+          "const": "versus"
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "extended": false,
+        "powers": false,
+        "war": false,
+        "config": false,
+        "rules": false,
+        "clearDelayTicks": false,
+        "bots": false,
+        "replayTicks": false,
+        "dailyChallengeId": false,
+        "challengeId": false,
+        "maxDurationTicks": false,
+        "chillLevel": false,
+        "cosmic": false,
+        "cosmicWarning": false,
+        "hazardSeed": false,
+        "hazardInterval": false,
+        "scoringPlayerId": false,
+        "scoringSeat": false,
+        "scope": false,
+        "source": false
+      },
+      "required": [
+        "rulesVersion",
+        "playerId",
+        "name",
+        "gameMode",
+        "seed",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks",
+        "matchMode",
+        "playerCount",
+        "playerOrder"
+      ],
+      "additionalProperties": false
+    },
+    "WarScoreSubmission": {
+      "description": "War/Powers form; matchMode is versusWar and powers selects the ranked board.",
+      "type": "object",
+      "properties": {
+        "rulesVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "controlType": {
+          "$ref": "#/$defs/ControlType"
+        },
+        "blockGeometry": {
+          "$ref": "#/$defs/BlockGeometry"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact UTF-16 name limit is enforced in code."
+        },
+        "gameMode": {
+          "$ref": "#/$defs/RankedGameModeId"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "softDropMultiplier": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "rotationMode": {
+          "$ref": "#/$defs/RotationMode"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScoreClaim"
+        },
+        "frames": {
+          "type": "array",
+          "maxItems": 120000,
+          "items": {
+            "$ref": "#/$defs/MatchReplayFrame"
+          }
+        },
+        "totalTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "ticket": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}$"
+        },
+        "matchMode": {
+          "const": "versusWar"
+        },
+        "playerCount": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "playerOrder": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "powers": {
+          "type": "boolean"
+        },
+        "extended": false,
+        "war": false,
+        "config": false,
+        "rules": false,
+        "clearDelayTicks": false,
+        "bots": false,
+        "replayTicks": false,
+        "dailyChallengeId": false,
+        "challengeId": false,
+        "maxDurationTicks": false,
+        "chillLevel": false,
+        "cosmic": false,
+        "cosmicWarning": false,
+        "hazardSeed": false,
+        "hazardInterval": false,
+        "scoringPlayerId": false,
+        "scoringSeat": false,
+        "scope": false,
+        "source": false
+      },
+      "required": [
+        "rulesVersion",
+        "playerId",
+        "name",
+        "gameMode",
+        "seed",
+        "softDropMultiplier",
+        "claim",
+        "frames",
+        "totalTicks",
+        "matchMode",
+        "playerCount",
+        "playerOrder",
+        "powers"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

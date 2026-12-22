@@ -1,0 +1,262 @@
+.screen {
+  --menu-content-width: 26rem;
+  position: relative;
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem 1.25rem 3rem;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% -10%, rgba(157, 75, 255, 0.18), transparent 50%);
+}
+
+.inner {
+  width: min(var(--menu-content-width), 100%);
+}
+
+.title {
+  margin: 0 0 1.5rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 18px currentColor;
+  text-align: center;
+}
+
+.group {
+  margin-bottom: 1.4rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(157, 75, 255, 0.28);
+  background: var(--bg-panel);
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.help,
+.warning {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.choiceHelp {
+  margin: -0.2rem 0 0.7rem;
+}
+
+.warning {
+  color: var(--neon-amber);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.twoSegments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.segment {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 0.6rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(157, 75, 255, 0.35);
+  background: var(--bg-button);
+  color: var(--text-dim);
+}
+
+.segment:hover,
+.segment:focus-visible {
+  color: var(--text-primary);
+  outline: none;
+}
+
+.segment:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.segmentActive {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 16px rgba(34, 240, 255, 0.25);
+}
+
+.pilotRow {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pilotName {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.positions {
+  display: grid;
+  grid-template-columns: repeat(var(--position-count, 4), minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* Five or six slots cannot share one row at the setup's 26rem width. */
+.manyPositions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.teamPositions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 440px) {
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.slot {
+  appearance: none;
+  cursor: pointer;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(157, 75, 255, 0.35);
+  background: var(--bg-button);
+}
+
+.slot:hover,
+.slot:focus-visible {
+  border-color: var(--neon-violet);
+  outline: none;
+}
+
+.slotPicked {
+  border-color: var(--neon-cyan);
+  background: linear-gradient(rgba(34, 240, 255, 0.1), rgba(34, 240, 255, 0.1)), var(--bg-button);
+  box-shadow: 0 0 16px rgba(34, 240, 255, 0.25);
+}
+
+.slotWhere {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.slotPlayer {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.option {
+  appearance: none;
+  cursor: pointer;
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(157, 75, 255, 0.3);
+  background: var(--bg-button);
+  color: var(--text-primary);
+}
+
+.option:hover,
+.option:focus-visible {
+  border-color: var(--neon-violet);
+  outline: none;
+}
+
+.optionActive {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 16px rgba(34, 240, 255, 0.2);
+}
+
+.optionName {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+}
+
+.optionBlurb {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.button {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--neon-cyan);
+  background: var(--bg-button);
+  color: var(--neon-cyan);
+}
+
+.button:hover,
+.button:focus-visible {
+  background: linear-gradient(rgba(34, 240, 255, 0.12), rgba(34, 240, 255, 0.12)), var(--bg-button);
+  box-shadow: 0 0 18px rgba(34, 240, 255, 0.3);
+  outline: none;
+}

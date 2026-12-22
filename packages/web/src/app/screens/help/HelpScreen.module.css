@@ -1,0 +1,183 @@
+.screen {
+  --menu-content-width: 28rem;
+  position: relative;
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem 1.25rem 3rem;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% -10%, rgba(157, 75, 255, 0.18), transparent 50%);
+}
+
+.inner {
+  width: min(var(--menu-content-width), 100%);
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 18px currentColor;
+  text-align: center;
+}
+
+.intro {
+  margin: 0 0 1.5rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.topics {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(157, 75, 255, 0.28);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+.topic svg {
+  flex: none;
+  color: var(--neon-cyan);
+}
+
+.topic:hover {
+  border-color: rgba(157, 75, 255, 0.55);
+}
+
+.topic:focus-visible,
+.topic[data-pad-focus] {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.heading:focus-visible,
+.heading[data-pad-focus] {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.group {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(157, 75, 255, 0.28);
+  background: var(--bg-panel);
+}
+
+.group .intro {
+  margin-bottom: 1.1rem;
+}
+
+.heading {
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.blueprints {
+  margin: 0 0 1.1rem;
+  padding-left: 1.5rem;
+}
+
+.blueprints .item {
+  display: list-item;
+}
+
+.blueprints .name {
+  margin: 0 0 0.25rem;
+}
+
+.blueprints .blurb,
+.blueprints .detail {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.item + .item {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(157, 75, 255, 0.18);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+/* The mark as the board draws it, so the page and the piece cannot disagree. */
+.mark {
+  flex: none;
+  border-radius: 3px;
+}
+
+.blurb {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.detail {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.diagram {
+  margin: 0.6rem 0 1.1rem;
+}
+
+.blueprints .diagram {
+  margin-bottom: 0;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
+
+.diagram figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-dim);
+}

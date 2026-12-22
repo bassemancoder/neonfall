@@ -1,0 +1,69 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Signed ranked-run ticket request and grant contracts, aligned with packages/core/src/net/runTicket.ts.
+$defs:
+  OrdinaryRunTicketRequest:
+    description: Request a server-selected seed and signed ticket for an ordinary ranked local run.
+    type: object
+    properties:
+      kind: {const: ordinary}
+      gameMode:
+        $ref: ../common.yaml#/$defs/RankedGameModeId
+      matchMode:
+        $ref: ../common.yaml#/$defs/MatchMode
+      playerCount:
+        type: integer
+        minimum: 1
+        maximum: 6
+      blockGeometry:
+        $ref: ../common.yaml#/$defs/BlockGeometry
+      extended:
+        description: Required for co-op only; width and player-count compatibility are checked in code.
+        type: boolean
+      powers:
+        description: Required for versusWar only; all other match-mode compatibility is checked in code.
+        type: boolean
+    required: [kind, gameMode, matchMode, playerCount]
+    additionalProperties: false
+  DailyRunTicketRequest:
+    description: Request a ticket bound to an open fixed-EST Daily Challenge.
+    type: object
+    properties:
+      kind: {const: daily}
+      challengeId:
+        description: Must be daily:YYYY-MM-DD:blitz, daily:YYYY-MM-DD:ultra or daily:YYYY-MM-DD:marathon with a valid calendar date.
+        type: string
+        pattern: '^daily:[0-9]{4}-[0-9]{2}-[0-9]{2}:(blitz|ultra|marathon)$'
+    required: [kind, challengeId]
+    additionalProperties: false
+  RunTicketRequest:
+    description: Ordinary or Daily run-ticket request, discriminated by kind.
+    oneOf:
+      - {$ref: '#/$defs/OrdinaryRunTicketRequest'}
+      - {$ref: '#/$defs/DailyRunTicketRequest'}
+    discriminator:
+      propertyName: kind
+  RunTicketGrant:
+    description: >-
+      Ticket is an HMAC-signed bearer value. Ordinary grants include a server-selected seed;
+      Daily grants omit seed. Ticket/request agreement and expiry ordering are validated in code.
+    type: object
+    properties:
+      ticket:
+        type: string
+        maxLength: 1024
+        pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'
+      seed:
+        description: Required for ordinary tickets and absent for Daily tickets.
+        type: integer
+        minimum: 1
+        maximum: 2147483647
+      issuedAt:
+        type: integer
+        minimum: 1
+        maximum: 9007199254740991
+      expiresAt:
+        type: integer
+        minimum: 1
+        maximum: 9007199254740991
+    required: [ticket, issuedAt, expiresAt]
+    additionalProperties: false

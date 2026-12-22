@@ -1,0 +1,23 @@
+.screen {
+  composes: screen from './CreditsScreen.module.css';
+}
+
+.inner {
+  composes: inner from './CreditsScreen.module.css';
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.title {
+  composes: title from './CreditsScreen.module.css';
+}
+
+.summary { margin: 0 0 0.5rem; }
+.updated { margin: 0; color: var(--text-dim); font-size: 0.8rem; }
+.document { margin-top: 1.5rem; }
+.document h2 { margin: 0 0 0.75rem; color: var(--neon-cyan); font-size: 1.15rem; }
+.document h3 { margin: 1rem 0 0.35rem; font-size: 1rem; }
+.document p { margin: 0 0 0.75rem; }

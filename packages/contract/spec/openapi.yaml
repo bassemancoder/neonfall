@@ -1,0 +1,138 @@
+openapi: 3.1.0
+info:
+  title: Neonfall HTTP API
+  version: 1.0.0
+  description: >-
+    Shard and account HTTP endpoints used by the Neonfall browser client. Evolution is additive:
+    new optional fields, new endpoints, never removed or narrowed request fields. A breaking
+    change gets a new /v2 path served beside the old one for at least one release.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+  - url: https://s{shard}-{instance}.{siteHost}
+    variables:
+      shard:
+        default: '0'
+        description: Shard id; the first character of a room code selects the owning shard.
+      instance:
+        default: a
+        enum: [a, b]
+        description: Which of the shard's two apps; the site's shards.json names the active one.
+      siteHost:
+        default: neonfall.example.com
+        description: Host name of the deployed site.
+tags:
+  - name: service
+    description: Shard health and room creation/discovery.
+  - name: leaderboards
+    description: Ordinary leaderboards, score uploads, run tickets and winning replays.
+  - name: daily
+    description: Daily Challenge descriptors, standings, uploads and replays.
+  - name: auth
+    description: Optional Google sign-in and first-party sessions.
+  - name: tournaments
+    description: Daily live tournaments, registration and the rating ranking.
+paths:
+  /health:
+    $ref: './paths/service.yaml#/health'
+  /rooms:
+    $ref: './paths/service.yaml#/rooms'
+  /rooms/public:
+    $ref: './paths/service.yaml#/roomsPublic'
+  /rooms/resume-status:
+    $ref: './paths/service.yaml#/roomsResumeStatus'
+  /internal/handover/{action}:
+    $ref: './paths/service.yaml#/handoverManagement'
+  /leaderboard:
+    $ref: './paths/leaderboard.yaml#/leaderboard'
+  /account/leaderboard:
+    $ref: './paths/leaderboard.yaml#/accountLeaderboard'
+  /leaderboard/replay:
+    $ref: './paths/leaderboard.yaml#/leaderboardReplay'
+  /scores:
+    $ref: './paths/leaderboard.yaml#/scores'
+  /account/scores:
+    $ref: './paths/leaderboard.yaml#/accountScores'
+  /account/scores/verification:
+    $ref: './paths/leaderboard.yaml#/accountScoreVerification'
+  /account/delete:
+    $ref: './paths/leaderboard.yaml#/accountDelete'
+  /account/profile:
+    $ref: './paths/profile.yaml#/accountProfile'
+  /account/run-tickets:
+    $ref: './paths/leaderboard.yaml#/runTickets'
+  /daily:
+    $ref: './paths/daily.yaml#/daily'
+  /daily/leaderboard:
+    $ref: './paths/daily.yaml#/dailyLeaderboard'
+  /account/daily/leaderboard:
+    $ref: './paths/daily.yaml#/accountDailyLeaderboard'
+  /daily/replay:
+    $ref: './paths/daily.yaml#/dailyReplay'
+  /daily/scores:
+    $ref: './paths/daily.yaml#/dailyScores'
+  /account/daily/scores:
+    $ref: './paths/daily.yaml#/accountDailyScores'
+  /tournaments:
+    $ref: './paths/tournaments.yaml#/tournaments'
+  /tournaments/view:
+    $ref: './paths/tournaments.yaml#/tournamentView'
+  /tournaments/ranking:
+    $ref: './paths/tournaments.yaml#/tournamentRanking'
+  /tournaments/replay:
+    $ref: './paths/tournaments.yaml#/tournamentReplay'
+  /account/tournaments/ranking:
+    $ref: './paths/tournaments.yaml#/accountTournamentRanking'
+  /account/tournaments/me:
+    $ref: './paths/tournaments.yaml#/accountTournamentMe'
+  /account/tournaments/register:
+    $ref: './paths/tournaments.yaml#/accountTournamentRegister'
+  /account/tournaments/unregister:
+    $ref: './paths/tournaments.yaml#/accountTournamentUnregister'
+  /auth/google/start:
+    $ref: './paths/auth.yaml#/googleStart'
+  /auth/google/callback:
+    $ref: './paths/auth.yaml#/googleCallback'
+  /auth/google/exchange:
+    $ref: './paths/auth.yaml#/googleExchange'
+  /auth/google/complete:
+    $ref: './paths/auth.yaml#/googleComplete'
+  /auth/google/gamer-tag:
+    $ref: './paths/auth.yaml#/googleGamerTag'
+  /auth/google/cancel:
+    $ref: './paths/auth.yaml#/googleCancel'
+  /auth/session:
+    $ref: './paths/auth.yaml#/session'
+  /auth/logout:
+    $ref: './paths/auth.yaml#/logout'
+components:
+  securitySchemes:
+    accountSession:
+      type: apiKey
+      in: header
+      name: X-Neonfall-Session
+      description: Session marker; must accompany the signed HttpOnly session cookie.
+    accountCookie:
+      type: apiKey
+      in: cookie
+      name: __Secure-neonfall-session
+      description: Signed HttpOnly session cookie (neonfall-local-session on insecure local servers).
+    deviceId:
+      type: apiKey
+      in: header
+      name: X-Device-Id
+      description: Private guest device id. A bearer credential; never sent in URLs.
+    handoverTime:
+      type: apiKey
+      in: header
+      name: X-Neonfall-Handover-Time
+      description: Signed Unix epoch timestamp in milliseconds; accepted within 60 seconds of server time.
+    handoverNonce:
+      type: apiKey
+      in: header
+      name: X-Neonfall-Handover-Nonce
+      description: Replay-protected nonce included in the HMAC signature.
+    handoverSignature:
+      type: apiKey
+      in: header
+      name: X-Neonfall-Handover-Signature
+      description: HMAC-SHA-256 proof using the neonfall-handover-v1 derived key; never log this value.

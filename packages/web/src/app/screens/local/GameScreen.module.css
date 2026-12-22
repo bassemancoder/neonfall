@@ -1,0 +1,137 @@
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.dailyStatus {
+  position: absolute;
+  top: 0;
+  left: 0.4rem;
+  width: calc(50% - 64px);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--neon-cyan);
+  font: 0.6rem var(--font-mono);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* The rank and nearest rival, in place of the Daily line during a race. */
+.raceChip {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  overflow-wrap: normal;
+}
+
+.raceRank {
+  color: var(--neon-cyan);
+  font: 800 1rem var(--font-mono);
+  line-height: 1;
+}
+
+.raceNext {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-primary);
+  font: 600 0.6rem var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raceGap {
+  color: var(--neon-cyan);
+}
+
+/* Read aloud only: the ladder and chip already show the race. */
+.raceStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.control {
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  width: 76px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.75rem;
+  appearance: none;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid rgba(157, 75, 255, 0.45);
+  background: rgba(10, 4, 32, 0.6);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  opacity: 0.85;
+  transition:
+    opacity 140ms ease,
+    border-color 140ms ease;
+}
+
+.control:hover,
+.control:focus-visible {
+  opacity: 1;
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
+  }
+}
+
+.waiting {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.connectionError {
+  position: absolute;
+  top: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(26rem, calc(100% - 2rem));
+  padding: 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--neon-amber);
+  font-size: 0.75rem;
+  text-align: center;
+}

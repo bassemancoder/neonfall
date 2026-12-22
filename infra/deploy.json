@@ -1,0 +1,81 @@
+{
+  "name": "neonfall",
+  "resourceGroup": "neonfall-rg",
+  "siteHost": "neonfall.example.com",
+  "dnsResourceGroup": "neonfall-rg",
+  "location": "canadacentral",
+  "shardLocations": {
+    "0": "canadacentral"
+  },
+  "shardApps": {
+    "a": {
+      "bootstrap": true,
+      "pairsWith": "b"
+    },
+    "b": {
+      "bootstrap": false,
+      "pairsWith": "a"
+    }
+  },
+  "shardContainer": {
+    "cpu": 0.25,
+    "memory": "0.5Gi",
+    "cooldownSeconds": 120
+  },
+  "registry": {
+    "name": "neonfallregistry",
+    "resourceGroup": "neonfall-rg",
+    "repository": "neonfall-server"
+  },
+  "logAnalytics": {
+    "retentionInDays": 30,
+    "dailyQuotaGb": 0.1,
+    "categories": [
+      "ContainerAppConsoleLogs"
+    ]
+  },
+  "tournamentSlots": {
+    "jst": 0,
+    "jst22": 0,
+    "utc": 0,
+    "utc22": 0,
+    "est": 0,
+    "est22": 0
+  },
+  "loadTest": {
+    "location": "canadacentral",
+    "resourceGroupPrefix": "neonfall-loadtest",
+    "workers": 4,
+    "vmSize": "Standard_D2as_v5",
+    "diskGiB": 32,
+    "diskType": "StandardSSD_LRS",
+    "adminUsername": "loadtest",
+    "image": {
+      "publisher": "Canonical",
+      "offer": "ubuntu-24_04-lts",
+      "sku": "server",
+      "version": "24.04.202609040"
+    },
+    "nodeVersion": "24.14.0",
+    "vnetPrefix": "10.77.0.0/16",
+    "subnetPrefix": "10.77.0.0/24",
+    "coordinatorAddress": "10.77.0.4",
+    "workerAddresses": [
+      "10.77.0.4",
+      "10.77.0.5",
+      "10.77.0.6",
+      "10.77.0.7"
+    ],
+    "coordinatorPort": 9010,
+    "stages": [
+      12,
+      16,
+      20,
+      24
+    ],
+    "stageSeconds": 120,
+    "jobMinutes": 30,
+    "retainResources": true,
+    "deallocateAfterRun": true
+  }
+}

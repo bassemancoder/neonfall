@@ -1,0 +1,56 @@
+:global([data-leaderboard-anchor]) {
+  position: relative;
+}
+
+:global([data-leaderboard-anchor]:is(:hover, :focus-visible, [data-pad-focus='true'])) {
+  z-index: 40;
+}
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 0.5rem;
+  vertical-align: middle;
+  color: var(--text-dim);
+}
+
+.indicator[data-leaderboard='eligible'] {
+  color: var(--neon-cyan);
+}
+
+.indicator svg {
+  flex-shrink: 0;
+}
+
+.description {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.3rem);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: min(100%, 18rem);
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--text-dim);
+  border-radius: 4px;
+  background: #120830;
+  color: var(--text-primary);
+  font: 400 0.75rem / 1.4 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+:global([data-leaderboard-anchor]:is(:hover, :focus-visible, [data-pad-focus='true'])) > .indicator .description,
+:global([data-leaderboard-anchor]:is(:hover, :focus-visible, [data-pad-focus='true'])) > span > .indicator .description {
+  display: block;
+}

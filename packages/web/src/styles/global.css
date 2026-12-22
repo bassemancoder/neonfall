@@ -1,0 +1,88 @@
+@import './theme.css';
+
+body[data-gamepad='true'] [data-pad-focus]:focus {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+#code::selection {
+  color: var(--bg-void);
+  background: var(--neon-cyan);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/*
+ * The small viewport, deliberately: it is the height that survives the mobile browser
+ * showing its toolbar. Dynamic units grow when the toolbar retracts, and a board sized
+ * against the tall measurement keeps its bottom rows behind the toolbar when it returns,
+ * which is only ever escaped by reloading.
+ */
+@supports (height: 100svh) {
+  html,
+  body,
+  #root {
+    height: 100svh;
+  }
+}
+
+body {
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Installed app windows: the root scroller decides pull-to-refresh, and body's value does not propagate to it. */
+@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* ?EnforceFullScreen=1: readers lose their selectable text too; only text fields keep it. */
+html[data-enforce-fullscreen] :not(input, textarea) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* Chromium inherits user-select, so text fields must opt back in. */
+html[data-enforce-fullscreen] :is(input, textarea) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Fullscreen hides the cursor over the board while playing; menus, overlays and replays keep it. */
+:root:fullscreen [data-play-surface],
+html[data-enforce-fullscreen] [data-play-surface] {
+  cursor: none;
+}
+
+@media (display-mode: fullscreen) {
+  [data-play-surface] {
+    cursor: none;
+  }
+}
+
+/* The board is driven entirely by gestures; browser touch handling must not intercept. */
+#root {
+  touch-action: none;
+  user-select: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}

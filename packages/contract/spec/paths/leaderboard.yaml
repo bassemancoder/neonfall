@@ -1,0 +1,648 @@
+$comment: Ordinary leaderboard, score upload, public replay and ranked run-ticket path items.
+leaderboard:
+  get:
+    operationId: getLeaderboard
+    tags: [leaderboards]
+    summary: Read an ordinary leaderboard
+    description: >-
+      Returns the current top rows for a ranked game mode and scope. Reads are public and may be
+      anonymous; X-Device-Id is an optional private guest bearer credential used only for isMine.
+      Responses are private, no-store. scope defaults to solo when omitted.
+    security:
+      - deviceId: []
+      - {}
+    parameters:
+      - name: mode
+        in: query
+        required: true
+        schema: {$ref: ../schemas/common.yaml#/$defs/RankedGameModeId}
+      - name: scope
+        in: query
+        required: false
+        schema:
+          $ref: ../schemas/common.yaml#/$defs/LeaderboardScope
+          default: solo
+      - name: X-Device-Id
+        in: header
+        required: false
+        description: Optional guest device bearer credential; never place it in a URL.
+        schema: {type: string, minLength: 1, maxLength: 64}
+    responses:
+      '200':
+        description: Current ranked rows.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+          Vary:
+            description: Includes Origin and X-Device-Id for guest reads.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/leaderboard.yaml#/$defs/LeaderboardPage}
+      '400':
+        description: Invalid mode, scope or supplied guest device ID.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded; this response does not include Retry-After.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Leaderboard storage is temporarily unavailable.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+accountLeaderboard:
+  get:
+    operationId: getAccountLeaderboard
+    tags: [leaderboards]
+    summary: Read an account leaderboard
+    description: Returns the same public rows as GET /leaderboard, with isMine computed for the signed-in account.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: mode
+        in: query
+        required: true
+        schema: {$ref: ../schemas/common.yaml#/$defs/RankedGameModeId}
+      - name: scope
+        in: query
+        required: false
+        description: Defaults to solo when omitted.
+        schema:
+          $ref: ../schemas/common.yaml#/$defs/LeaderboardScope
+          default: solo
+    responses:
+      '200':
+        description: Current ranked rows with account ownership marked.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+          Vary:
+            description: Includes Origin, Cookie and X-Neonfall-Session.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/leaderboard.yaml#/$defs/LeaderboardPage}
+      '400':
+        description: Invalid mode or scope.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '401':
+        description: Missing, invalid or expired account session.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded; this response does not include Retry-After.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Leaderboard storage is temporarily unavailable.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+leaderboardReplay:
+  get:
+    operationId: getLeaderboardReplay
+    tags: [leaderboards]
+    summary: Read the current ordinary leaderboard replay
+    description: >-
+      Serves only the current compatible #1 replay. Query keys must occur exactly once and no
+      other query keys are accepted. A 409 means the leader changed after the caller selected it.
+    parameters:
+      - name: mode
+        in: query
+        required: true
+        schema: {$ref: ../schemas/common.yaml#/$defs/RankedGameModeId}
+      - name: scope
+        in: query
+        required: true
+        schema: {$ref: ../schemas/common.yaml#/$defs/LeaderboardScope}
+      - name: replayId
+        in: query
+        required: true
+        schema: {$ref: ../schemas/scores/leaderboard.yaml#/$defs/LeaderboardReplayId}
+    responses:
+      '200':
+        description: Public leader recording and score entry.
+        headers:
+          Cache-Control:
+            description: No-store; public recordings are not cached by the endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/replay.yaml#/$defs/LeaderboardReplay}
+      '400':
+        description: Missing, duplicate, unsupported or extra query parameter.
+        headers:
+          Cache-Control:
+            description: No-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '404':
+        description: The selected public replay is unavailable.
+        headers:
+          Cache-Control:
+            description: No-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '409':
+        description: The leaderboard leader changed since this replay ID was selected.
+        headers:
+          Cache-Control:
+            description: No-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded.
+        headers:
+          Cache-Control:
+            description: No-store.
+            schema: {type: string}
+          Retry-After:
+            description: Seconds until the read limiter permits another request.
+            schema: {type: integer, minimum: 0}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Replay storage or decoding is temporarily unavailable.
+        headers:
+          Cache-Control:
+            description: No-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+scores:
+  post:
+    operationId: submitGuestScore
+    tags: [leaderboards]
+    summary: Legacy guest score submission (disabled)
+    description: >-
+      This legacy guest route does not read the request body and currently rejects uploads with
+      SCORE_AUTH_REQUIRED. Ranked uploads require the account endpoint. Origin and IP rate limits
+      may instead return 403 or 429.
+    deprecated: true
+    parameters:
+      - name: Content-Encoding
+        in: header
+        required: false
+        description: Legacy body encoding; the current route rejects before reading it.
+        schema: {type: string, enum: [gzip]}
+    requestBody:
+      required: false
+      description: Not consumed by this disabled legacy endpoint.
+      content:
+        application/json:
+          schema: {$ref: ../schemas/scores/submission.yaml#/$defs/ScoreSubmission}
+    responses:
+      '401':
+        description: Guest score uploads are disabled; use the account endpoint.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '403':
+        description: Request origin is not allowed.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '429':
+        description: Submission rate limit exceeded.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+accountScores:
+  post:
+    operationId: submitAccountScore
+    tags: [leaderboards]
+    summary: Submit a ranked account score
+    description: >-
+      The account session owns playerId and name; clients must not include playerId, name,
+      ownerId, accountId or leaderboardName. rulesVersion must equal scoreRulesVersionFor the
+      canonical gameMode/scope board. The server verifies the complete replay before saving.
+      JSON may be sent uncompressed or with Content-Encoding: gzip. Compressed input is capped at
+      512 KiB and inflated JSON at 4 MiB. The browser makes at most four total attempts for
+      retryable failures, preserves the run identity and payload, honors retry cooldowns, and
+      keeps uncertain writes on their original shard; Offline or revoked permission cancels work.
+      With Prefer: respond-async, a result not ready shortly answers 202 with a verification id
+      to poll at GET /account/scores/verification on the same shard.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: Content-Encoding
+        in: header
+        required: false
+        description: Optional gzip compression; absent means uncompressed JSON.
+        schema: {type: string, enum: [gzip]}
+      - name: Prefer
+        in: header
+        required: false
+        description: respond-async lets a slow verification answer 202 and continue in the background.
+        schema: {type: string}
+    requestBody:
+      required: true
+      description: Canonical account score payload; server-owned identity fields are forbidden.
+      content:
+        application/json:
+          schema: {$ref: ../schemas/scores/submission.yaml#/$defs/AccountScoreSubmission}
+    responses:
+      '202':
+        description: >-
+          Only with Prefer: respond-async. Verification continues in the background; the body
+          carries SubmitResult.verification and no reason or code.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '200':
+        description: Rejected result, including ineligible, duplicate, rate-limited or invalid submissions.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '201':
+        description: Replay verified and accepted; rank may be null if the post-write rank read failed.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '400':
+        description: Invalid JSON or payload.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '401':
+        description: Missing, invalid or expired account session.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '403':
+        description: Request origin is not allowed.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '413':
+        description: Compressed body exceeds 512 KiB or inflated body exceeds 4 MiB.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '415':
+        description: Unsupported content type or content encoding.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '429':
+        description: Submission rate limit exceeded; cooldown milliseconds are returned in SubmitResult.retryAfterMs.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '503':
+        description: Verification queue, score store or score service is temporarily unavailable.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+accountScoreVerification:
+  get:
+    operationId: getAccountScoreVerification
+    tags: [leaderboards]
+    summary: Read a background score verification
+    description: >-
+      Reads the job started by an ordinary or Daily account upload sent with Prefer: respond-async. Jobs
+      live only in the shard process that answered 202 and only for the owning account; a restarted or
+      handed-over shard forgets them (404), after which the browser resubmits the same run. A pending job
+      returns SubmitResult.verification again; a finished one returns the final upload result.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{22}$'
+    responses:
+      '200':
+        description: Still verifying, or the final upload result.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/submission.yaml#/$defs/SubmitResult}
+      '400':
+        description: Malformed id.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '401':
+        description: Missing, invalid or expired account session.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '403':
+        description: Request origin is not allowed.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '404':
+        description: Unknown, expired or another account's job.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Background verification is not available on this shard.
+        headers:
+          Cache-Control:
+            description: Always private, no-store for this endpoint.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+accountDelete:
+  post:
+    operationId: deleteAccount
+    tags: [auth]
+    summary: Delete the signed-in account and all of its data
+    description: >-
+      Removes the session owner's rows, and their stored replays, from every ordinary board and
+      from Today's and Yesterday's Daily Challenges, then its tournament rating and finally its
+      gamer tag, which anyone can then claim. The response clears the session cookie, and every
+      other session of the account stops working. The owner comes only from the session; the
+      request has no body. Deleting again is harmless. Other shards may serve cached pages for
+      up to ten seconds, and an upload or hosted round still in progress can save afterwards.
+    security:
+      - accountSession: []
+        accountCookie: []
+    responses:
+      '200':
+        description: The account and its data were removed; the session cookie is cleared.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+          Set-Cookie:
+            description: Expired HttpOnly session cookie.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/deletion.yaml#/$defs/AccountDeleted}
+      '401':
+        description: Missing, invalid or expired account session.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '403':
+        description: Request origin is not allowed.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '409':
+        description: The account is registered in a tournament that is open for registration or running.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Shared write limit or the per-account deletion limit exceeded.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+          Retry-After:
+            description: Seconds until another deletion may be accepted.
+            schema: {type: integer, minimum: 0}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: The score store is busy or unavailable, or the shard is handing over.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+runTickets:
+  post:
+    operationId: issueRunTicket
+    tags: [leaderboards]
+    summary: Issue a ranked run ticket
+    description: >-
+      Issues a signed ticket before an eligible local ranked run. Ordinary grants choose the seed;
+      Daily tickets bind to the supplied open challenge. The browser's ranked start waits at most
+      five seconds for this service. JSON may be uncompressed or gzip encoded; the compressed
+      request cap is 512 KiB and the inflated body cap is 4 MiB. Body parse/content errors return
+      400 on this route. Retry-After may be present on 429 from the shared read limiter.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: Content-Encoding
+        in: header
+        required: false
+        description: Optional gzip compression; absent means uncompressed JSON.
+        schema: {type: string, enum: [gzip]}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: ../schemas/scores/runTicket.yaml#/$defs/RunTicketRequest}
+    responses:
+      '201':
+        description: Ticket issued with a server-selected seed for ordinary runs.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/scores/runTicket.yaml#/$defs/RunTicketGrant}
+      '400':
+        description: Invalid ticket request or unreadable JSON body.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '401':
+        description: Missing, invalid or expired account session.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '403':
+        description: Request origin is not allowed.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '409':
+        description: Requested Daily Challenge is closed.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Shared read or per-account ticket rate limit exceeded.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+          Retry-After:
+            description: Seconds until another ticket request may be accepted; may be omitted for the per-account limit.
+            schema: {type: integer, minimum: 0}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Ticket service or authentication is temporarily unavailable.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}

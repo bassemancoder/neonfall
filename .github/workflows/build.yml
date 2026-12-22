@@ -1,0 +1,140 @@
+name: Build and package
+
+# Compiles, tests and packages every component. It never deploys or provisions anything: it holds no
+# cloud credentials, and the only thing it publishes is the server image to GHCR on a version tag.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  check:
+    name: Typecheck, lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run contract:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  package:
+    name: Package web, server and API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # packages/core is a source library: both bundles compile it in.
+      - name: Build web
+        run: npm run build
+      - name: Build server
+        run: npm run build -w @neonfall/server
+      - name: Collect packages
+        run: |
+          mkdir -p out/web out/server out/contract
+          cp -r packages/web/dist/. out/web/
+          cp packages/server/dist/server.cjs packages/server/dist/verifyWorker.cjs packages/server/Dockerfile out/server/
+          cp packages/web/public/third-party-notices.txt out/server/
+          cp packages/contract/src/generated/openapi.json packages/contract/src/generated/asyncapi.json out/contract/
+          for component in web server contract; do cp LICENSE "out/$component/"; done
+      - name: Start the packaged server
+        run: |
+          PORT=18080 node out/server/server.cjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:18080/health
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neonfall-web
+          path: out/web
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neonfall-server
+          path: out/server
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neonfall-contract
+          path: out/contract
+          if-no-files-found: error
+
+  image:
+    name: Build server image
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: neonfall-server
+          path: context
+      # Without ip-country.mmdb the server records every country as unknown; the deploy adds its own copy.
+      - name: Build
+        run: |
+          docker build --tag neonfall-server:ci \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label org.opencontainers.image.licenses=MIT context
+      - name: Start the image
+        run: |
+          docker run --detach --name neonfall --publish 127.0.0.1:18080:8080 neonfall-server:ci
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:18080/health \
+            || { docker logs neonfall; exit 1; }
+          docker rm --force neonfall
+      - run: docker save neonfall-server:ci | gzip > neonfall-server-image.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neonfall-server-image
+          path: neonfall-server-image.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  publish-image:
+    name: Push server image to GHCR
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [check, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: neonfall-server-image
+      # Pushes exactly the image that was started and checked above.
+      - name: Push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-server"
+          docker load --input neonfall-server-image.tar.gz
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag neonfall-server:ci "$image:$GITHUB_REF_NAME"
+          docker push "$image:$GITHUB_REF_NAME"
+          docker logout ghcr.io

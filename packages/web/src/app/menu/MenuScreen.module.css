@@ -1,0 +1,89 @@
+.screen {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.brandedScreen {
+  --menu-content-width: 24rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: start center;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 120%, rgba(255, 47, 185, 0.28), transparent 55%),
+    radial-gradient(circle at 50% -10%, rgba(34, 240, 255, 0.16), transparent 45%);
+}
+
+.body {
+  width: min(var(--menu-content-width), 100%);
+  min-width: 0;
+}
+
+.footer {
+  flex-shrink: 0;
+  width: min(var(--menu-content-width), 100%);
+  margin-top: var(--menu-footer-gap, 1.25rem);
+}
+
+.top {
+  margin: 0 0 1.25rem;
+}
+
+.footer .back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(157, 75, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background: var(--bg-button);
+  color: var(--text-dim);
+  font: 0.8rem var(--font-mono);
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.footer .back:hover:not(:disabled) {
+  border-color: var(--neon-cyan);
+  background: linear-gradient(rgba(34, 240, 255, 0.1), rgba(34, 240, 255, 0.1)), var(--bg-button);
+  color: var(--neon-cyan);
+}
+
+.footer .back:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.screen.topScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+.topScreen > .content {
+  flex: 1;
+  width: min(var(--menu-content-width), 100%);
+  min-height: 0;
+  overflow-y: auto;
+}

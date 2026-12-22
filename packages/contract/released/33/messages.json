@@ -1,0 +1,32 @@
+{
+  "clientMessages": [
+    "ClientAddBot",
+    "ClientConfigure",
+    "ClientInput",
+    "ClientJoin",
+    "ClientKick",
+    "ClientLeave",
+    "ClientLobbyFeedback",
+    "ClientPong",
+    "ClientReady",
+    "ClientRemoveBot",
+    "ClientReturnToLobby",
+    "ClientSpectate",
+    "ClientStart",
+    "ClientTacticsDraft",
+    "ClientTacticsTurn"
+  ],
+  "serverMessages": [
+    "ServerEnded",
+    "ServerError",
+    "ServerJoined",
+    "ServerLobbyFeedback",
+    "ServerPing",
+    "ServerRoom",
+    "ServerScoreStatus",
+    "ServerSnapshot",
+    "ServerStarted",
+    "ServerTacticsDraft",
+    "ServerTacticsState"
+  ]
+}

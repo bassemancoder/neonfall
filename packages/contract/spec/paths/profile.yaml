@@ -1,0 +1,46 @@
+accountProfile:
+  get:
+    operationId: getAccountProfile
+    tags: [auth]
+    summary: Read the signed-in account's achievements
+    description: >-
+      Returns permanent Daily and tournament achievements and current Daily progress. The account comes only
+      from the authenticated session. No query parameters are accepted. Reading never creates or awards a profile.
+    security:
+      - accountSession: []
+        accountCookie: []
+    responses:
+      '200':
+        description: The private profile, including empty progress for a new account.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: '../schemas/profile/profile.yaml#/$defs/ProfileView'}
+      '400':
+        description: Query parameters are not supported.
+        content:
+          application/json:
+            schema: {$ref: '../schemas/common.yaml#/$defs/HttpError'}
+      '401':
+        description: Authentication required.
+        content:
+          application/json:
+            schema: {$ref: '../schemas/common.yaml#/$defs/HttpError'}
+      '403':
+        description: Origin not allowed.
+        content:
+          application/json:
+            schema: {$ref: '../schemas/common.yaml#/$defs/HttpError'}
+      '429':
+        description: Read limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: '../schemas/common.yaml#/$defs/HttpError'}
+      '503':
+        description: Profile service unavailable.
+        content:
+          application/json:
+            schema: {$ref: '../schemas/common.yaml#/$defs/HttpError'}

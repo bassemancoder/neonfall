@@ -1,0 +1,500 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Ordinary score upload and status contracts, aligned with packages/core/src/net/leaderboard.ts.
+$defs:
+  SoloScoreSubmission:
+    description: Solo form; matchMode may be absent or solo on the wire.
+    type: object
+    properties:
+      rulesVersion: {type: integer, minimum: 1}
+      controlType: {$ref: ../common.yaml#/$defs/ControlType}
+      blockGeometry: {$ref: ../common.yaml#/$defs/BlockGeometry}
+      playerId: {type: string, minLength: 1, maxLength: 64}
+      name: {type: string, minLength: 1, description: Exact UTF-16 name limit is enforced in code.}
+      gameMode: {$ref: ../common.yaml#/$defs/RankedGameModeId}
+      seed: {type: integer, minimum: 0, maximum: 2147483647}
+      softDropMultiplier: {type: integer, minimum: 5, maximum: 60}
+      rotationMode: {$ref: ../common.yaml#/$defs/RotationMode}
+      claim: {$ref: leaderboard.yaml#/$defs/ScoreClaim}
+      frames:
+        type: array
+        maxItems: 120000
+        items: {$ref: ../engine/replay.yaml#/$defs/MatchReplayFrame}
+      totalTicks: {type: integer, minimum: 1, maximum: 216000}
+      ticket: {type: string, maxLength: 1024, pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'}
+      matchMode: {const: solo}
+      playerCount: false
+      extended: false
+      playerOrder: false
+      powers: false
+      war: false
+      config: false
+      rules: false
+      clearDelayTicks: false
+      bots: false
+      replayTicks: false
+      dailyChallengeId: false
+      challengeId: false
+      maxDurationTicks: false
+      chillLevel: false
+      cosmic: false
+      cosmicWarning: false
+      hazardSeed: false
+      hazardInterval: false
+      scoringPlayerId: false
+      scoringSeat: false
+      scope: false
+      source: false
+    required: [rulesVersion, playerId, name, gameMode, seed, softDropMultiplier, claim, frames, totalTicks]
+    additionalProperties: false
+  CoopScoreSubmission:
+    description: Co-op form; playerCount must equal the unique playerOrder length (2 through 6).
+    type: object
+    properties:
+      rulesVersion: {type: integer, minimum: 1}
+      controlType: {$ref: ../common.yaml#/$defs/ControlType}
+      blockGeometry: {$ref: ../common.yaml#/$defs/BlockGeometry}
+      playerId: {type: string, minLength: 1, maxLength: 64}
+      name: {type: string, minLength: 1, description: Exact UTF-16 name limit is enforced in code.}
+      gameMode: {$ref: ../common.yaml#/$defs/RankedGameModeId}
+      seed: {type: integer, minimum: 0, maximum: 2147483647}
+      softDropMultiplier: {type: integer, minimum: 5, maximum: 60}
+      rotationMode: {$ref: ../common.yaml#/$defs/RotationMode}
+      claim: {$ref: leaderboard.yaml#/$defs/ScoreClaim}
+      frames:
+        type: array
+        maxItems: 120000
+        items: {$ref: ../engine/replay.yaml#/$defs/MatchReplayFrame}
+      totalTicks: {type: integer, minimum: 1, maximum: 216000}
+      ticket: {type: string, maxLength: 1024, pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'}
+      matchMode: {const: coop}
+      playerCount: {type: integer, minimum: 2, maximum: 6}
+      extended: {type: boolean}
+      playerOrder:
+        type: array
+        minItems: 2
+        maxItems: 6
+        uniqueItems: true
+        items: {type: integer, minimum: 0, maximum: 5}
+      powers: false
+      war: false
+      config: false
+      rules: false
+      clearDelayTicks: false
+      bots: false
+      replayTicks: false
+      dailyChallengeId: false
+      challengeId: false
+      maxDurationTicks: false
+      chillLevel: false
+      cosmic: false
+      cosmicWarning: false
+      hazardSeed: false
+      hazardInterval: false
+      scoringPlayerId: false
+      scoringSeat: false
+      scope: false
+      source: false
+    required: [rulesVersion, playerId, name, gameMode, seed, softDropMultiplier, claim, frames, totalTicks, matchMode, playerCount, extended, playerOrder]
+    additionalProperties: false
+  VersusScoreSubmission:
+    description: Versus form; playerCount must equal the unique playerOrder length (2 through 6).
+    type: object
+    properties:
+      rulesVersion: {type: integer, minimum: 1}
+      controlType: {$ref: ../common.yaml#/$defs/ControlType}
+      blockGeometry: {$ref: ../common.yaml#/$defs/BlockGeometry}
+      playerId: {type: string, minLength: 1, maxLength: 64}
+      name: {type: string, minLength: 1, description: Exact UTF-16 name limit is enforced in code.}
+      gameMode: {$ref: ../common.yaml#/$defs/RankedGameModeId}
+      seed: {type: integer, minimum: 0, maximum: 2147483647}
+      softDropMultiplier: {type: integer, minimum: 5, maximum: 60}
+      rotationMode: {$ref: ../common.yaml#/$defs/RotationMode}
+      claim: {$ref: leaderboard.yaml#/$defs/ScoreClaim}
+      frames:
+        type: array
+        maxItems: 120000
+        items: {$ref: ../engine/replay.yaml#/$defs/MatchReplayFrame}
+      totalTicks: {type: integer, minimum: 1, maximum: 216000}
+      ticket: {type: string, maxLength: 1024, pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'}
+      matchMode: {const: versus}
+      playerCount: {type: integer, minimum: 2, maximum: 6}
+      playerOrder:
+        type: array
+        minItems: 2
+        maxItems: 6
+        uniqueItems: true
+        items: {type: integer, minimum: 0, maximum: 5}
+      extended: false
+      powers: false
+      war: false
+      config: false
+      rules: false
+      clearDelayTicks: false
+      bots: false
+      replayTicks: false
+      dailyChallengeId: false
+      challengeId: false
+      maxDurationTicks: false
+      chillLevel: false
+      cosmic: false
+      cosmicWarning: false
+      hazardSeed: false
+      hazardInterval: false
+      scoringPlayerId: false
+      scoringSeat: false
+      scope: false
+      source: false
+    required: [rulesVersion, playerId, name, gameMode, seed, softDropMultiplier, claim, frames, totalTicks, matchMode, playerCount, playerOrder]
+    additionalProperties: false
+  WarScoreSubmission:
+    description: War/Powers form; matchMode is versusWar and powers selects the ranked board.
+    type: object
+    properties:
+      rulesVersion: {type: integer, minimum: 1}
+      controlType: {$ref: ../common.yaml#/$defs/ControlType}
+      blockGeometry: {$ref: ../common.yaml#/$defs/BlockGeometry}
+      playerId: {type: string, minLength: 1, maxLength: 64}
+      name: {type: string, minLength: 1, description: Exact UTF-16 name limit is enforced in code.}
+      gameMode: {$ref: ../common.yaml#/$defs/RankedGameModeId}
+      seed: {type: integer, minimum: 0, maximum: 2147483647}
+      softDropMultiplier: {type: integer, minimum: 5, maximum: 60}
+      rotationMode: {$ref: ../common.yaml#/$defs/RotationMode}
+      claim: {$ref: leaderboard.yaml#/$defs/ScoreClaim}
+      frames:
+        type: array
+        maxItems: 120000
+        items: {$ref: ../engine/replay.yaml#/$defs/MatchReplayFrame}
+      totalTicks: {type: integer, minimum: 1, maximum: 216000}
+      ticket: {type: string, maxLength: 1024, pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'}
+      matchMode: {const: versusWar}
+      playerCount: {type: integer, minimum: 2, maximum: 6}
+      playerOrder:
+        type: array
+        minItems: 2
+        maxItems: 6
+        uniqueItems: true
+        items: {type: integer, minimum: 0, maximum: 5}
+      powers: {type: boolean}
+      extended: false
+      war: false
+      config: false
+      rules: false
+      clearDelayTicks: false
+      bots: false
+      replayTicks: false
+      dailyChallengeId: false
+      challengeId: false
+      maxDurationTicks: false
+      chillLevel: false
+      cosmic: false
+      cosmicWarning: false
+      hazardSeed: false
+      hazardInterval: false
+      scoringPlayerId: false
+      scoringSeat: false
+      scope: false
+      source: false
+    required: [rulesVersion, playerId, name, gameMode, seed, softDropMultiplier, claim, frames, totalTicks, matchMode, playerCount, playerOrder, powers]
+    additionalProperties: false
+  TeamWarScoreSubmission:
+    description: Team War form; the authoritative rules require exactly four players.
+    type: object
+    properties:
+      rulesVersion: {type: integer, minimum: 1}
+      controlType: {$ref: ../common.yaml#/$defs/ControlType}
+      blockGeometry: {$ref: ../common.yaml#/$defs/BlockGeometry}
+      playerId: {type: string, minLength: 1, maxLength: 64}
+      name: {type: string, minLength: 1, description: Exact UTF-16 name limit is enforced in code.}
+      gameMode: {$ref: ../common.yaml#/$defs/RankedGameModeId}
+      seed: {type: integer, minimum: 0, maximum: 2147483647}
+      softDropMultiplier: {type: integer, minimum: 5, maximum: 60}
+      rotationMode: {$ref: ../common.yaml#/$defs/RotationMode}
+      claim: {$ref: leaderboard.yaml#/$defs/ScoreClaim}
+      frames:
+        type: array
+        maxItems: 120000
+        items: {$ref: ../engine/replay.yaml#/$defs/MatchReplayFrame}
+      totalTicks: {type: integer, minimum: 1, maximum: 216000}
+      ticket: {type: string, maxLength: 1024, pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'}
+      matchMode: {const: teamWar}
+      playerCount: {const: 4}
+      playerOrder:
+        type: array
+        minItems: 4
+        maxItems: 4
+        uniqueItems: true
+        items: {type: integer, minimum: 0, maximum: 3}
+      extended: false
+      powers: false
+      war: false
+      config: false
+      rules: false
+      clearDelayTicks: false
+      bots: false
+      replayTicks: false
+      dailyChallengeId: false
+      challengeId: false
+      maxDurationTicks: false
+      chillLevel: false
+      cosmic: false
+      cosmicWarning: false
+      hazardSeed: false
+      hazardInterval: false
+      scoringPlayerId: false
+      scoringSeat: false
+      scope: false
+      source: false
+    required: [rulesVersion, playerId, name, gameMode, seed, softDropMultiplier, claim, frames, totalTicks, matchMode, playerCount, playerOrder]
+    additionalProperties: false
+  ScoreSubmission:
+    description: >-
+      A flattened wire shape for the five TypeScript submission variants. Solo accepts an omitted
+      matchMode or solo; multiplayer mode-specific required fields, forbidden fields, player-order
+      permutation/length, exact rulesVersion for the derived board, replay legality and mode tick
+      limits are validated by code. A discriminator union cannot represent the omitted solo tag
+      without narrowing current accepted input, so the flattened shape intentionally leaves those
+      cross-field rules to the existing validator.
+    type: object
+    properties:
+      rulesVersion: {type: integer, minimum: 1}
+      controlType: {$ref: ../common.yaml#/$defs/ControlType}
+      blockGeometry: {$ref: ../common.yaml#/$defs/BlockGeometry}
+      playerId: {type: string, minLength: 1, maxLength: 64}
+      name: {type: string, minLength: 1, description: Exact UTF-16 name limit is enforced in code.}
+      gameMode: {$ref: ../common.yaml#/$defs/RankedGameModeId}
+      seed: {type: integer, minimum: 0, maximum: 2147483647}
+      softDropMultiplier: {type: integer, minimum: 5, maximum: 60}
+      rotationMode: {$ref: ../common.yaml#/$defs/RotationMode}
+      claim: {$ref: leaderboard.yaml#/$defs/ScoreClaim}
+      frames:
+        type: array
+        maxItems: 120000
+        items: {$ref: ../engine/replay.yaml#/$defs/MatchReplayFrame}
+      totalTicks: {type: integer, minimum: 1, maximum: 216000}
+      ticket: {type: string, maxLength: 1024, pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'}
+      matchMode:
+        description: May be absent only for the solo form; cross-field requirements are checked in code.
+        enum: [solo, coop, versus, versusWar, teamWar]
+      playerCount: {type: integer, minimum: 2, maximum: 6}
+      extended: {type: boolean}
+      playerOrder:
+        type: array
+        minItems: 2
+        maxItems: 6
+        uniqueItems: true
+        items: {type: integer, minimum: 0, maximum: 5}
+      powers: {type: boolean}
+      war: false
+      config: false
+      rules: false
+      clearDelayTicks: false
+      bots: false
+      replayTicks: false
+      dailyChallengeId: false
+      challengeId: false
+      maxDurationTicks: false
+      chillLevel: false
+      cosmic: false
+      cosmicWarning: false
+      hazardSeed: false
+      hazardInterval: false
+      scoringPlayerId: false
+      scoringSeat: false
+      scope: false
+      source: false
+    required: [rulesVersion, playerId, name, gameMode, seed, softDropMultiplier, claim, frames, totalTicks]
+    additionalProperties: false
+  AccountScoreSubmission:
+    description: >-
+      Account upload form without server-owned playerId/name. The server explicitly rejects those
+      fields and ownerId, accountId and leaderboardName; mode-dependent constraints are shared
+      with ScoreSubmission and checked by code.
+    type: object
+    properties:
+      rulesVersion: {type: integer, minimum: 1}
+      controlType: {$ref: ../common.yaml#/$defs/ControlType}
+      blockGeometry: {$ref: ../common.yaml#/$defs/BlockGeometry}
+      playerId: false
+      ownerId: false
+      accountId: false
+      name: false
+      leaderboardName: false
+      gameMode: {$ref: ../common.yaml#/$defs/RankedGameModeId}
+      seed: {type: integer, minimum: 0, maximum: 2147483647}
+      softDropMultiplier: {type: integer, minimum: 5, maximum: 60}
+      rotationMode: {$ref: ../common.yaml#/$defs/RotationMode}
+      claim: {$ref: leaderboard.yaml#/$defs/ScoreClaim}
+      frames:
+        type: array
+        maxItems: 120000
+        items: {$ref: ../engine/replay.yaml#/$defs/MatchReplayFrame}
+      totalTicks: {type: integer, minimum: 1, maximum: 216000}
+      ticket: {type: string, maxLength: 1024, pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'}
+      matchMode:
+        description: May be absent only for the solo form; cross-field requirements are checked in code.
+        enum: [solo, coop, versus, versusWar, teamWar]
+      playerCount: {type: integer, minimum: 2, maximum: 6}
+      extended: {type: boolean}
+      playerOrder:
+        type: array
+        minItems: 2
+        maxItems: 6
+        uniqueItems: true
+        items: {type: integer, minimum: 0, maximum: 5}
+      powers: {type: boolean}
+      war: false
+      config: false
+      rules: false
+      clearDelayTicks: false
+      bots: false
+      replayTicks: false
+      dailyChallengeId: false
+      challengeId: false
+      maxDurationTicks: false
+      chillLevel: false
+      cosmic: false
+      cosmicWarning: false
+      hazardSeed: false
+      hazardInterval: false
+      scoringPlayerId: false
+      scoringSeat: false
+      scope: false
+      source: false
+    required: [rulesVersion, gameMode, seed, softDropMultiplier, claim, frames, totalTicks]
+    additionalProperties: false
+  ScoreFailureCode:
+    enum:
+      - SCORE_NETWORK
+      - SCORE_REQUEST_TIMEOUT
+      - SCORE_RESPONSE_INVALID
+      - SCORE_RATE_LIMITED
+      - SCORE_QUEUE_BUSY
+      - SCORE_SERVICE_UNAVAILABLE
+      - SCORE_STORE_UNAVAILABLE
+      - SCORE_VERIFY_TIMEOUT
+      - SCORE_PAYLOAD_INVALID
+      - SCORE_PAYLOAD_TOO_LARGE
+      - SCORE_BAD_JSON
+      - SCORE_BAD_ENCODING
+      - SCORE_BAD_CONTENT_TYPE
+      - SCORE_REPLAY_INVALID
+      - SCORE_REPLAY_UNFINISHED
+      - SCORE_REPLAY_UNAVAILABLE
+      - SCORE_FORBIDDEN
+      - SCORE_HTTP_REJECTED
+      - SCORE_INVALID
+      - SCORE_AUTH_REQUIRED
+      - SCORE_DAILY_CLOSED
+      - SCORE_DAILY_UNAVAILABLE
+      - SCORE_REPLAY_IMPLAUSIBLE
+      - SCORE_TICKET_REQUIRED
+      - SCORE_TICKET_INVALID
+      - SCORE_TICKET_TIMING
+  SubmitRejection:
+    enum: [invalid, duplicate, ineligible, belowCutoff, notBetter, busy, tooManyRequests]
+  SubmitResult:
+    description: >-
+      Score operation result. accepted results have a nullable rank; rejected results have rank null.
+      The accepted/reason/code relationships are validated by isSubmitResult in code.
+    type: object
+    properties:
+      accepted: {type: boolean}
+      rank:
+        description: Ordinary boards cap this at 200 (checked in code); Daily personal ranks can be higher.
+        type: [integer, 'null']
+        minimum: 1
+      reason: {$ref: '#/$defs/SubmitRejection'}
+      code: {$ref: '#/$defs/ScoreFailureCode'}
+      retryAfterMs:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      verification: {$ref: '#/$defs/ScoreVerificationPending'}
+    required: [accepted, rank]
+    additionalProperties: false
+  ScoreVerificationPending:
+    description: >-
+      Present only while an upload sent with Prefer: respond-async is still being verified. Such a
+      result is not accepted, has rank null and no reason or code; poll the same shard with the id.
+    type: object
+    properties:
+      id:
+        description: Opaque, owner-bound verification job id.
+        type: string
+        pattern: '^[A-Za-z0-9_-]{22}$'
+      pollAfterMs:
+        description: Suggested delay before the next status read.
+        type: integer
+        minimum: 0
+        maximum: 60000
+    required: [id, pollAfterMs]
+    additionalProperties: false
+  ScoreSubmissionIdleStatus:
+    type: object
+    properties:
+      state: {const: idle}
+    required: [state]
+    additionalProperties: false
+  ScoreSubmissionLocalStatus:
+    type: object
+    properties:
+      state: {const: local}
+    required: [state]
+    additionalProperties: false
+  ScoreSubmissionUnavailableStatus:
+    type: object
+    properties:
+      state: {const: unavailable}
+    required: [state]
+    additionalProperties: false
+  ScoreSubmissionSubmittingStatus:
+    type: object
+    properties:
+      state: {const: submitting}
+      attempt: {type: number}
+      retryInMs: {type: number}
+      code: {$ref: '#/$defs/ScoreFailureCode'}
+    required: [state]
+    additionalProperties: false
+  ScoreSubmissionResultStatus:
+    type: object
+    properties:
+      state: {const: result}
+      result: {$ref: '#/$defs/SubmitResult'}
+      attempt: {type: number}
+    required: [state, result]
+    additionalProperties: false
+  ScoreSubmissionUnknownStatus:
+    type: object
+    properties:
+      state: {const: unknown}
+      code: {$ref: '#/$defs/ScoreFailureCode'}
+      attempt: {type: number}
+    required: [state]
+    additionalProperties: false
+  ScoreSubmissionCancelledStatus:
+    type: object
+    properties:
+      state: {const: cancelled}
+    required: [state]
+    additionalProperties: false
+  ScoreSubmissionStatus:
+    description: Progress and terminal state reported by the score uploader.
+    oneOf:
+      - {$ref: '#/$defs/ScoreSubmissionIdleStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionLocalStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionUnavailableStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionSubmittingStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionResultStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionUnknownStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionCancelledStatus'}
+    discriminator:
+      propertyName: state
+  ScoreSubmissionOutcome:
+    description: A terminal upload result, unknown outcome, or cancellation.
+    oneOf:
+      - {$ref: '#/$defs/ScoreSubmissionResultStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionUnknownStatus'}
+      - {$ref: '#/$defs/ScoreSubmissionCancelledStatus'}
+    discriminator:
+      propertyName: state

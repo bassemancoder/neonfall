@@ -1,0 +1,276 @@
+.hud {
+  --hud-clock-width: 96px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+
+.clock {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--hud-clock-width);
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+
+.label {
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.value,
+.time {
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+  text-shadow: 0 0 12px var(--neon-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.time {
+  font-size: 16px;
+  text-shadow: 0 0 8px var(--neon-violet);
+}
+
+.board {
+  position: absolute;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 20px 12px;
+}
+
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.details {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.details .label {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.pilot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 3px;
+  min-width: 0;
+}
+
+.playerName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewLabel {
+  font-size: 10px;
+}
+
+.connection {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playerName,
+  .connection {
+    pointer-events: auto;
+  }
+}
+
+.identifying {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px currentColor;
+  animation: identifyPulse 0.6s ease-in-out infinite;
+}
+
+@keyframes identifyPulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identifying {
+    animation: none;
+  }
+}
+
+.pingGood {
+  color: var(--neon-lime, #7cff6b);
+}
+
+.pingFair {
+  color: var(--neon-amber);
+}
+
+.pingPoor {
+  color: var(--neon-magenta);
+}
+
+.badges {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 3px;
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 12px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid currentColor;
+  animation: pop 220ms ease-out;
+}
+
+.combo {
+  color: var(--neon-lime);
+  text-shadow: 0 0 10px currentColor;
+}
+
+.b2b {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 10px currentColor;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.streak1 {
+  color: var(--neon-cyan);
+}
+
+.streak2 {
+  color: var(--neon-magenta);
+}
+
+.streak3 {
+  color: var(--neon-amber);
+  box-shadow: 0 0 8px currentColor;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    animation: none;
+  }
+}
+
+/* Covers the opponent's name briefly; the animation alone ends it, so no timer is needed. */
+.rivalAlert {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+  padding: 0 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid currentColor;
+  background: rgba(5, 1, 15, 0.85);
+  text-shadow: 0 0 8px currentColor;
+  transform: translateY(-50%);
+  pointer-events: none;
+  animation: rivalAlert 2.5s ease-out forwards;
+}
+
+@keyframes rivalAlert {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.7);
+  }
+  10%,
+  80% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+@keyframes rivalAlertStill {
+  100% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rivalAlert {
+    animation: rivalAlertStill 2.5s steps(1, end) forwards;
+  }
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

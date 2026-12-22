@@ -1,0 +1,7 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent A. Placeholder definitions ({}) must be replaced.
+$defs:
+  InputAction:
+    description: One accepted real-time gameplay action.
+    type: string
+    enum: [moveLeft, moveRight, moveDown, rotateCw, rotateCcw, rotateFlip, tilt, softDropStart, softDropStop, hardDrop, hold]

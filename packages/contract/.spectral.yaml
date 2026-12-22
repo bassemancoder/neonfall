@@ -1,0 +1,15 @@
+extends:
+  - spectral:oas
+  - spectral:asyncapi
+rules:
+  oas3-api-servers: off
+  info-contact: off
+  asyncapi-info-contact: off
+  asyncapi-servers: off
+  info-license: off
+  asyncapi-info-license: off
+overrides:
+  # Guest uploads are refused outright, so this legacy route has no success response.
+  - files: ['src/generated/openapi.json#/paths/~1scores/post/responses']
+    rules:
+      operation-success-response: off

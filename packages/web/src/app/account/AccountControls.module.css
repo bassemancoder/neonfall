@@ -1,0 +1,67 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  max-width: 100%;
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 2px;
+  color: var(--neon-cyan);
+  background: transparent;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.action span {
+  border-bottom: 1px dotted currentColor;
+}
+.gamerTag { font-size: 0.8rem; }
+.action:hover span {
+  border-bottom-style: solid;
+}
+.controls svg {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.action:focus-visible,
+.action[data-pad-focus] {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.action:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.error {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.error {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .action {
+    min-height: 44px;
+  }
+}

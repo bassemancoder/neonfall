@@ -1,0 +1,72 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent D.
+$defs:
+  HealthStatus:
+    description: Cheap uncached shard health used to rank accepting shards by round-trip time.
+    type: object
+    properties:
+      ok:
+        const: true
+      shard:
+        type: integer
+        minimum: 0
+        maximum: 31
+      version:
+        type: string
+      accepting:
+        type: boolean
+      rooms:
+        type: integer
+        minimum: 0
+        maximum: 256
+      protocolVersion:
+        type: integer
+        minimum: 1
+        description: Newest socket protocol version the shard speaks.
+      minProtocolVersion:
+        type: integer
+        minimum: 1
+        description: Oldest socket protocol version the shard still accepts.
+      ready:
+        type: boolean
+        description: This instance has completed restoration and owns its assigned rooms.
+      uptimeSeconds:
+        type: integer
+        minimum: 0
+        description: Whole seconds since this server process started.
+      state:
+        type: string
+        enum: [warming, standby, restoring, ready, handoff, drained]
+      instance:
+        type: string
+        minLength: 1
+        maxLength: 32
+        pattern: '^[a-z0-9-]+$'
+      partition:
+        type: string
+        minLength: 1
+        maxLength: 32
+        pattern: '^[a-z0-9-]+$'
+      generation:
+        type: string
+        minLength: 1
+        maxLength: 128
+      handoffId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      successor:
+        type: object
+        properties:
+          instance:
+            type: string
+            minLength: 1
+            maxLength: 32
+          generation:
+            type: string
+            minLength: 1
+            maxLength: 128
+        required: [instance, generation]
+        additionalProperties: false
+    required: [ok, shard, version, accepting, rooms, protocolVersion, minProtocolVersion]
+    additionalProperties: false

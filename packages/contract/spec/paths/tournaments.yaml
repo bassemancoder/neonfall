@@ -1,0 +1,354 @@
+$comment: Daily live tournament path items. Reads are public except the account routes, which need the session.
+tournaments:
+  get:
+    operationId: getTournamentCatalog
+    tags: [tournaments]
+    summary: List running and upcoming tournaments
+    description: >-
+      Returns tournaments that may still be running or start within the next day: 03:00, 09:00, 13:00, 18:00,
+      22:00 and 23:00 UTC (18:00 and 22:00 in JST, UTC and fixed EST). Any shard answers; hostShard names
+      the shard that runs each one.
+    responses:
+      '200':
+        description: Current catalog.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentCatalog}
+      '429':
+        description: Read rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+tournamentView:
+  get:
+    operationId: getTournament
+    tags: [tournaments]
+    summary: Get one tournament's entrants and bracket
+    description: Entrants in seed order and the bracket; room codes appear only for live semifinals and finals.
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentId}
+    responses:
+      '200':
+        description: Public entrants and bracket.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentView}
+      '400':
+        description: Invalid tournament id.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '404':
+        description: Tournament is not visible.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+tournamentReplay:
+  get:
+    operationId: getTournamentReplay
+    tags: [tournaments]
+    summary: Read one recorded game of a finished tournament final
+    description: >-
+      Serves a game listed in the finished final's replays. Each query key must occur exactly once and
+      no other keys are accepted. Any shard with the shared store can answer.
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentId}
+      - name: match
+        in: query
+        required: true
+        schema: {type: string, pattern: '^r[1-6]m[0-9]{1,2}$'}
+      - name: game
+        in: query
+        required: true
+        schema: {type: integer, minimum: 0, maximum: 5}
+    responses:
+      '200':
+        description: The recorded game with both players' public names and its result.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentReplay}
+      '400':
+        description: Missing, duplicate, invalid or extra query parameter.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '404':
+        description: The tournament is not finished or that game has no recording.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service or replay reads unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+tournamentRanking:
+  get:
+    operationId: getTournamentRanking
+    tags: [tournaments]
+    summary: Get the tournament rating ranking
+    description: Top 200 Elo ratings from played tournament matches; walkovers never change a rating.
+    responses:
+      '200':
+        description: Top rated players.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentRankingPage}
+      '429':
+        description: Read rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+accountTournamentRanking:
+  get:
+    operationId: getAccountTournamentRanking
+    tags: [tournaments]
+    summary: Get the ranking plus the account's own rank
+    description: The same top 200 plus the signed-in account's own entry, even below the page.
+    security:
+      - accountSession: []
+        accountCookie: []
+    responses:
+      '200':
+        description: Top rated players and the account's own entry.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentRankingPage}
+      '401':
+        description: Missing or invalid session.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+accountTournamentMe:
+  get:
+    operationId: getAccountTournamentMe
+    tags: [tournaments]
+    summary: Get the account's own tournament state
+    description: Only the host shard answers. Polling this while registered checks the account in.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentId}
+    responses:
+      '200':
+        description: The account's state, next match and room code.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentMe}
+      '400':
+        description: Invalid tournament id.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '401':
+        description: Missing or invalid session.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '404':
+        description: Tournament is not visible.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '421':
+        description: This shard does not host that tournament.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Read rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+accountTournamentRegister:
+  post:
+    operationId: registerTournament
+    tags: [tournaments]
+    summary: Register for a tournament
+    description: Only the host shard accepts registrations, which close at the start or at 64 entrants.
+    security:
+      - accountSession: []
+        accountCookie: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentRegistration}
+    responses:
+      '200':
+        description: Registered; returns the account's state.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentMe}
+      '400':
+        description: Invalid request body.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '401':
+        description: Missing or invalid session.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '403':
+        description: Request origin is not allowed.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '409':
+        description: Registration is closed or full.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '421':
+        description: This shard does not host that tournament.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Submission rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+accountTournamentUnregister:
+  post:
+    operationId: unregisterTournament
+    tags: [tournaments]
+    summary: Withdraw from a tournament before it starts
+    description: Only the host shard accepts withdrawals, and only before the start.
+    security:
+      - accountSession: []
+        accountCookie: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentRegistration}
+    responses:
+      '200':
+        description: Withdrawn; returns the account's state.
+        headers:
+          Cache-Control:
+            description: Private, no-store.
+            schema: {type: string}
+        content:
+          application/json:
+            schema: {$ref: ../schemas/tournament/tournament.yaml#/$defs/TournamentMe}
+      '400':
+        description: Invalid request body.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '401':
+        description: Missing or invalid session.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '403':
+        description: Request origin is not allowed.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '409':
+        description: The tournament has already started.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '421':
+        description: This shard does not host that tournament.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '429':
+        description: Submission rate limit exceeded.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}
+      '503':
+        description: Tournament service unavailable.
+        content:
+          application/json:
+            schema: {$ref: ../schemas/common.yaml#/$defs/HttpError}

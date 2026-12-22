@@ -1,0 +1,411 @@
+.screen {
+  --menu-content-width: 30rem;
+  position: relative;
+  display: grid;
+  place-items: start center;
+  padding: 1.5rem 1rem 3rem;
+  background: radial-gradient(circle at 50% -10%, rgba(157, 75, 255, 0.18), transparent 50%);
+}
+
+.inner {
+  width: min(var(--menu-content-width), 100%);
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 1.2rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 18px currentColor;
+  text-align: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(157, 75, 255, 0.28);
+  background: var(--bg-panel);
+  min-width: 0;
+}
+
+.mine {
+  border-color: rgba(34, 240, 255, 0.6);
+  box-shadow: 0 0 18px rgba(34, 240, 255, 0.18);
+}
+
+.break {
+  border-color: rgba(255, 79, 216, 0.55);
+  box-shadow: 0 0 18px rgba(255, 79, 216, 0.16);
+}
+
+.break .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.break .help {
+  margin: 0;
+}
+
+.countdown {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.scoreboard li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-sm);
+  background: rgba(5, 1, 15, 0.45);
+}
+
+.lastScore {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.seriesWins {
+  margin-left: auto;
+  min-width: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lastScore + .seriesWins {
+  margin-left: 0.6rem;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 20px currentColor;
+}
+
+.help {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: var(--neon-magenta, #ff4fd8);
+  font-size: 0.8rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid rgba(34, 240, 255, 0.45);
+  border-radius: var(--radius-sm);
+  background: var(--bg-button);
+  color: var(--neon-cyan);
+  font: 0.8rem var(--font-mono);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: linear-gradient(rgba(34, 240, 255, 0.12), rgba(34, 240, 255, 0.12)), var(--bg-button);
+}
+
+.button:focus-visible,
+.icon:focus-visible,
+.field select:focus-visible,
+.assignments select:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.primary {
+  border-color: var(--neon-cyan);
+  font-weight: 700;
+}
+
+.danger {
+  border-color: rgba(255, 79, 216, 0.6);
+  color: var(--neon-magenta, #ff4fd8);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  border: 1px solid rgba(255, 79, 216, 0.4);
+  border-radius: var(--radius-sm);
+  background: var(--bg-button);
+  color: var(--neon-magenta, #ff4fd8);
+  cursor: pointer;
+}
+
+.members,
+.assignments,
+.sides {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.members li,
+.assignments li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.members li svg {
+  flex: none;
+  color: var(--neon-yellow, #ffe14f);
+}
+
+.away {
+  opacity: 0.55;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag {
+  flex: none;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+.bubble {
+  flex: none;
+  max-width: 45%;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(34, 240, 255, 0.15);
+  color: var(--neon-cyan);
+  font-size: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.field select,
+.assignments select {
+  /* One width for every select, so the setup reads as a tidy column instead of following each label. */
+  flex: 0 0 auto;
+  width: min(11rem, 58%);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid rgba(34, 240, 255, 0.3);
+  border-radius: var(--radius-sm);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.assignments select {
+  margin-left: auto;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(157, 75, 255, 0.2);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+}
+
+.stage h3 {
+  margin: 0.4rem 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--neon-purple, #9d4bff);
+}
+
+.match {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(5, 1, 15, 0.45);
+}
+
+.mineMatch {
+  border-color: rgba(34, 240, 255, 0.55);
+}
+
+.sides li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.winner {
+  color: var(--neon-yellow, #ffe14f);
+  font-weight: 700;
+}
+
+.wins {
+  font-family: var(--font-mono);
+}
+
+.cpu {
+  color: var(--text-dim);
+  font-size: 0.75rem !important;
+}
+
+.team {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.team > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.matchFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.status {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.champion {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--neon-yellow, #ffe14f);
+  font-weight: 700;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 0.35rem 0.3rem;
+  text-align: right;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.table th:nth-child(2),
+.table td:nth-child(2) {
+  text-align: left;
+  width: 45%;
+}
+
+.table th:first-child,
+.table td:first-child {
+  width: 2.2rem;
+  text-align: left;
+}
+
+.you {
+  color: var(--neon-cyan);
+}

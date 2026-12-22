@@ -1,0 +1,1 @@
+{"direction":"inbound","definition":"DailyScoreSubmission","value":{"rulesVersion":2,"challengeId":"daily:2026-09-25:marathon","softDropMultiplier":20,"claim":{"score":100,"lines":1,"elapsedTicks":60},"frames":[{"tick":5,"playerId":"p1","actions":["hardDrop"]}],"totalTicks":60}}

@@ -1,0 +1,85 @@
+dialog.dialog {
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.close,
+.preset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(34, 240, 255, 0.45);
+  border-radius: var(--radius-sm);
+  background: var(--bg-button);
+  color: var(--neon-cyan);
+  font: 0.8rem var(--font-mono);
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.close:hover,
+.preset:hover:not(:disabled) {
+  background: linear-gradient(rgba(34, 240, 255, 0.1), rgba(34, 240, 255, 0.1)), var(--bg-button);
+  border-color: var(--neon-cyan);
+}
+
+.close:focus-visible,
+.preset:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.preset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(3.5rem, auto);
+  gap: 0.5rem;
+}
+
+.preset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cooldown {
+  display: block;
+  min-height: 1.25rem;
+  margin-top: 0.6rem;
+  color: var(--neon-amber);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+@media (min-width: 480px) {
+  .presets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

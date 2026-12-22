@@ -1,0 +1,112 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Public ordinary leaderboard replay contracts, aligned with packages/core/src/net/publicReplay.ts.
+$defs:
+  ReplayPlayerSettings:
+    type: object
+    properties:
+      rotationMode:
+        $ref: ../common.yaml#/$defs/RotationMode
+      softDropMultiplier:
+        type: integer
+        minimum: 5
+        maximum: 60
+    required: [rotationMode, softDropMultiplier]
+    additionalProperties: false
+  LeaderboardReplayRecording:
+    description: >-
+      Canonical winning recording without its public ID or leader entry. Scope/mode compatibility,
+      player-order semantics, board revision and replay legality are checked by code.
+    type: object
+    properties:
+      version:
+        description: Public replay version for the board, including its rules revision.
+        type: integer
+        minimum: 1
+      gameMode:
+        $ref: ../common.yaml#/$defs/RankedGameModeId
+      scope:
+        $ref: ../common.yaml#/$defs/LeaderboardScope
+      blockGeometry:
+        $ref: ../common.yaml#/$defs/BlockGeometry
+      seed:
+        type: integer
+        minimum: 0
+        maximum: 2147483647
+      extended:
+        type: boolean
+      playerOrder:
+        type: array
+        minItems: 1
+        maxItems: 6
+        uniqueItems: true
+        items:
+          type: integer
+          minimum: 0
+          maximum: 5
+      players:
+        type: array
+        minItems: 1
+        maxItems: 6
+        items:
+          $ref: '#/$defs/ReplayPlayerSettings'
+      frames:
+        type: array
+        maxItems: 120000
+        items:
+          $ref: ../engine/replay.yaml#/$defs/MatchReplayFrame
+      totalTicks:
+        type: integer
+        minimum: 1
+        maximum: 216000
+    required: [version, gameMode, scope, seed, extended, playerOrder, players, frames, totalTicks]
+    additionalProperties: false
+  LeaderboardReplay:
+    description: Current public leader's full ordinary replay recording and its public score row.
+    type: object
+    properties:
+      version:
+        description: Public replay version for the board, including its rules revision.
+        type: integer
+        minimum: 1
+      gameMode:
+        $ref: ../common.yaml#/$defs/RankedGameModeId
+      scope:
+        $ref: ../common.yaml#/$defs/LeaderboardScope
+      blockGeometry:
+        $ref: ../common.yaml#/$defs/BlockGeometry
+      seed:
+        type: integer
+        minimum: 0
+        maximum: 2147483647
+      extended:
+        type: boolean
+      playerOrder:
+        type: array
+        minItems: 1
+        maxItems: 6
+        uniqueItems: true
+        items:
+          type: integer
+          minimum: 0
+          maximum: 5
+      players:
+        type: array
+        minItems: 1
+        maxItems: 6
+        items:
+          $ref: '#/$defs/ReplayPlayerSettings'
+      frames:
+        type: array
+        maxItems: 120000
+        items:
+          $ref: ../engine/replay.yaml#/$defs/MatchReplayFrame
+      totalTicks:
+        type: integer
+        minimum: 1
+        maximum: 216000
+      replayId:
+        $ref: leaderboard.yaml#/$defs/LeaderboardReplayId
+      entry:
+        $ref: leaderboard.yaml#/$defs/LeaderboardEntry
+    required: [version, gameMode, scope, seed, extended, playerOrder, players, frames, totalTicks, replayId, entry]
+    additionalProperties: false

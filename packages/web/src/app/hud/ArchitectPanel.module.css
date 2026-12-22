@@ -1,0 +1,188 @@
+.compact {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  width: 104px;
+  height: 36px;
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: repeat(3, 12px);
+  align-content: center;
+  color: var(--text-dim);
+  font: 11px/12px var(--font-mono);
+  pointer-events: none;
+}
+
+.compactName {
+  margin: 0;
+  color: var(--neon-cyan);
+  font: 600 11px/12px var(--font-mono);
+  white-space: nowrap;
+}
+
+.compactName,
+.compactHint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compactMetrics,
+.compactBonus {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.compactBonus {
+  flex-shrink: 0;
+  gap: 0;
+}
+
+/* Underline rather than colour alone, so the warning survives a monochrome or high-contrast display. */
+.runningOut {
+  color: var(--warning, #ffb347);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.compactHint {
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+.compactMetrics progress {
+  flex: 1;
+  min-width: 12px;
+  width: 20px;
+  height: 3px;
+  accent-color: var(--neon-cyan);
+}
+
+.dense {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: repeat(2, 12px);
+  column-gap: 4px;
+}
+
+.dense .compactHint {
+  grid-column: 1 / -1;
+}
+
+.dense progress,
+.stacked progress,
+.column progress,
+.inline progress,
+.narrow progress {
+  display: none;
+}
+
+.stacked {
+  grid-template-rows: repeat(2, 12px);
+}
+
+.stacked .compactMetrics {
+  gap: 2px;
+}
+
+.column .compactMetrics {
+  display: contents;
+}
+
+.inline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 12px;
+  column-gap: 3px;
+}
+
+.inline .compactBonus svg,
+.stacked .compactBonus svg,
+.column .compactBonus svg {
+  display: none;
+}
+
+@media (max-width: 440px) {
+  .compactMetrics {
+    gap: 2px;
+  }
+}
+
+.stacked .compactHint,
+.column .compactHint,
+.inline .compactHint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wellLabel {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.panel {
+  margin: 0.6rem 0;
+  padding: 0.6rem 0;
+  border-top: 1px solid rgba(42, 244, 255, 0.25);
+  border-bottom: 1px solid rgba(42, 244, 255, 0.25);
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.panel p {
+  margin: 0.35rem 0 0;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.panel[data-pad-focus] {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+.title {
+  margin: 0;
+  color: var(--neon-cyan);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.next span {
+  display: block;
+}
+
+.progress,
+.rewards {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+}
+
+.progress {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+}
+
+.progress progress {
+  flex: 1;
+  min-width: 3rem;
+  height: 0.45rem;
+  accent-color: var(--neon-cyan);
+}
+
+.completion {
+  color: var(--neon-amber);
+}

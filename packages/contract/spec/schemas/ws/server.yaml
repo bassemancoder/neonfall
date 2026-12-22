@@ -1,0 +1,213 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent B. Placeholder definitions ({}) must be replaced.
+$defs:
+  ServerMessage:
+    description: One server-to-client WebSocket payload.
+    oneOf:
+      - $ref: '#/$defs/ServerJoined'
+      - $ref: '#/$defs/ServerRoom'
+      - $ref: '#/$defs/ServerLobbyFeedback'
+      - $ref: '#/$defs/ServerStarted'
+      - $ref: '#/$defs/ServerSnapshot'
+      - $ref: '#/$defs/ServerSnapshotDelta'
+      - $ref: '#/$defs/ServerTacticsState'
+      - $ref: '#/$defs/ServerTacticsDraft'
+      - $ref: '#/$defs/ServerPing'
+      - $ref: '#/$defs/ServerEnded'
+      - $ref: '#/$defs/ServerScoreStatus'
+      - $ref: '#/$defs/ServerError'
+      - $ref: '#/$defs/ServerBotAssignment'
+    discriminator:
+      propertyName: type
+  ServerJoined:
+    type: object
+    properties:
+      type:
+        const: joined
+      protocolVersion:
+        type: integer
+        description: Echoes the protocol version the client joined with, which the server accepted.
+      serverProtocolVersion:
+        type: integer
+        description: Newest protocol version this server speaks.
+      minProtocolVersion:
+        type: integer
+        description: Oldest protocol version this server still accepts.
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      resumeToken:
+        type: string
+      resumeGeneration:
+        type: integer
+        minimum: 0
+      room:
+        $ref: '../room/room.yaml#/$defs/RoomState'
+    required: [type, protocolVersion, serverProtocolVersion, minProtocolVersion, playerId, resumeToken, room]
+    additionalProperties: false
+  ServerRoom:
+    type: object
+    properties:
+      type:
+        const: room
+      room:
+        $ref: '../room/room.yaml#/$defs/RoomState'
+    required: [type, room]
+    additionalProperties: false
+  ServerLobbyFeedback:
+    type: object
+    properties:
+      type:
+        const: lobbyFeedback
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      preset:
+        $ref: '../room/room.yaml#/$defs/LobbyFeedbackPreset'
+      lobbyRevision:
+        type: integer
+        minimum: 0
+    required: [type, playerId, preset, lobbyRevision]
+    additionalProperties: false
+  ServerStarted:
+    description: The server masks config.seed to 0 before broadcasting the started configuration.
+    type: object
+    properties:
+      type:
+        const: started
+      config:
+        $ref: '../engine/match.yaml#/$defs/MatchConfig'
+      snapshotHz:
+        type: integer
+        minimum: 20
+        maximum: 20
+        description: Snapshot publication cadence in Hz; the match simulation itself runs at 60 Hz.
+      leaderboardEligibility:
+        $ref: '../room/room.yaml#/$defs/RoomLeaderboardEligibility'
+    required: [type, config, snapshotHz]
+    additionalProperties: false
+  ServerSnapshot:
+    type: object
+    properties:
+      type:
+        const: snapshot
+      snapshot:
+        $ref: '../engine/match.yaml#/$defs/MatchSnapshot'
+      events:
+        type: array
+        items:
+          $ref: '../engine/match.yaml#/$defs/BoardEvents'
+    required: [type, snapshot, events]
+    additionalProperties: false
+  ServerSnapshotDelta:
+    description: >-
+      Changes since the previous broadcast snapshot of the same match, with the events since it.
+      A full snapshot follows at least once a second; a delta whose base does not match is ignored.
+    type: object
+    properties:
+      type:
+        const: snapshotDelta
+      delta:
+        $ref: '../engine/match.yaml#/$defs/SnapshotDelta'
+      events:
+        type: array
+        items:
+          $ref: '../engine/match.yaml#/$defs/BoardEvents'
+    required: [type, delta, events]
+    additionalProperties: false
+  ServerTacticsState:
+    description: Tactics replay is omitted during play and included only in the results state.
+    type: object
+    properties:
+      type:
+        const: tacticsState
+      state:
+        $ref: '../room/tactics.yaml#/$defs/TacticsRoundState'
+    required: [type, state]
+    additionalProperties: false
+  ServerTacticsDraft:
+    type: object
+    properties:
+      type:
+        const: tacticsDraft
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      move:
+        $ref: '../room/tactics.yaml#/$defs/TacticsMove'
+    required: [type, matchId, move]
+    additionalProperties: false
+  ServerPing:
+    description: Server heartbeat; clients answer with a pong carrying the same id.
+    type: object
+    properties:
+      type:
+        const: ping
+      id:
+        type: integer
+        minimum: 0
+    required: [type, id]
+    additionalProperties: false
+  BotSeatAssignment:
+    type: object
+    properties:
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      difficulty:
+        $ref: '../common.yaml#/$defs/BotDifficulty'
+    required: [playerId, difficulty]
+    additionalProperties: false
+  ServerBotAssignment:
+    description: >-
+      Sent only to the connection chosen to run the room's CPU seats: every configured CPU and every
+      temporary stand-in of the given round, at the difficulty to plan for. An empty seat list releases
+      the connection. The shard never searches for CPU moves itself; without a runner CPU seats idle.
+    type: object
+    properties:
+      type:
+        const: botAssignment
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      seats:
+        type: array
+        maxItems: 6
+        items:
+          $ref: '#/$defs/BotSeatAssignment'
+    required: [type, matchId, seats]
+    additionalProperties: false
+  ServerEnded:
+    type: object
+    properties:
+      type:
+        const: ended
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+    required: [type, matchId]
+    additionalProperties: false
+  ServerScoreStatus:
+    type: object
+    properties:
+      type:
+        const: scoreStatus
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      status:
+        $ref: '../scores/submission.yaml#/$defs/ScoreSubmissionStatus'
+    required: [type, matchId, status]
+    additionalProperties: false
+  ServerError:
+    type: object
+    properties:
+      type:
+        const: error
+      code:
+        $ref: '../room/room.yaml#/$defs/RoomErrorCode'
+      message:
+        type: string
+    required: [type, code, message]
+    additionalProperties: false

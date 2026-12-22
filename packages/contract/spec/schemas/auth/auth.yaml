@@ -1,0 +1,112 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent D.
+$defs:
+  AccountSession:
+    description: Public account session details; the signed session cookie remains HttpOnly.
+    type: object
+    properties:
+      sessionId:
+        type: string
+        minLength: 16
+        maxLength: 64
+        pattern: '^[A-Za-z0-9_-]+$'
+      expiresAt:
+        type: integer
+        minimum: 1
+        maximum: 9007199254740991
+      leaderboardName:
+        description: The account's gamer tag, its only public name. Unique regardless of case.
+        type: string
+        minLength: 5
+        maxLength: 10
+        pattern: '^[A-Za-z0-9_-]+$'
+    required: [sessionId, expiresAt, leaderboardName]
+    additionalProperties: false
+  AuthAttempt:
+    description: Caller-generated marker that binds Google sign-in start, completion, or cancellation.
+    type: object
+    properties:
+      attemptId:
+        type: string
+        minLength: 16
+        maxLength: 64
+        pattern: '^[A-Za-z0-9_-]+$'
+    required: [attemptId]
+    additionalProperties: false
+  AuthStartResponse:
+    description: Google authorization destination; the server also sets a short-lived HttpOnly flow cookie.
+    type: object
+    properties:
+      authorizationUrl:
+        type: string
+    required: [authorizationUrl]
+    additionalProperties: false
+  AuthExchange:
+    description: >-
+      Google's redirect parameters, relayed by the site's static callback page, for the attempt they belong to.
+    type: object
+    properties:
+      attemptId:
+        type: string
+        minLength: 16
+        maxLength: 64
+        pattern: '^[A-Za-z0-9_-]+$'
+      state:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: '^[A-Za-z0-9_-]+$'
+      code:
+        type: string
+        minLength: 1
+        maxLength: 4096
+    required: [attemptId, state, code]
+    additionalProperties: false
+  AuthExchanged:
+    type: object
+    properties:
+      ok:
+        type: boolean
+    required: [ok]
+    additionalProperties: false
+  AuthCancelled:
+    type: object
+    properties:
+      cancelled:
+        const: true
+    required: [cancelled]
+    additionalProperties: false
+  SignedOut:
+    type: object
+    properties:
+      signedOut:
+        const: true
+    required: [signedOut]
+    additionalProperties: false
+  GamerTagClaim:
+    description: The gamer tag chosen for a Google account that has none yet, bound to its sign-in attempt.
+    type: object
+    properties:
+      attemptId:
+        type: string
+        minLength: 16
+        maxLength: 64
+        pattern: '^[A-Za-z0-9_-]+$'
+      gamerTag:
+        type: string
+        minLength: 1
+        maxLength: 64
+    required: [attemptId, gamerTag]
+    additionalProperties: false
+  GamerTagError:
+    description: >-
+      Sign-in needs a gamer tag (GAMER_TAG_REQUIRED), the chosen one belongs to another account
+      (GAMER_TAG_TAKEN), or it breaks the gamer tag rules (GAMER_TAG_INVALID).
+    type: object
+    properties:
+      error:
+        type: string
+      code:
+        enum: [GAMER_TAG_REQUIRED, GAMER_TAG_TAKEN, GAMER_TAG_INVALID]
+    required: [error, code]
+    additionalProperties: false

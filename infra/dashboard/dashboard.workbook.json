@@ -1,0 +1,811 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Neonfall operations\nBuilt from the shards' JSON log lines in the Log Analytics workspace (30-day retention) and the shard container apps' metrics. A shard sleeps with no replica while nobody plays, so it logs nothing then. Generated from `infra/dashboard/` in the repository: edits made here in the portal are replaced on the next deploy."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1a01",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 86400000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            }
+          },
+          {
+            "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1a02",
+            "version": "KqlParameterItem/1.0",
+            "name": "Apps",
+            "label": "Container apps",
+            "type": 5,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "query": "resources\n| where type =~ 'microsoft.app/containerapps' and resourceGroup =~ '__RESOURCE_GROUP__'\n| project id",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "showDefault": false
+            },
+            "defaultValue": "value::all",
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1a03",
+            "version": "KqlParameterItem/1.0",
+            "name": "Tab",
+            "type": 1,
+            "value": "backend",
+            "isHiddenWhenLocked": true
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1b01",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Backend",
+            "subTarget": "backend",
+            "style": "link"
+          },
+          {
+            "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1b02",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Players",
+            "subTarget": "players",
+            "style": "link"
+          },
+          {
+            "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1b03",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Games",
+            "subTarget": "games",
+            "style": "link"
+          },
+          {
+            "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1b04",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Logs",
+            "subTarget": "logs",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| summarize arg_max(TimeGenerated, j) by shard\n| project shard, lastSeen = TimeGenerated, version = tostring(j.version), state = tostring(j.state), uptimeHours = round(toint(j.uptimeSeconds) / 3600.0, 1), rooms = toint(j.rooms), playing = toint(j.playing), online = toint(j.online), tickRate = todouble(j.clock.tickRate), loopP99Ms = todouble(j.eventLoop.p99Ms), cpuPercent = todouble(j.cpuPercent), rssMb = toint(j.rssMb)\n| order by shard asc",
+              "size": 1,
+              "title": "Shards now (latest minute summary)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "name": "shards-now"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| summarize online = max(toint(j.online)) by bin(TimeGenerated, {TimeRange:grain}), shard\n| render timechart",
+              "size": 0,
+              "title": "Connected players per shard",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "online-per-shard"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| summarize rooms = max(toint(j.rooms)) by bin(TimeGenerated, {TimeRange:grain}), shard\n| render timechart",
+              "size": 0,
+              "title": "Open rooms per shard",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "rooms-per-shard"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| where isnotnull(j.clock.tickRate)\n| summarize tickRate = min(todouble(j.clock.tickRate)) by bin(TimeGenerated, {TimeRange:grain}), shard\n| render timechart",
+              "size": 0,
+              "title": "Simulation ticks per room-second (target 60, lowest minute shown)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "tick-rate"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| where isnotnull(j.eventLoop)\n| summarize loopP99Ms = max(todouble(j.eventLoop.p99Ms)) by bin(TimeGenerated, {TimeRange:grain}), shard\n| render timechart",
+              "size": 0,
+              "title": "Event-loop delay p99 (ms)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "event-loop"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| where isnotnull(j.cpuPercent)\n| summarize cpuPercent = max(todouble(j.cpuPercent)) by bin(TimeGenerated, {TimeRange:grain}), shard\n| render timechart",
+              "size": 0,
+              "title": "Node process CPU % (of one core)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "process-cpu"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| summarize rssMb = max(toint(j.rssMb)) by bin(TimeGenerated, {TimeRange:grain}), shard\n| render timechart",
+              "size": 0,
+              "title": "Node process memory (RSS MB)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "process-memory"
+          },
+          {
+            "type": 10,
+            "content": {
+              "chartId": "neonfall-app-cpu",
+              "version": "MetricsItem/2.0",
+              "size": 0,
+              "chartType": 2,
+              "resourceType": "microsoft.app/containerapps",
+              "metricScope": 0,
+              "resourceParameter": "Apps",
+              "resourceIds": [
+                "{Apps}"
+              ],
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "metrics": [
+                {
+                  "namespace": "microsoft.app/containerapps",
+                  "metric": "microsoft.app/containerapps--CpuPercentage",
+                  "aggregation": 4,
+                  "splitBy": null
+                }
+              ],
+              "title": "Container app CPU % (of its allocation)",
+              "gridSettings": {
+                "rowLimit": 10000
+              }
+            },
+            "customWidth": "50",
+            "name": "app-cpu"
+          },
+          {
+            "type": 10,
+            "content": {
+              "chartId": "neonfall-app-memory",
+              "version": "MetricsItem/2.0",
+              "size": 0,
+              "chartType": 2,
+              "resourceType": "microsoft.app/containerapps",
+              "metricScope": 0,
+              "resourceParameter": "Apps",
+              "resourceIds": [
+                "{Apps}"
+              ],
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "metrics": [
+                {
+                  "namespace": "microsoft.app/containerapps",
+                  "metric": "microsoft.app/containerapps--MemoryPercentage",
+                  "aggregation": 4,
+                  "splitBy": null
+                }
+              ],
+              "title": "Container app memory % (of its allocation)",
+              "gridSettings": {
+                "rowLimit": 10000
+              }
+            },
+            "customWidth": "50",
+            "name": "app-memory"
+          },
+          {
+            "type": 10,
+            "content": {
+              "chartId": "neonfall-app-replicas",
+              "version": "MetricsItem/2.0",
+              "size": 0,
+              "chartType": 2,
+              "resourceType": "microsoft.app/containerapps",
+              "metricScope": 0,
+              "resourceParameter": "Apps",
+              "resourceIds": [
+                "{Apps}"
+              ],
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "metrics": [
+                {
+                  "namespace": "microsoft.app/containerapps",
+                  "metric": "microsoft.app/containerapps--Replicas",
+                  "aggregation": 3,
+                  "splitBy": null
+                }
+              ],
+              "title": "Replicas (0 while asleep)",
+              "gridSettings": {
+                "rowLimit": 10000
+              }
+            },
+            "customWidth": "50",
+            "name": "app-replicas"
+          },
+          {
+            "type": 10,
+            "content": {
+              "chartId": "neonfall-app-requests",
+              "version": "MetricsItem/2.0",
+              "size": 0,
+              "chartType": 2,
+              "resourceType": "microsoft.app/containerapps",
+              "metricScope": 0,
+              "resourceParameter": "Apps",
+              "resourceIds": [
+                "{Apps}"
+              ],
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "metrics": [
+                {
+                  "namespace": "microsoft.app/containerapps",
+                  "metric": "microsoft.app/containerapps--Requests",
+                  "aggregation": 1,
+                  "splitBy": null
+                }
+              ],
+              "title": "Requests (each wake starts with one)",
+              "gridSettings": {
+                "rowLimit": 10000
+              }
+            },
+            "customWidth": "50",
+            "name": "app-requests"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| mv-apply key = bag_keys(j.counts) to typeof(string) on (where key startswith 'http ' | extend requests = toint(j.counts[key]), status = tostring(split(key, ' ')[2]))\n| extend class = case(status startswith '5', '5xx', status startswith '4', '4xx', status == 'aborted', 'aborted', '2xx/3xx')\n| summarize requests = sum(requests) by bin(TimeGenerated, {TimeRange:grain}), class\n| render timechart",
+              "size": 0,
+              "title": "HTTP responses by status class (all shards)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "http-status"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| where isnotnull(j.clock)\n| summarize slowIntervals = sum(toint(j.clock.slowIntervals)), clampedIntervals = sum(toint(j.clock.clampedIntervals)), discardedSeconds = sum(toint(j.clock.discardedMs)) / 1000.0 by bin(TimeGenerated, {TimeRange:grain})\n| render timechart",
+              "size": 0,
+              "title": "Room clock stalls (all shards)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "clock-stalls"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has_any ('serverListening', 'processStopping', 'processCrashed', 'processExitAfterLeaseLoss')\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) in ('serverListening', 'processStopping', 'processCrashed', 'processExitAfterLeaseLoss')\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| project TimeGenerated, shard, event = tostring(j.event), version = tostring(j.version), detail = coalesce(tostring(j.signal), tostring(j.error), tostring(j.state))\n| order by TimeGenerated desc",
+              "size": 0,
+              "title": "Starts, stops and crashes",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "customWidth": "50",
+            "name": "lifecycle"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has_any ('warn', 'error')\n| extend j = parse_json(ResultDescription)\n| extend level = tostring(j.level)\n| where level in ('warn', 'error')\n| summarize occurrences = count(), lastSeen = max(TimeGenerated) by level, event = tostring(j.event)\n| top 25 by occurrences desc",
+              "size": 0,
+              "title": "Warnings and errors by event",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "customWidth": "50",
+            "name": "problems"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "backend"
+      },
+      "name": "backend"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'accountsSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'accountsSummary'\n| summarize arg_max(TimeGenerated, j)\n| project registeredAccounts = toint(j.accounts), asOf = TimeGenerated",
+              "size": 4,
+              "title": "Registered accounts (hourly count)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "customWidth": "33",
+            "name": "accounts-now"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'trafficSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'trafficSummary'\n| extend shard = strcat('s', tostring(j.shard), iff(isempty(tostring(j.instance)), '', strcat('-', tostring(j.instance))))\n| summarize online = max(toint(j.online)), playing = max(toint(j.humans)), watching = max(toint(j.spectators)) by minute = bin(TimeGenerated, 1m), shard\n| summarize online = sum(online), playing = sum(playing), watching = sum(watching) by minute\n| summarize online = max(online), inGame = max(playing), watching = max(watching) by bin(minute, {TimeRange:grain})\n| render timechart",
+              "size": 0,
+              "title": "Players online, all shards (peak per interval)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "67",
+            "name": "online-total"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "union\n  (ContainerAppConsoleLogs\n| extend ResultDescription = Log | where ResultDescription has 'gameFinished' | extend j = parse_json(ResultDescription) | where tostring(j.event) == 'gameFinished' | mv-expand tag = j.players to typeof(string) | extend source = 'online games'),\n  (ContainerAppConsoleLogs\n| extend ResultDescription = Log | where ResultDescription has 'scoreSubmitted' | extend j = parse_json(ResultDescription) | where tostring(j.event) == 'scoreSubmitted' | extend tag = tostring(j.tag), source = 'ranked uploads'),\n  (ContainerAppConsoleLogs\n| extend ResultDescription = Log | where ResultDescription has 'runTicketIssued' | extend j = parse_json(ResultDescription) | where tostring(j.event) == 'runTicketIssued' | extend tag = tostring(j.tag), source = 'ranked starts'),\n  (ContainerAppConsoleLogs\n| extend ResultDescription = Log | where ResultDescription has 'tournamentRegistered' | extend j = parse_json(ResultDescription) | where tostring(j.event) == 'tournamentRegistered' | extend tag = tostring(j.tag), source = 'tournaments')\n| where isnotempty(tag)\n| summarize players = dcount(tag) by bin(TimeGenerated, 1d)\n| render columnchart",
+              "size": 0,
+              "title": "Unique players per UTC day (pseudonymous tags; guests counted per device)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "barchart"
+            },
+            "customWidth": "50",
+            "name": "unique-players"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'accountsSummary'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'accountsSummary'\n| summarize accounts = max(toint(j.accounts)) by bin(TimeGenerated, {TimeRange:grain})\n| render timechart",
+              "size": 0,
+              "title": "Registered accounts over time",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "timechart"
+            },
+            "customWidth": "50",
+            "name": "accounts-trend"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'scoreSubmitted'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'scoreSubmitted'\n| where tostring(j.source) == 'daily'\n| summarize runs = count(), players = dcount(tostring(j.tag)), newBests = countif(tostring(j.outcome) == 'accepted') by challenge = tostring(j.scope), mode = tostring(j.gameMode)\n| order by challenge desc, mode asc",
+              "size": 0,
+              "title": "Daily Challenge participation (uploaded runs)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "customWidth": "50",
+            "name": "daily"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has_any ('tournamentRegistered', 'tournamentStarted', 'tournamentFinished')\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) in ('tournamentRegistered', 'tournamentStarted', 'tournamentFinished')\n| extend event = tostring(j.event)\n| summarize registrations = countif(event == 'tournamentRegistered'), entrants = maxif(toint(j.entrants), event == 'tournamentStarted'), rounds = maxif(toint(j.rounds), event == 'tournamentStarted'), champion = take_anyif(tostring(j.champion), event == 'tournamentFinished') by tournament = tostring(j.tournament)\n| order by tournament desc",
+              "size": 0,
+              "title": "Tournaments",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "customWidth": "50",
+            "name": "tournaments"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "players"
+      },
+      "name": "players"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'gameFinished'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'gameFinished'\n| summarize games = count() by bin(TimeGenerated, {TimeRange:grain}), matchType = tostring(j.matchType)\n| render columnchart kind=stacked",
+              "size": 0,
+              "title": "Online games finished, by match type",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "barchart"
+            },
+            "customWidth": "50",
+            "name": "games-over-time"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "union\n  (ContainerAppConsoleLogs\n| extend ResultDescription = Log | where ResultDescription has 'runTicketIssued' | extend j = parse_json(ResultDescription) | where tostring(j.event) == 'runTicketIssued' | extend step = '1 ranked start'),\n  (ContainerAppConsoleLogs\n| extend ResultDescription = Log | where ResultDescription has 'scoreSubmitted' | extend j = parse_json(ResultDescription) | where tostring(j.event) == 'scoreSubmitted' | extend step = strcat('2 upload: ', tostring(j.outcome)))\n| summarize count() by bin(TimeGenerated, {TimeRange:grain}), step\n| render columnchart kind=stacked",
+              "size": 0,
+              "title": "Ranked local and Daily games: starts and uploads by outcome",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "barchart"
+            },
+            "customWidth": "50",
+            "name": "ranked-funnel"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'gameFinished'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'gameFinished'\n| extend realtime = tostring(j.kind) == 'realtime'\n| summarize games = count(), withCpus = countif(toint(j.bots) > 0), cpuSubstitute = countif(tobool(j.botAssisted)), ranked = countif(tobool(j.ranked)), tournament = countif(tobool(j.tournament)), avgHumans = round(avg(toint(j.humans)), 1), avgSpectators = round(avg(toint(j.spectators)), 1), avgMinutes = round(avgif(toint(j.length) / 3600.0, realtime), 1), avgTurns = round(avgif(toint(j.length), not(realtime)), 1) by matchType = tostring(j.matchType), gameMode = tostring(j.gameMode)\n| order by games desc",
+              "size": 0,
+              "title": "Online games by match type and mode",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "name": "games-table"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'gameFinished'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'gameFinished' and tostring(j.kind) == 'realtime' and isnotnull(j.wire) and not(tobool(j.wire.restored))\n| extend seconds = toint(j.length) / 60.0, recipients = toint(j.wire.maxRecipients), frames = toint(j.wire.fullSnapshots) + toint(j.wire.deltas)\n| where seconds > 0 and recipients > 0 and frames > 0\n| extend kbPerSecond = todouble(j.wire.snapshotBytes) / recipients / seconds / 1024, deltaShare = todouble(j.wire.deltas) / frames\n| summarize games = count(), kbPerSecondP50 = round(percentile(kbPerSecond, 50), 1), kbPerSecondP95 = round(percentile(kbPerSecond, 95), 1), deltaSharePct = round(100 * avg(deltaShare), 1), maxSnapshotKb = round(max(toint(j.wire.maxSnapshotBytes)) / 1024.0, 1), maxDeltaKb = round(max(toint(j.wire.maxDeltaBytes)) / 1024.0, 1), avgRecipients = round(avg(recipients), 1) by matchType = tostring(j.matchType)\n| order by games desc",
+              "size": 0,
+              "title": "Snapshot payload per real-time game (compressed KB/s per recipient)",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "name": "payload-table"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where ResultDescription has 'scoreSubmitted'\n| extend j = parse_json(ResultDescription)\n| where tostring(j.event) == 'scoreSubmitted'\n| summarize uploads = count(), players = dcount(tostring(j.tag)), accepted = countif(tostring(j.outcome) == 'accepted'), notBetter = countif(tostring(j.outcome) in ('notBetter', 'belowCutoff')), rejected = countif(tostring(j.outcome) in ('invalid', 'duplicate', 'ineligible')), busy = countif(tostring(j.outcome) in ('busy', 'unavailable')) by source = tostring(j.source), gameMode = tostring(j.gameMode), scope = iff(tostring(j.source) == 'daily', 'daily', tostring(j.scope))\n| order by uploads desc",
+              "size": 0,
+              "title": "Ranked uploads by board and outcome",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "name": "uploads-table"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "games"
+      },
+      "name": "games"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 9,
+            "content": {
+              "version": "KqlParameterItem/1.0",
+              "parameters": [
+                {
+                  "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1c01",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "LogShards",
+                  "label": "Shard",
+                  "type": 2,
+                  "isRequired": true,
+                  "multiSelect": true,
+                  "quote": "'",
+                  "delimiter": ",",
+                  "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| summarize by app = tolower(ContainerAppName)\n| extend shard = extract(@'-(s\\d+)-[a-z]+$', 1, app)\n| where isnotempty(shard)\n| distinct shard\n| order by shard asc",
+                  "typeSettings": {
+                    "additionalResourceOptions": [
+                      "value::all"
+                    ],
+                    "selectAllValue": "*",
+                    "showDefault": false
+                  },
+                  "defaultValue": "value::all",
+                  "timeContext": {
+                    "durationMs": 0
+                  },
+                  "timeContextFromParameter": "TimeRange",
+                  "queryType": 0,
+                  "resourceType": "microsoft.operationalinsights/workspaces"
+                },
+                {
+                  "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1c02",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "LogLevels",
+                  "label": "Level",
+                  "type": 2,
+                  "isRequired": true,
+                  "multiSelect": true,
+                  "quote": "'",
+                  "delimiter": ",",
+                  "jsonData": "[{\"value\":\"error\",\"label\":\"error\"},{\"value\":\"warn\",\"label\":\"warn\"},{\"value\":\"info\",\"label\":\"info\"},{\"value\":\"debug\",\"label\":\"debug\"},{\"value\":\"stderr\",\"label\":\"stderr (not JSON)\"},{\"value\":\"stdout\",\"label\":\"stdout (not JSON)\"}]",
+                  "typeSettings": {
+                    "additionalResourceOptions": [
+                      "value::all"
+                    ],
+                    "selectAllValue": "*",
+                    "showDefault": false
+                  },
+                  "defaultValue": "value::all"
+                },
+                {
+                  "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1c03",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "LogEvents",
+                  "label": "Event",
+                  "type": 2,
+                  "isRequired": true,
+                  "multiSelect": true,
+                  "quote": "'",
+                  "delimiter": ",",
+                  "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| extend j = parse_json(ResultDescription)\n| summarize lines = count() by event = iff(isempty(tostring(j.event)), '(plain)', tostring(j.event))\n| order by lines desc\n| project event",
+                  "typeSettings": {
+                    "additionalResourceOptions": [
+                      "value::all"
+                    ],
+                    "selectAllValue": "*",
+                    "showDefault": false
+                  },
+                  "defaultValue": "value::all",
+                  "timeContext": {
+                    "durationMs": 0
+                  },
+                  "timeContextFromParameter": "TimeRange",
+                  "queryType": 0,
+                  "resourceType": "microsoft.operationalinsights/workspaces"
+                },
+                {
+                  "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1c04",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "LogSearch",
+                  "label": "Search text",
+                  "type": 1,
+                  "value": "",
+                  "description": "Case-insensitive substring of the raw log line"
+                },
+                {
+                  "id": "7f4b2a8e-1c51-4e8d-9a52-0d4c3b6f1c05",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "LogRows",
+                  "label": "Rows",
+                  "type": 2,
+                  "isRequired": true,
+                  "jsonData": "[{\"value\":\"200\",\"label\":\"200\"},{\"value\":\"1000\",\"label\":\"1,000\"},{\"value\":\"5000\",\"label\":\"5,000\"}]",
+                  "value": "1000",
+                  "typeSettings": {
+                    "showDefault": false
+                  }
+                }
+              ],
+              "style": "pills",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "name": "log-filters"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "ContainerAppConsoleLogs\n| extend ResultDescription = Log\n| where isempty(\"{LogSearch:escapejson}\") or ResultDescription contains \"{LogSearch:escapejson}\"\n| extend app = tolower(ContainerAppName)\n| extend shard = extract(@'-(s\\d+)-[a-z]+$', 1, app), slot = extract(@'-s\\d+-([a-z]+)$', 1, app)\n| where '*' in ({LogShards}) or shard in ({LogShards})\n| extend j = parse_json(ResultDescription)\n| extend level = iff(isempty(tostring(j.level)), iff(Stream == 'stderr', 'stderr', 'stdout'), tostring(j.level))\n| where '*' in ({LogLevels}) or level in ({LogLevels})\n| extend event = iff(isempty(tostring(j.event)), '(plain)', tostring(j.event))\n| where '*' in ({LogEvents}) or event in ({LogEvents})\n| top {LogRows} by TimeGenerated desc\n| project TimeGenerated, shard, slot, level, event, version = tostring(j.version), details = iff(event == '(plain)', ResultDescription, tostring(bag_remove_keys(j, dynamic(['ts', 'level', 'event', 'shard', 'instance', 'version', 'generation']))))",
+              "size": 0,
+              "title": "Raw shard logs (newest first)",
+              "noDataMessage": "No log lines match these filters in the selected time range.",
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "level",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "error",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "stderr",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "warn",
+                          "representation": "orange",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "gray",
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "details",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "120ch"
+                    }
+                  }
+                ],
+                "rowLimit": 5000,
+                "filter": true
+              }
+            },
+            "name": "raw-logs"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "logs"
+      },
+      "name": "logs"
+    }
+  ],
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

@@ -1,0 +1,83 @@
+{
+  "name": "neonfall",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/contract",
+    "packages/core",
+    "packages/web",
+    "packages/server"
+  ],
+  "scripts": {
+    "dev": "node scripts/local.mjs",
+    "dev:web": "npm run dev -w @neonfall/web",
+    "dev:server": "npm run dev -w @neonfall/server",
+    "build": "npm run build -w @neonfall/web",
+    "preview": "npm run preview -w @neonfall/web",
+    "fast": "node scripts/local.mjs --preview",
+    "lint": "eslint . && npm run --silent contract:lint",
+    "contract:generate": "node packages/contract/scripts/generate.mjs",
+    "contract:release": "node scripts/contract-release.mjs",
+    "contract:check": "node packages/contract/scripts/generate.mjs --check",
+    "contract:snapshot": "node packages/contract/scripts/snapshot.mjs",
+    "contract:compat": "node packages/contract/scripts/compat.mjs",
+    "contract:lint": "spectral lint packages/contract/src/generated/openapi.json packages/contract/src/generated/asyncapi.json --ruleset packages/contract/.spectral.yaml --fail-severity warn",
+    "analyze:complexity": "node scripts/complexity.mjs",
+    "generate:sfx": "node scripts/generate-sfx.mjs",
+    "audit:security": "npm audit --audit-level=moderate",
+    "audit:runtime": "npm audit --omit=dev --audit-level=moderate",
+    "bench:capacity": "node --import tsx packages/server/src/benchmark.ts",
+    "bench:network": "node --import tsx packages/server/src/benchmark/network.ts",
+    "format": "prettier --write .",
+    "check": "node scripts/verify.mjs --quick",
+    "verify": "node scripts/verify.mjs",
+    "build:verified": "node scripts/verify.mjs --build-web",
+    "deploy": "node scripts/deploy.mjs",
+    "deploy:app": "node scripts/deploy.mjs --app-only",
+    "deploy:risky-fast": "node scripts/deploy.mjs --risky-fast",
+    "deploy:fast-fast-risky": "node scripts/deploy.mjs --risky-fast --no-e2e",
+    "dashboard:deploy": "node scripts/dashboard.mjs",
+    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit -p packages/contract && node node_modules/typescript-native/bin/tsc --noEmit -p packages/core && node node_modules/typescript-native/bin/tsc --noEmit -p packages/web && node node_modules/typescript-native/bin/tsc --noEmit -p packages/server && node node_modules/typescript-native/bin/tsc --noEmit -p e2e",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:handover": "node scripts/e2e-handover.mjs",
+    "e2e:prune": "node scripts/e2e-artifacts.mjs",
+    "e2e:smoke": "playwright test e2e/smoke.spec.ts e2e/startup.spec.ts e2e/rematches.spec.ts --project=desktop --project=desktop-online --no-deps --workers=2 && playwright test e2e/touch.spec.ts --project=touch --no-deps --grep @smoke-touch --workers=2",
+    "e2e:security": "playwright test --config playwright.security.config.ts",
+    "e2e:shards": "playwright test --config playwright.shards.config.ts",
+    "e2e:canary": "node scripts/canary.mjs",
+    "e2e:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@azure/static-web-apps-cli": "2.0.10",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^24.19.2",
+    "concurrently": "^10.0.6",
+    "eslint": "^10.12.0",
+    "fast-check": "^4.10.2",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.71.2",
+    "typescript-native": "npm:typescript@^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.4"
+  },
+  "overrides": {
+    "@azure/static-web-apps-cli": {
+      "adm-zip": "0.6.1",
+      "selfsigned": "5.5.0",
+      "devcert": {
+        "tmp": "0.2.7"
+      }
+    }
+  },
+  "license": "MIT"
+}

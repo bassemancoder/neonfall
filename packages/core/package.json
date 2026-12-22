@@ -1,0 +1,25 @@
+{
+  "name": "@neonfall/core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./engine/modes": "./src/engine/modes/index.ts",
+    "./engine/*": "./src/engine/*.ts",
+    "./game": "./src/game/index.ts",
+    "./game/*": "./src/game/*.ts",
+    "./bot": "./src/bot/index.ts",
+    "./bot/*": "./src/bot/*.ts",
+    "./host": "./src/host/index.ts",
+    "./host/*": "./src/host/*.ts",
+    "./net": "./src/net/index.ts",
+    "./net/*": "./src/net/*.ts"
+  },
+  "dependencies": {
+    "@2toad/profanity": "^3.3.0",
+    "@neonfall/contract": "0.1.0",
+    "fflate": "^0.8.3",
+    "obscenity": "^0.4.6"
+  }
+}

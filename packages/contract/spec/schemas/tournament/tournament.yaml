@@ -1,0 +1,443 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Daily live tournaments. Private account ids never appear in these payloads.
+$defs:
+  TournamentId:
+    type: string
+    pattern: '^tournament:[0-9]{4}-[0-9]{2}-[0-9]{2}:(est22|jst|jst22|utc|utc22|est)$'
+  TournamentSlot:
+    enum: [est22, jst, jst22, utc, utc22, est]
+  TournamentStatus:
+    enum: [scheduled, registration, running, finished, cancelled]
+  TournamentTimestamp:
+    description: Unix timestamp in milliseconds.
+    type: integer
+    minimum: 0
+    maximum: 8640000000000000
+  TournamentLiveMatch:
+    description: A watchable semifinal or final currently being played.
+    type: object
+    properties:
+      matchId:
+        type: string
+        pattern: '^r[1-6]m[0-9]{1,2}$'
+      round:
+        type: integer
+        minimum: 1
+        maximum: 6
+      roomCode:
+        type: string
+        pattern: '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'
+      names:
+        type: array
+        items:
+          type: string
+          minLength: 1
+          maxLength: 20
+        minItems: 2
+        maxItems: 2
+    required: [matchId, round, roomCode, names]
+    additionalProperties: false
+  TournamentSummary:
+    type: object
+    properties:
+      id:
+        $ref: '#/$defs/TournamentId'
+      slot:
+        $ref: '#/$defs/TournamentSlot'
+      date:
+        type: string
+        pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      startsAt:
+        $ref: '#/$defs/TournamentTimestamp'
+      registrationOpensAt:
+        $ref: '#/$defs/TournamentTimestamp'
+      status:
+        $ref: '#/$defs/TournamentStatus'
+      entrants:
+        type: integer
+        minimum: 0
+        maximum: 64
+      maxEntrants:
+        type: integer
+        minimum: 2
+        maximum: 64
+      hostShard:
+        type: integer
+        minimum: 0
+        maximum: 31
+      rounds:
+        type: integer
+        minimum: 0
+        maximum: 6
+      currentRound:
+        type: integer
+        minimum: 0
+        maximum: 6
+      champion:
+        type: string
+        minLength: 1
+        maxLength: 20
+      live:
+        type: array
+        items:
+          $ref: '#/$defs/TournamentLiveMatch'
+        maxItems: 2
+    required: [id, slot, date, startsAt, registrationOpensAt, status, entrants, maxEntrants, hostShard, rounds, currentRound, live]
+    additionalProperties: false
+  TournamentCatalog:
+    type: object
+    properties:
+      serverNow:
+        $ref: '#/$defs/TournamentTimestamp'
+      tournaments:
+        type: array
+        items:
+          $ref: '#/$defs/TournamentSummary'
+        maxItems: 12
+    required: [serverNow, tournaments]
+    additionalProperties: false
+  TournamentEntrant:
+    description: Public entrant; seed is the projected seed before the start and the actual seed after it.
+    type: object
+    properties:
+      name:
+        type: string
+        minLength: 1
+        maxLength: 20
+      rating:
+        type: integer
+        minimum: 0
+        maximum: 100000
+      seed:
+        type: integer
+        minimum: 1
+        maximum: 64
+      checkedIn:
+        type: boolean
+      dropped:
+        type: boolean
+    required: [name, rating, seed, checkedIn, dropped]
+    additionalProperties: false
+  TournamentGame:
+    type: object
+    properties:
+      winner:
+        type: [integer, 'null']
+        minimum: 0
+        maximum: 1
+      scores:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 8640000000000000
+        minItems: 2
+        maxItems: 2
+    required: [winner, scores]
+    additionalProperties: false
+  TournamentMatchView:
+    type: object
+    properties:
+      id:
+        type: string
+        pattern: '^r[1-6]m[0-9]{1,2}$'
+      round:
+        type: integer
+        minimum: 1
+        maximum: 6
+      index:
+        type: integer
+        minimum: 0
+        maximum: 31
+      players:
+        description: Entrant indexes into the seeded list; null while unresolved, -1 for an empty side.
+        type: array
+        items:
+          type: [integer, 'null']
+          minimum: -1
+          maximum: 63
+        minItems: 2
+        maxItems: 2
+      status:
+        enum: [pending, ready, playing, done]
+      wins:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 6
+        minItems: 2
+        maxItems: 2
+      games:
+        type: array
+        items:
+          $ref: '#/$defs/TournamentGame'
+        maxItems: 6
+      winner:
+        type: [integer, 'null']
+        minimum: 0
+        maximum: 1
+      end:
+        enum: [played, bye, walkover, noShow, cap, empty]
+      watchable:
+        type: boolean
+      roomCode:
+        description: Present only while a watchable match is live.
+        type: string
+        pattern: '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'
+      replays:
+        description: Game indexes of the finished final that have a public recording.
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 5
+        uniqueItems: true
+        maxItems: 6
+    required: [id, round, index, players, status, wins, games, winner, watchable]
+    additionalProperties: false
+  TournamentView:
+    type: object
+    properties:
+      serverNow:
+        $ref: '#/$defs/TournamentTimestamp'
+      summary:
+        $ref: '#/$defs/TournamentSummary'
+      entrants:
+        type: array
+        items:
+          $ref: '#/$defs/TournamentEntrant'
+        maxItems: 64
+      matches:
+        type: array
+        items:
+          $ref: '#/$defs/TournamentMatchView'
+        maxItems: 63
+    required: [serverNow, summary, entrants, matches]
+    additionalProperties: false
+  TournamentOpponent:
+    type: object
+    properties:
+      name:
+        type: string
+        minLength: 1
+        maxLength: 20
+      rating:
+        type: integer
+        minimum: 0
+        maximum: 100000
+    required: [name, rating]
+    additionalProperties: false
+  TournamentMe:
+    description: The signed-in account's own tournament state; fetching it also counts as check-in while registered.
+    type: object
+    properties:
+      tournamentId:
+        $ref: '#/$defs/TournamentId'
+      serverNow:
+        $ref: '#/$defs/TournamentTimestamp'
+      state:
+        enum: [notRegistered, registered, dropped, waiting, ready, playing, eliminated, champion, cancelled, finished]
+      rating:
+        type: integer
+        minimum: 0
+        maximum: 100000
+      ratedMatches:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      seed:
+        type: integer
+        minimum: 1
+        maximum: 64
+      matchId:
+        type: string
+        pattern: '^r[1-6]m[0-9]{1,2}$'
+      round:
+        type: integer
+        minimum: 1
+        maximum: 6
+      roomCode:
+        type: string
+        pattern: '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'
+      opponent:
+        $ref: '#/$defs/TournamentOpponent'
+      wins:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 6
+        minItems: 2
+        maxItems: 2
+    required: [tournamentId, serverNow, state, rating, ratedMatches]
+    additionalProperties: false
+  TournamentRegistration:
+    type: object
+    properties:
+      tournamentId:
+        $ref: '#/$defs/TournamentId'
+      ownerId: false
+      name: false
+      rating: false
+    required: [tournamentId]
+    additionalProperties: false
+  TournamentReplay:
+    description: >-
+      One recorded game of a finished tournament final. The versus War Marathon configuration is rebuilt from
+      the seed, the game length and the players' settings; replay legality is checked by code.
+    type: object
+    properties:
+      tournamentId:
+        $ref: '#/$defs/TournamentId'
+      matchId:
+        type: string
+        pattern: '^r[1-6]m[0-9]{1,2}$'
+      round:
+        type: integer
+        minimum: 1
+        maximum: 6
+      game:
+        type: integer
+        minimum: 0
+        maximum: 5
+      games:
+        type: integer
+        minimum: 1
+        maximum: 6
+      names:
+        type: array
+        items:
+          type: string
+          minLength: 1
+          maxLength: 20
+        minItems: 2
+        maxItems: 2
+      winner:
+        type: [integer, 'null']
+        minimum: 0
+        maximum: 1
+      scores:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 8640000000000000
+        minItems: 2
+        maxItems: 2
+      version:
+        description: Public replay version of the War Marathon board, including its rules revision.
+        type: integer
+        minimum: 1
+      seed:
+        type: integer
+        minimum: 0
+        maximum: 2147483647
+      timeCapTicks:
+        type: integer
+        minimum: 1
+        maximum: 216000
+      players:
+        type: array
+        minItems: 2
+        maxItems: 2
+        items:
+          $ref: ../scores/replay.yaml#/$defs/ReplayPlayerSettings
+      frames:
+        type: array
+        maxItems: 120000
+        items:
+          $ref: ../engine/replay.yaml#/$defs/MatchReplayFrame
+      totalTicks:
+        type: integer
+        minimum: 1
+        maximum: 216000
+    required: [tournamentId, matchId, round, game, games, names, winner, scores, version, seed, timeCapTicks, players, frames, totalTicks]
+    additionalProperties: false
+  TournamentRankingEntry:
+    type: object
+    properties:
+      rank:
+        type: integer
+        minimum: 1
+        maximum: 8640000000000000
+      name:
+        type: string
+        minLength: 1
+        maxLength: 20
+      rating:
+        type: integer
+        minimum: 0
+        maximum: 100000
+      ratedMatches:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      matchWins:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      titles:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      isMine:
+        type: boolean
+    required: [rank, name, rating, ratedMatches, matchWins, titles, isMine]
+    additionalProperties: false
+  TournamentRankingPage:
+    type: object
+    properties:
+      entries:
+        type: array
+        items:
+          $ref: '#/$defs/TournamentRankingEntry'
+        maxItems: 200
+      own:
+        $ref: '#/$defs/TournamentRankingEntry'
+    required: [entries]
+    additionalProperties: false
+  RoomTournament:
+    description: Present when a room hosts one scheduled tournament match.
+    type: object
+    properties:
+      tournamentId:
+        $ref: '#/$defs/TournamentId'
+      matchId:
+        type: string
+        pattern: '^r[1-6]m[0-9]{1,2}$'
+      round:
+        type: integer
+        minimum: 1
+        maximum: 6
+      rounds:
+        type: integer
+        minimum: 1
+        maximum: 6
+      bestOf:
+        type: integer
+        minimum: 1
+        maximum: 9
+      wins:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 6
+        minItems: 2
+        maxItems: 2
+      games:
+        type: integer
+        minimum: 0
+        maximum: 6
+      watchable:
+        type: boolean
+      finished:
+        type: boolean
+      nextGameAt:
+        $ref: '#/$defs/TournamentTimestamp'
+      gameStartsAt:
+        description: When the current game's start countdown ends and the simulation begins; input is ignored until then.
+        $ref: '#/$defs/TournamentTimestamp'
+    required: [tournamentId, matchId, round, rounds, bestOf, wins, games, watchable, finished]
+    additionalProperties: false

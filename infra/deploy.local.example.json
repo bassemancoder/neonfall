@@ -1,0 +1,11 @@
+{
+  "siteHost": "neonfall.contoso.com",
+  "dnsResourceGroup": "contoso-dns-rg",
+  "registry": {
+    "name": "contosoregistry",
+    "resourceGroup": "contoso-shared-rg",
+    "repository": "neonfall-server"
+  },
+  "subscription": "00000000-0000-0000-0000-000000000000",
+  "operatorPrincipal": "00000000-0000-0000-0000-000000000000"
+}

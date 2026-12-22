@@ -1,0 +1,36 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Shared primitives referenced by every area. Owned by the contract coordinator.
+$defs:
+  PlayerId:
+    description: Public seat identity such as p1 or s1, never a private device or account id.
+    type: string
+    minLength: 1
+    maxLength: 64
+  RotationMode:
+    enum: [srs, stable]
+  BlockGeometry:
+    enum: [planar, projected3d]
+  ControlType:
+    enum: [keyboard, touch, gamepad, unknown]
+  GameModeId:
+    enum: [marathon, sprint, ultra, blitz, chill, cosmic, architect]
+  MatchMode:
+    enum: [solo, coop, versus, versusWar, teamWar]
+  BotDifficulty:
+    enum: [easy, normal, hard, ace]
+  RankedGameModeId:
+    enum: [marathon, sprint, ultra, blitz, cosmic, architect]
+  LeaderboardScope:
+    enum: [solo, coopStandard, coopWide, versus, war, powers, teamWar]
+  ScoreSource:
+    enum: [local, online]
+  DailyModeId:
+    enum: [blitz, ultra, marathon]
+  HttpError:
+    description: Generic error body for non-score endpoints.
+    type: object
+    properties:
+      error:
+        type: string
+    required: [error]
+    additionalProperties: false

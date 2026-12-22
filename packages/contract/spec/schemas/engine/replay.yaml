@@ -1,0 +1,17 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent A. Placeholder definitions ({}) must be replaced.
+$defs:
+  MatchReplayFrame:
+    description: Sparse per-tick player inputs used to deterministically replay a match.
+    type: object
+    properties:
+      tick:
+        type: integer
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      actions:
+        type: array
+        items:
+          $ref: 'actions.yaml#/$defs/InputAction'
+    required: [tick, playerId, actions]
+    additionalProperties: false

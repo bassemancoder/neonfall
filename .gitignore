@@ -1,0 +1,37 @@
+node_modules
+dist
+dist-ssr
+dev-dist
+*.local
+.vite
+
+.DS_Store
+Thumbs.db
+
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+.env
+.env.local
+.env.*.local
+# private deployment target: site host, subscription, operator and shared resources
+infra/deploy.local.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# server bundle
+packages/server/dist
+
+# monthly country database, fetched at deploy time
+packages/server/data
+
+playwright-report/
+test-results/
+/review.md
+# production canary reports and run history
+/.canary/

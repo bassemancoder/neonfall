@@ -1,0 +1,7 @@
+.notice {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--neon-lime);
+}

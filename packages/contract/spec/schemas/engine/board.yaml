@@ -1,0 +1,281 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent A. Placeholder definitions ({}) must be replaced.
+$defs:
+  BoardCoordinate:
+    description: Integer x and y coordinate used by pieces and board effects.
+    type: object
+    properties:
+      x:
+        type: integer
+      y:
+        type: integer
+    required: [x, y]
+    additionalProperties: false
+  BoardRotation:
+    description: SRS rotation state, with zero as spawn orientation.
+    type: integer
+    enum: [0, 1, 2, 3]
+  BoardPieceType:
+    description: One of the seven tetromino identifiers.
+    type: string
+    enum: [I, J, L, O, S, T, Z]
+  BoardPowerId:
+    description: Identifier of a gameplay power.
+    type: string
+    enum: [purge, dump, reverse, blackout, haste, drift, quake, cargo]
+  BoardBlueprintId:
+    description: Identifier of an Architect blueprint objective.
+    type: string
+    enum: [foundation, tower, precision, twist, reinforcement, roofline, rhythm, momentum, lowProfile, cleanSlate]
+  BoardCellBuffer:
+    description: Canonical padded base64 of row-major Uint8Array cells, exactly width times height bytes including hidden rows.
+    type: string
+    minLength: 4
+    maxLength: 1068
+    pattern: '^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$'
+  BoardActivePiece:
+    description: Falling tetromino pose in board coordinates.
+    type: object
+    properties:
+      type:
+        $ref: '#/$defs/BoardPieceType'
+      rotation:
+        $ref: '#/$defs/BoardRotation'
+      projectedOrientation:
+        type: integer
+        minimum: 0
+        maximum: 23
+      x:
+        type: integer
+      y:
+        type: integer
+    required: [type, rotation, x, y]
+    additionalProperties: false
+  BoardQueuedPiece:
+    description: Preview piece and its pending power charge, if any.
+    type: object
+    properties:
+      type:
+        $ref: '#/$defs/BoardPieceType'
+      power:
+        description: Null when the preview piece is not charged.
+        anyOf:
+          - $ref: '#/$defs/BoardPowerId'
+          - type: 'null'
+      charge:
+        description: Remaining charge value when the piece returns from hold.
+        type: integer
+    required: [type, power]
+    additionalProperties: false
+  BoardPilotSnapshot:
+    description: Public per-pilot active piece, previews, held piece, and contribution counters.
+    type: object
+    properties:
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      lane:
+        type: integer
+      active:
+        description: Null after this pilot has no active falling piece.
+        anyOf:
+          - $ref: '#/$defs/BoardActivePiece'
+          - type: 'null'
+      ghostY:
+        type: integer
+      hold:
+        description: Null before a piece has been held.
+        anyOf:
+          - $ref: '#/$defs/BoardPieceType'
+          - type: 'null'
+      holdLocked:
+        type: boolean
+      next:
+        type: array
+        items:
+          $ref: '#/$defs/BoardQueuedPiece'
+      activePower:
+        description: Power on the falling piece, or null when uncharged.
+        anyOf:
+          - $ref: '#/$defs/BoardPowerId'
+          - type: 'null'
+      holdPower:
+        description: Power on the held piece, or null when uncharged.
+        anyOf:
+          - $ref: '#/$defs/BoardPowerId'
+          - type: 'null'
+      stats:
+        $ref: 'match.yaml#/$defs/MatchPilotStats'
+    required: [playerId, lane, active, ghostY, hold, holdLocked, next, activePower, holdPower, stats]
+    additionalProperties: false
+  BoardSnapshotPlayer:
+    description: Player descriptor included in a snapshot, excluding local ownership and game config.
+    type: object
+    properties:
+      id:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      name:
+        type: string
+      seat:
+        type: integer
+      connected:
+        type: boolean
+      ping:
+        type: number
+      bot:
+        $ref: 'match.yaml#/$defs/BotSpec'
+      substituteBot:
+        description: Temporary CPU control while retaining the original human descriptor.
+        $ref: 'match.yaml#/$defs/BotSpec'
+      botAssisted:
+        type: boolean
+    required: [id, name, seat]
+    additionalProperties: false
+  BoardChargedCell:
+    description: Sparse board coordinate carrying a power and its remaining placements.
+    type: object
+    properties:
+      x:
+        type: integer
+      y:
+        type: integer
+      power:
+        $ref: '#/$defs/BoardPowerId'
+      placementsLeft:
+        type: integer
+    required: [x, y, power, placementsLeft]
+    additionalProperties: false
+  BoardCosmicWarning:
+    description: Current Cosmic hazard warning and its fixed target cells.
+    type: object
+    properties:
+      id:
+        type: integer
+      kind:
+        type: string
+        enum: [laser, splash]
+      cells:
+        type: array
+        x-readonly: true
+        items:
+          $ref: '#/$defs/BoardCoordinate'
+      fromLeft:
+        type: boolean
+      warningTick:
+        type: integer
+      impactTick:
+        type: integer
+    required: [id, kind, cells, fromLeft, warningTick, impactTick]
+    additionalProperties: false
+  BoardArchitectCompletion:
+    description: Most recently completed blueprint and its reward tick.
+    type: object
+    properties:
+      blueprint:
+        $ref: '#/$defs/BoardBlueprintId'
+      reward:
+        type: integer
+      tick:
+        type: integer
+    required: [blueprint, reward, tick]
+    additionalProperties: false
+  BoardArchitectExpiry:
+    description: Most recently expired blueprint and its charged penalty tick.
+    type: object
+    properties:
+      blueprint:
+        $ref: '#/$defs/BoardBlueprintId'
+      penalty:
+        type: integer
+      tick:
+        type: integer
+    required: [blueprint, penalty, tick]
+    additionalProperties: false
+  BoardArchitectSnapshot:
+    description: Current and next blueprint progress and bounded completion/expiry summary.
+    type: object
+    properties:
+      current:
+        $ref: '#/$defs/BoardBlueprintId'
+      next:
+        $ref: '#/$defs/BoardBlueprintId'
+      progress:
+        type: integer
+      target:
+        type: integer
+      baseReward:
+        type: integer
+      speedBonus:
+        type: integer
+      maxSpeedBonus:
+        type: integer
+      remainingTicks:
+        type: integer
+      completed:
+        type: integer
+      lastCompletion:
+        anyOf:
+          - $ref: '#/$defs/BoardArchitectCompletion'
+          - type: 'null'
+      expired:
+        type: integer
+      lastExpiry:
+        anyOf:
+          - $ref: '#/$defs/BoardArchitectExpiry'
+          - type: 'null'
+    required: [current, next, progress, target, baseReward, speedBonus, maxSpeedBonus, remainingTicks, completed, lastCompletion, expired, lastExpiry]
+    additionalProperties: false
+  BoardSnapshotView:
+    description: JSON wire view of one authoritative board, its pilots, and public mode state.
+    type: object
+    properties:
+      tick:
+        type: integer
+      status:
+        type: string
+        enum: [playing, gameOver]
+      endReason:
+        anyOf:
+          - type: string
+            enum: [blockOut, lockOut, goalReached, timeUp]
+          - type: 'null'
+      dimensions:
+        $ref: 'match.yaml#/$defs/MatchBoardDimensions'
+      cells:
+        description: Network encoding only; runtime snapshots retain detached Uint8Array cells.
+        $ref: '#/$defs/BoardCellBuffer'
+      pilots:
+        type: array
+        items:
+          $ref: '#/$defs/BoardPilotSnapshot'
+      pendingClearRows:
+        type: array
+        x-readonly: true
+        items:
+          type: integer
+      clearDelay:
+        type: integer
+      garbageQueue:
+        type: integer
+      onTopQueue:
+        type: integer
+      charged:
+        type: array
+        items:
+          $ref: '#/$defs/BoardChargedCell'
+      cosmicWarning:
+        description: Absent outside Cosmic; null in Cosmic when no warning is scheduled.
+        anyOf:
+          - $ref: '#/$defs/BoardCosmicWarning'
+          - type: 'null'
+      architect:
+        $ref: '#/$defs/BoardArchitectSnapshot'
+      stats:
+        $ref: 'match.yaml#/$defs/MatchStats'
+      boardId:
+        type: string
+      players:
+        type: array
+        items:
+          $ref: '#/$defs/BoardSnapshotPlayer'
+    required: [tick, status, endReason, dimensions, cells, pilots, pendingClearRows, clearDelay, garbageQueue, onTopQueue, charged, stats, boardId, players]
+    additionalProperties: false

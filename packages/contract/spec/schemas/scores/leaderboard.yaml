@@ -1,0 +1,165 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Ordinary leaderboard wire contracts, aligned with packages/core/src/net/leaderboard.ts.
+$defs:
+  ScoreClaim:
+    description: Client-claimed totals used only for early eligibility and cutoff checks; the replay is authoritative.
+    type: object
+    properties:
+      score:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      lines:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      elapsedTicks:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      ownLines:
+        description: Lines the scoring pilot cleared itself, for the private daily lines count when the shard does not replay the run.
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      ownPieces:
+        description: Pieces the scoring pilot placed itself, for the private lifetime totals when the shard does not replay the run.
+        type: integer
+        minimum: 0
+        maximum: 1000000
+    required: [score, lines, elapsedTicks]
+    additionalProperties: false
+  RankedEntry:
+    description: Stored ranked row including private identifiers; public pages use LeaderboardEntry instead.
+    type: object
+    properties:
+      controlType:
+        $ref: ../common.yaml#/$defs/ControlType
+      blockGeometry:
+        $ref: ../common.yaml#/$defs/BlockGeometry
+      playerId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      playerCount:
+        type: integer
+        minimum: 1
+        maximum: 6
+      replayHash:
+        type: string
+      replayTicks:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      name:
+        description: Public display name; exact UTF-16 length moderation remains in code.
+        type: string
+        minLength: 1
+      country:
+        type: string
+        pattern: '^[A-Z]{2}$'
+      score:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      lines:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      level:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      elapsedTicks:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      piecesPlaced:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      createdAt:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      rank:
+        type: integer
+        minimum: 1
+        maximum: 200
+    required: [playerId, playerCount, name, country, score, lines, level, elapsedTicks, piecesPlaced, createdAt, rank]
+    additionalProperties: false
+  LeaderboardEntry:
+    description: Public leaderboard row; private player and replay hashes are never returned.
+    type: object
+    properties:
+      rank:
+        type: integer
+        minimum: 1
+        maximum: 200
+      isMine:
+        description: Whether this row belongs to the requesting guest device or account.
+        type: boolean
+      playerCount:
+        type: integer
+        minimum: 1
+        maximum: 6
+      controlType:
+        $ref: ../common.yaml#/$defs/ControlType
+      blockGeometry:
+        $ref: ../common.yaml#/$defs/BlockGeometry
+      name:
+        description: Public display name; exact UTF-16 length moderation remains in code.
+        type: string
+        minLength: 1
+      country:
+        type: string
+        pattern: '^[A-Z]{2}$'
+      source:
+        $ref: ../common.yaml#/$defs/ScoreSource
+      score:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      lines:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+      level:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      elapsedTicks:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      piecesPlaced:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      createdAt:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      replayId:
+        description: Present only for the current compatible public replay leader.
+        $ref: '#/$defs/LeaderboardReplayId'
+    required: [rank, isMine, playerCount, controlType, blockGeometry, name, country, source, score, lines, level, elapsedTicks, piecesPlaced, createdAt]
+    additionalProperties: false
+  LeaderboardReplayId:
+    description: Lowercase UUIDv4 public replay identifier.
+    type: string
+    pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+  LeaderboardPage:
+    type: object
+    properties:
+      gameMode:
+        $ref: ../common.yaml#/$defs/RankedGameModeId
+      scope:
+        $ref: ../common.yaml#/$defs/LeaderboardScope
+      entries:
+        type: array
+        maxItems: 200
+        items:
+          $ref: '#/$defs/LeaderboardEntry'
+    required: [gameMode, scope, entries]
+    additionalProperties: false

@@ -1,0 +1,249 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent D.
+$defs:
+  DailyChallenge:
+    description: Immutable server-issued solo challenge; its date window starts at 05:00 UTC year-round.
+    type: object
+    properties:
+      id:
+        type: string
+        pattern: '^daily:[0-9]{4}-[0-9]{2}-[0-9]{2}:(blitz|ultra|marathon)$'
+      date:
+        type: string
+        pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      mode:
+        $ref: ../common.yaml#/$defs/DailyModeId
+      seed:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
+      startsAt:
+        description: Unix timestamp in milliseconds; calendar validity and the 05:00 UTC boundary are checked in code.
+        type: integer
+        minimum: -8640000000000000
+        maximum: 8640000000000000
+      endsAt:
+        description: Unix timestamp in milliseconds exactly one fixed 24-hour day after startsAt.
+        type: integer
+        minimum: -8640000000000000
+        maximum: 8640000000000000
+      rulesVersion:
+        const: 2
+    required: [id, date, mode, seed, startsAt, endsAt, rulesVersion]
+    additionalProperties: false
+  DailyCatalog:
+    description: Current and previous fixed-EST-date challenge catalog; only Today and Yesterday are exposed.
+    type: object
+    properties:
+      serverNow:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      today:
+        type: string
+        pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      yesterday:
+        type: string
+        pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      challenges:
+        type: array
+        items:
+          $ref: '#/$defs/DailyChallenge'
+        minItems: 3
+        maxItems: 3
+    required: [serverNow, today, yesterday, challenges]
+    additionalProperties: false
+  DailyScoreSubmission:
+    description: Daily solo replay claim; identity, seed, board geometry, and duration are server-owned and rejected if supplied.
+    type: object
+    properties:
+      rulesVersion:
+        const: 2
+      challengeId:
+        type: string
+        pattern: '^daily:[0-9]{4}-[0-9]{2}-[0-9]{2}:(blitz|ultra|marathon)$'
+      softDropMultiplier:
+        type: integer
+        minimum: 5
+        maximum: 60
+      rotationMode:
+        $ref: ../common.yaml#/$defs/RotationMode
+      controlType:
+        $ref: ../common.yaml#/$defs/ControlType
+      claim:
+        $ref: ../scores/leaderboard.yaml#/$defs/ScoreClaim
+      frames:
+        type: array
+        items:
+          $ref: ../engine/replay.yaml#/$defs/MatchReplayFrame
+        maxItems: 120000
+      totalTicks:
+        type: integer
+        minimum: 1
+        maximum: 216000
+      ticket:
+        description: Optional server-signed ranked-run ticket.
+        type: string
+        maxLength: 1024
+        pattern: '^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'
+      playerId: false
+      name: false
+      ownerId: false
+      accountId: false
+      leaderboardName: false
+      seed: false
+      gameMode: false
+      matchMode: false
+      playerCount: false
+      extended: false
+      playerOrder: false
+      powers: false
+      width: false
+      height: false
+      visibleHeight: false
+      visibleTop: false
+      dimensions: false
+      board: false
+      config: false
+      maxDurationTicks: false
+      duration: false
+    required: [rulesVersion, challengeId, softDropMultiplier, claim, frames, totalTicks]
+    additionalProperties: false
+  DailyRankedEntry:
+    description: Public Daily result; private player identity and replay fingerprint are omitted.
+    type: object
+    properties:
+      controlType:
+        $ref: ../common.yaml#/$defs/ControlType
+      rank:
+        type: integer
+        minimum: 1
+        maximum: 8640000000000000
+      isMine:
+        type: boolean
+      name:
+        type: string
+        minLength: 1
+        maxLength: 20
+      country:
+        type: string
+        pattern: '^[A-Z]{2}$'
+      playerCount:
+        type: integer
+        minimum: 1
+        maximum: 1
+      score:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      lines:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      level:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      elapsedTicks:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      piecesPlaced:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      createdAt:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      replayId:
+        description: Public replay identifier, present only for a currently available first-place recording.
+        type: string
+        pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    required: [controlType, rank, isMine, name, country, playerCount, score, lines, level, elapsedTicks, piecesPlaced, createdAt]
+    additionalProperties: false
+  DailyReplayRecording:
+    description: Public verified Daily replay recording; tick limits depend on the challenge mode.
+    type: object
+    properties:
+      version:
+        const: 2
+      challenge:
+        $ref: '#/$defs/DailyChallenge'
+      softDropMultiplier:
+        type: integer
+        minimum: 5
+        maximum: 60
+      rotationMode:
+        $ref: ../common.yaml#/$defs/RotationMode
+      frames:
+        type: array
+        items:
+          $ref: ../engine/replay.yaml#/$defs/MatchReplayFrame
+        maxItems: 120000
+      totalTicks:
+        type: integer
+        minimum: 1
+        maximum: 216000
+    required: [version, challenge, softDropMultiplier, rotationMode, frames, totalTicks]
+    additionalProperties: false
+  DailyReplay:
+    description: Current Daily leaderboard leader's replay; leader and recording consistency are checked in code.
+    type: object
+    properties:
+      version:
+        const: 2
+      challenge:
+        $ref: '#/$defs/DailyChallenge'
+      softDropMultiplier:
+        type: integer
+        minimum: 5
+        maximum: 60
+      rotationMode:
+        $ref: ../common.yaml#/$defs/RotationMode
+      frames:
+        type: array
+        items:
+          $ref: ../engine/replay.yaml#/$defs/MatchReplayFrame
+        maxItems: 120000
+      totalTicks:
+        type: integer
+        minimum: 1
+        maximum: 216000
+      replayId:
+        type: string
+        pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+      entry:
+        $ref: '#/$defs/DailyRankedEntry'
+    required: [version, challenge, softDropMultiplier, rotationMode, frames, totalTicks, replayId, entry]
+    additionalProperties: false
+  DailyLeaderboardPage:
+    description: Daily standings for a visible date and mode; own contains at most four distinct input categories.
+    type: object
+    properties:
+      date:
+        type: string
+        pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      mode:
+        $ref: ../common.yaml#/$defs/DailyModeId
+      serverNow:
+        type: integer
+        minimum: 0
+        maximum: 8640000000000000
+      endsAt:
+        description: Unix timestamp in milliseconds; this date's visibility ends after its following fixed-EST day.
+        type: integer
+        minimum: -8640000000000000
+        maximum: 8640000000000000
+      entries:
+        type: array
+        items:
+          $ref: '#/$defs/DailyRankedEntry'
+        maxItems: 200
+      own:
+        type: array
+        items:
+          $ref: '#/$defs/DailyRankedEntry'
+        maxItems: 4
+    required: [date, mode, serverNow, endsAt, entries, own]
+    additionalProperties: false

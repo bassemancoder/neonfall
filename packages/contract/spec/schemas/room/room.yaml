@@ -1,0 +1,279 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent B. Placeholder definitions ({}) must be replaced.
+$defs:
+  LobbyFeedbackPreset:
+    description: Fixed lobby phrase identifier; free text is never sent.
+    enum: [hi, oneMoment, letsGo, goodGame, playAgain, thanks, goodLuck, lastGame, niceOne]
+  LobbyFeedback:
+    type: object
+    properties:
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      preset:
+        $ref: '#/$defs/LobbyFeedbackPreset'
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        description: Revision of the lobby in which the preset was accepted.
+    required: [playerId, preset, lobbyRevision]
+    additionalProperties: false
+  RoomPlayer:
+    type: object
+    properties:
+      id:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      name:
+        type: string
+      verified:
+        type: boolean
+        description: True when the name is a signed-in account's gamer tag; absent for guests and CPUs.
+      ready:
+        type: boolean
+      connected:
+        type: boolean
+        description: False while disconnected; the player retains their seat and board.
+      host:
+        type: boolean
+      spectator:
+        type: boolean
+        description: Spectators have no playing seat, board, or gameplay input.
+      bot:
+        $ref: '../engine/match.yaml#/$defs/BotSpec'
+        description: Present when this seat is controlled by a configured CPU.
+      substituteBot:
+        $ref: '../engine/match.yaml#/$defs/BotSpec'
+        description: Present while a CPU temporarily controls an absent human's seat.
+      botAssisted:
+        type: boolean
+      ping:
+        description: Round-trip time in milliseconds, or null before the first exchange.
+        type: [number, 'null']
+    required: [id, name, ready, connected, host, spectator, ping]
+    additionalProperties: false
+  RoomSettings:
+    description: Room configuration; Tactics rooms retain the ordinary real-time fields as placeholders.
+    type: object
+    properties:
+      matchMode:
+        $ref: '../common.yaml#/$defs/MatchMode'
+      gameMode:
+        $ref: '../common.yaml#/$defs/GameModeId'
+      blockGeometry:
+        $ref: '../common.yaml#/$defs/BlockGeometry'
+      playerLimit:
+        type: integer
+        minimum: 2
+        maximum: 6
+      chillLevel:
+        type: integer
+        minimum: 1
+        maximum: 20
+        description: Present only for Chill rooms.
+      extended:
+        type: boolean
+      powers:
+        type: boolean
+      teamOrder:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 3
+        minItems: 4
+        maxItems: 4
+        uniqueItems: true
+        description: Four-seat permutation used by Team War.
+      tactics:
+        $ref: 'tactics.yaml#/$defs/TacticsRoomSettings'
+        description: Present for turn-based Tactics rooms.
+    required: [matchMode, gameMode, extended, powers]
+    additionalProperties: false
+  RoomPhase:
+    enum: [lobby, playing, results]
+  RoomVisibility:
+    enum: [private, public]
+  RoomJoinRole:
+    enum: [player, spectator]
+  RoomLeaderboardEligibility:
+    description: Whether the room's original score recipient can submit a ranked result.
+    oneOf:
+      - $ref: '#/$defs/RoomEligibleLeaderboard'
+      - $ref: '#/$defs/RoomUnrankedLeaderboard'
+    discriminator:
+      propertyName: state
+  RoomEligibleLeaderboard:
+    type: object
+    properties:
+      state:
+        const: eligible
+      scope:
+        $ref: '../common.yaml#/$defs/LeaderboardScope'
+      recipientId:
+        $ref: '#/$defs/RoomLeaderboardRecipientId'
+        description: Public player identifier that owns the leaderboard result.
+    required: [state, scope, recipientId]
+    additionalProperties: false
+  RoomLeaderboardRecipientId:
+    description: Eligible score recipient id accepted by the room eligibility parser.
+    type: string
+    pattern: '^(?:p[1-6]|s[1-9][0-9]{0,9})$'
+  RoomUnrankedLeaderboard:
+    type: object
+    properties:
+      state:
+        const: unranked
+      reason:
+        enum: [configuration, hostAccount, substitute]
+    required: [state, reason]
+    additionalProperties: false
+  PublicRoomSummary:
+    description: Public discovery entry; private room identities and player rosters are omitted.
+    type: object
+    properties:
+      matchMode:
+        $ref: '../common.yaml#/$defs/MatchMode'
+      gameMode:
+        $ref: '../common.yaml#/$defs/GameModeId'
+      blockGeometry:
+        $ref: '../common.yaml#/$defs/BlockGeometry'
+      chillLevel:
+        type: integer
+        minimum: 1
+        maximum: 20
+      extended:
+        type: boolean
+      powers:
+        type: boolean
+      teamOrder:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 3
+        minItems: 4
+        maxItems: 4
+        uniqueItems: true
+      tactics:
+        $ref: 'tactics.yaml#/$defs/TacticsRoomSettings'
+      code:
+        type: string
+        pattern: '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'
+      name:
+        type: string
+      phase:
+        $ref: '#/$defs/RoomPhase'
+      playerCount:
+        type: integer
+      spectatorCount:
+        type: integer
+      maxPlayers:
+        type: integer
+      maxSpectators:
+        type: integer
+    required: [matchMode, gameMode, extended, powers, code, name, phase, playerCount, spectatorCount, maxPlayers, maxSpectators]
+    additionalProperties: false
+  PublicRoomPage:
+    type: object
+    properties:
+      shard:
+        type: integer
+      protocolVersion:
+        type: integer
+        description: Newest protocol version the shard speaks.
+      minProtocolVersion:
+        type: integer
+        description: Oldest protocol version the shard still accepts.
+      rooms:
+        type: array
+        items:
+          $ref: '#/$defs/PublicRoomSummary'
+    required: [shard, protocolVersion, minProtocolVersion, rooms]
+    additionalProperties: false
+  RoomState:
+    description: Full room state sent to admitted players and spectators.
+    type: object
+    properties:
+      matchMode:
+        $ref: '../common.yaml#/$defs/MatchMode'
+      gameMode:
+        $ref: '../common.yaml#/$defs/GameModeId'
+      blockGeometry:
+        $ref: '../common.yaml#/$defs/BlockGeometry'
+      playerLimit:
+        type: integer
+        minimum: 2
+        maximum: 6
+      chillLevel:
+        type: integer
+        minimum: 1
+        maximum: 20
+      extended:
+        type: boolean
+      powers:
+        type: boolean
+      teamOrder:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 3
+        minItems: 4
+        maxItems: 4
+        uniqueItems: true
+      tactics:
+        $ref: 'tactics.yaml#/$defs/TacticsRoomSettings'
+      code:
+        type: string
+        pattern: '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'
+      visibility:
+        $ref: '#/$defs/RoomVisibility'
+      name:
+        type: [string, 'null']
+      players:
+        type: array
+        items:
+          $ref: '#/$defs/RoomPlayer'
+      started:
+        type: boolean
+      phase:
+        $ref: '#/$defs/RoomPhase'
+      roundId:
+        description: Active or completed round identifier, null after returning to the lobby.
+        type: [string, 'null']
+      lobbyRevision:
+        type: integer
+        minimum: 0
+      maxPlayers:
+        type: integer
+      maxSpectators:
+        type: integer
+      maintenance:
+        type: boolean
+        description: The room is held for a planned handover; new commands must wait.
+      botAssisted:
+        type: boolean
+      leaderboardEligibility:
+        $ref: '#/$defs/RoomLeaderboardEligibility'
+      tournament:
+        $ref: '../tournament/tournament.yaml#/$defs/RoomTournament'
+    required: [matchMode, gameMode, extended, powers, code, visibility, name, players, started, phase, roundId, lobbyRevision, maxPlayers, maxSpectators]
+    additionalProperties: false
+  RoomErrorCode:
+    enum:
+      - roomNotFound
+      - roomFull
+      - spectatorsFull
+      - roomStarted
+      - notHost
+      - badNickname
+      - badRequest
+      - wrongShard
+      - tooManyRequests
+      - notReady
+      - staleRound
+      - versionMismatch
+      - authenticationRequired
+      - authenticationUnavailable
+      - resumeUnavailable
+      - membershipReplaced
+      - kicked

@@ -1,0 +1,1 @@
+{"direction":"inbound","definition":"ClientMessage","value":{"type":"join","protocolVersion":40,"code":"ABCDEF","nickname":"Ada","role":"player"}}

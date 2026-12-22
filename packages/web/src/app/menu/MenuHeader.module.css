@@ -1,0 +1,60 @@
+.header {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.brand {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1.25rem;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: clamp(2.75rem, 18cqi, 4.25rem);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  text-shadow:
+    0 0 10px var(--neon-cyan),
+    0 0 32px rgba(34, 240, 255, 0.55),
+    0 0 64px rgba(255, 47, 185, 0.35);
+}
+
+.beta {
+  justify-self: end;
+  margin: 0.3rem 0.75rem 0 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(255, 47, 185, 0.6);
+  border-radius: 2px;
+  background: rgba(255, 47, 185, 0.08);
+  color: var(--neon-magenta);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(255, 47, 185, 0.45);
+  box-shadow: 0 0 14px rgba(255, 47, 185, 0.12);
+  transform: rotate(-7deg);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  color: var(--neon-cyan);
+  font-size: 1.4rem;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.title svg { flex-shrink: 0; }

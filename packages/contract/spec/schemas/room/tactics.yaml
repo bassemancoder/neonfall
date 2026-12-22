@@ -1,0 +1,357 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent B. Placeholder definitions ({}) must be replaced.
+$defs:
+  TacticsRoomSettings:
+    description: Length selection for a Tactics room; real-time room fields remain placeholders.
+    type: object
+    properties:
+      length:
+        $ref: '#/$defs/TacticsLength'
+      advanced:
+        type: boolean
+        description: Hides the points and dynamics previews while steering; omitted means false.
+    required: [length]
+    additionalProperties: false
+  TacticsLength:
+    enum: [quick, standard, long]
+  TacticsStep:
+    enum: [left, right, down, cw, ccw, flip, tilt]
+  TacticsPieceType:
+    enum: [I, J, L, O, S, T, Z]
+  TacticsCell:
+    type: object
+    properties:
+      x:
+        type: integer
+      y:
+        type: integer
+    required: [x, y]
+    additionalProperties: false
+  TacticsMove:
+    description: Turn or draft submitted by the current player; the server measures elapsed seconds.
+    type: object
+    properties:
+      turn:
+        type: integer
+        minimum: 0
+      pick:
+        type: integer
+      fromHold:
+        type: boolean
+      path:
+        type: array
+        items:
+          $ref: '#/$defs/TacticsStep'
+        maxItems: 128
+      burn:
+        type: boolean
+      blow:
+        type: boolean
+        description: Blow instead of build; never together with burn.
+    required: [turn, pick, fromHold, path]
+    additionalProperties: false
+  TacticsWireConfig:
+    type: object
+    properties:
+      players:
+        type: integer
+        x-readonly: true
+        minimum: 2
+        maximum: 6
+      piecesPerPlayer:
+        type: integer
+        x-readonly: true
+      firstPlayer:
+        type: integer
+        x-readonly: true
+        description: Must be less than players; replay parsing validates this cross-field rule.
+      rotationMode:
+        $ref: '../common.yaml#/$defs/RotationMode'
+        x-readonly: true
+      blockGeometry:
+        $ref: '../common.yaml#/$defs/BlockGeometry'
+        x-readonly: true
+    required: [players, piecesPerPlayer, firstPlayer, rotationMode]
+    additionalProperties: false
+  TacticsWireView:
+    description: Public Tactics view; the seed and bag order are omitted and grid bytes are sent as cells.
+    type: object
+    properties:
+      config:
+        $ref: '#/$defs/TacticsWireConfig'
+        x-readonly: true
+      market:
+        type: array
+        x-readonly: true
+        items:
+          $ref: '#/$defs/TacticsPieceType'
+      holds:
+        type: array
+        x-readonly: true
+        items:
+          $ref: '#/$defs/TacticsPieceType'
+      scores:
+        type: array
+        x-readonly: true
+        items:
+          type: number
+      lines:
+        type: array
+        x-readonly: true
+        items:
+          type: number
+      turn:
+        type: number
+        x-readonly: true
+      heat:
+        type: number
+        x-readonly: true
+      pot:
+        type: number
+        x-readonly: true
+      bagRemaining:
+        type: array
+        x-readonly: true
+        items:
+          $ref: '#/$defs/TacticsPieceType'
+      cells:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 255
+    required: [config, market, holds, scores, lines, turn, heat, pot, bagRemaining, cells]
+    additionalProperties: false
+  TacticsSeat:
+    type: object
+    properties:
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      name:
+        type: string
+      bot:
+        $ref: '../common.yaml#/$defs/BotDifficulty'
+      connected:
+        type: boolean
+      substitute:
+        type: boolean
+        description: True while a Normal CPU is taking this absent human's turns.
+    required: [playerId, name, connected, substitute]
+    additionalProperties: false
+  TacticsOutcome:
+    type: object
+    properties:
+      player:
+        type: number
+      piece:
+        $ref: '#/$defs/TacticsPieceType'
+      cells:
+        type: array
+        items:
+          $ref: '#/$defs/TacticsCell'
+      clearedRows:
+        type: array
+        items:
+          type: number
+      tSpin:
+        $ref: '#/$defs/TacticsTSpin'
+      bonus:
+        type: number
+      heat:
+        type: number
+      timePenalty:
+        type: number
+      speedBonus:
+        type: number
+      potWon:
+        type: number
+      newHoles:
+        type: number
+      holeTax:
+        type: number
+      perfectClear:
+        type: boolean
+      awards:
+        type: array
+        items:
+          type: number
+      overflow:
+        type: boolean
+      burn:
+        type: boolean
+      burned:
+        type: array
+        items:
+          $ref: '#/$defs/TacticsCell'
+      opened:
+        type: number
+        description: Columns a burn left with fewer covered holes; any pays the opening bonus instead of the burn cost.
+      blow:
+        type: boolean
+      pushed:
+        type: number
+        description: Blocks a blow moved, knocked-out ones included.
+      knocked:
+        type: array
+        items:
+          $ref: '#/$defs/TacticsCell'
+      blowBonus:
+        type: number
+    required: [player, piece, cells, clearedRows, tSpin, bonus, heat, timePenalty, speedBonus, potWon, newHoles, holeTax, perfectClear, awards, overflow, burn, burned, opened, blow, pushed, knocked, blowBonus]
+    additionalProperties: false
+  TacticsTSpin:
+    enum: [none, mini, full]
+  TacticsPlayerStats:
+    type: object
+    properties:
+      lines:
+        type: number
+      clears:
+        type: number
+      bestTurn:
+        type: number
+      tSpins:
+        type: number
+      perfectClears:
+        type: number
+      timeLost:
+        type: number
+      speedBonus:
+        type: number
+      overflows:
+        type: number
+      burns:
+        type: number
+      blocksBurned:
+        type: number
+      potWon:
+        type: number
+      holeTax:
+        type: number
+      burnLoss:
+        type: number
+        description: Points this player paid for their own burns that opened no column.
+      columnsOpened:
+        type: number
+      blows:
+        type: number
+      blocksPushed:
+        type: number
+      blocksKnocked:
+        type: number
+      blowBonus:
+        type: number
+    required: [lines, clears, bestTurn, tSpins, perfectClears, timeLost, speedBonus, overflows, burns, blocksBurned, potWon, holeTax, burnLoss, columnsOpened, blows, blocksPushed, blocksKnocked, blowBonus]
+    additionalProperties: false
+  TacticsGameStats:
+    type: object
+    properties:
+      players:
+        type: array
+        items:
+          $ref: '#/$defs/TacticsPlayerStats'
+      hottest:
+        type: number
+    required: [players, hottest]
+    additionalProperties: false
+  TacticsReplayConfig:
+    description: Full deterministic game configuration; unlike the live view, the replay includes its seed.
+    type: object
+    properties:
+      seed:
+        type: integer
+        minimum: 0
+        maximum: 4294967295
+      players:
+        type: integer
+        minimum: 2
+        maximum: 6
+      piecesPerPlayer:
+        type: integer
+        minimum: 1
+        maximum: 50
+      firstPlayer:
+        type: integer
+        minimum: 0
+        maximum: 5
+      rotationMode:
+        $ref: '../common.yaml#/$defs/RotationMode'
+      blockGeometry:
+        $ref: '../common.yaml#/$defs/BlockGeometry'
+    required: [seed, players, piecesPerPlayer, firstPlayer, rotationMode]
+    additionalProperties: false
+  TacticsTurn:
+    type: object
+    properties:
+      turn:
+        type: integer
+        minimum: 0
+      pick:
+        type: integer
+      fromHold:
+        type: boolean
+      path:
+        type: array
+        x-readonly: true
+        items:
+          $ref: '#/$defs/TacticsStep'
+        maxItems: 128
+      burn:
+        type: boolean
+      blow:
+        type: boolean
+      seconds:
+        type: integer
+        minimum: 0
+        maximum: 60
+        description: Whole server-measured seconds; absent denotes an untimed local turn.
+    required: [turn, pick, fromHold, path]
+    additionalProperties: false
+  TacticsLastTurn:
+    type: object
+    properties:
+      move:
+        $ref: '#/$defs/TacticsMove'
+      outcome:
+        $ref: '#/$defs/TacticsOutcome'
+      heatBefore:
+        type: number
+      byCpu:
+        type: boolean
+    required: [move, outcome, heatBefore]
+    additionalProperties: false
+  TacticsRoundState:
+    description: Current public round state; replay is included only once the game reaches results.
+    type: object
+    properties:
+      matchId:
+        type: string
+      view:
+        $ref: '#/$defs/TacticsWireView'
+      seats:
+        type: array
+        items:
+          $ref: '#/$defs/TacticsSeat'
+      remainingMs:
+        type: [number, 'null']
+      last:
+        $ref: '#/$defs/TacticsLastTurn'
+      stats:
+        $ref: '#/$defs/TacticsGameStats'
+      replay:
+        $ref: '#/$defs/TacticsReplay'
+    required: [matchId, view, seats, remainingMs]
+    additionalProperties: false
+  TacticsReplay:
+    description: Full Tactics configuration and ordered turns, published only at results.
+    type: object
+    properties:
+      config:
+        $ref: '#/$defs/TacticsReplayConfig'
+      turns:
+        type: array
+        items:
+          $ref: '#/$defs/TacticsTurn'
+        description: Ordered turns; the maximum count is players multiplied by piecesPerPlayer.
+    required: [config, turns]
+    additionalProperties: false

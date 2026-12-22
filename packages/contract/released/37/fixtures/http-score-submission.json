@@ -1,0 +1,1 @@
+{"direction":"inbound","definition":"ScoreSubmission","value":{"rulesVersion":2,"playerId":"device-player","name":"Ada","gameMode":"marathon","seed":42,"softDropMultiplier":20,"claim":{"score":100,"lines":1,"elapsedTicks":60},"frames":[{"tick":5,"playerId":"p1","actions":["hardDrop"]}],"totalTicks":60}}

@@ -1,0 +1,60 @@
+.screen {
+  composes: brandedScreen from '../../menu/MenuScreen.module.css';
+}
+
+.inner {
+  composes: body from '../../menu/MenuScreen.module.css';
+}
+
+.identity { margin: 0 0 1rem; color: var(--text-dim); text-align: center; font: 0.75rem var(--font-mono); overflow-wrap: anywhere; }
+.note { margin: 0.35rem 0; color: var(--text-dim); font-size: 0.8rem; }
+.rules { margin: 1rem 0 0; color: var(--text-dim); font-size: 0.75rem; line-height: 1.45; }
+.me { margin: 0.5rem 0; color: var(--neon-cyan); font-size: 0.85rem; }
+.headline { margin: 0; font: 0.95rem var(--font-mono); font-variant-numeric: tabular-nums; }
+.heading { margin: 0 0 0.5rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+.errorText { margin: 0.5rem 0 0; color: var(--neon-amber); font-size: 0.8rem; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem; }
+.slots button, .primary, .secondary, .error button {
+  appearance: none;
+  min-height: 44px;
+  border: 1px solid rgba(157, 75, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background: var(--bg-button);
+  color: var(--text-dim);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.slots button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-height: 58px; font-family: var(--font-mono); }
+.slots small { font-size: 0.6rem; }
+.slots .location { color: var(--text-dim); font-size: 0.55rem; white-space: nowrap; }
+.slots button[aria-pressed='true'] { border-color: var(--neon-cyan); color: var(--neon-cyan); background: linear-gradient(rgba(34, 240, 255, 0.06), rgba(34, 240, 255, 0.06)), var(--bg-button); }
+.primary, .secondary { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+.primary { border-color: var(--neon-cyan); color: var(--neon-cyan); background: linear-gradient(rgba(34, 240, 255, 0.08), rgba(34, 240, 255, 0.08)), var(--bg-button); }
+.secondary:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+.primary:disabled, .secondary:disabled { opacity: 0.5; cursor: default; }
+.slots button:focus-visible, .primary:focus-visible, .secondary:focus-visible, .error button:focus-visible,
+.bracket:focus-visible, .list:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 2px; }
+
+.card { margin: 0.75rem 0; padding: 0.75rem; border: 1px solid rgba(157, 75, 255, 0.25); border-radius: var(--radius-sm); background: rgba(10, 8, 30, 0.55); }
+.error { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--neon-amber); font-size: 0.8rem; margin: 1rem 0; }
+.error button { display: grid; place-items: center; width: 44px; flex-shrink: 0; }
+
+.bracket { display: flex; gap: 0.75rem; overflow-x: auto; max-height: 18rem; overflow-y: auto; padding-bottom: 0.25rem; }
+.round { flex: 0 0 9.5rem; display: flex; flex-direction: column; justify-content: space-around; gap: 0.4rem; }
+.round h3 { margin: 0; font-size: 0.7rem; color: var(--text-dim); font-weight: 600; }
+.match { display: flex; flex-direction: column; border: 1px solid rgba(157, 75, 255, 0.25); border-radius: var(--radius-sm); padding: 0.25rem 0.4rem; font-size: 0.75rem; }
+.match[data-status='playing'] { border-color: var(--neon-cyan); }
+.match span { display: flex; justify-content: space-between; gap: 0.5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.match b { font-family: var(--font-mono); font-weight: 400; }
+.match small { color: var(--text-dim); font-size: 0.6rem; }
+.winner { color: var(--neon-cyan); }
+
+.list { list-style: none; margin: 0; padding: 0; max-height: 14rem; overflow-y: auto; font-size: 0.8rem; }
+.list li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.2rem 0; border-bottom: 1px solid rgba(157, 75, 255, 0.12); }
+.list li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list li span:last-child { font-family: var(--font-mono); white-space: nowrap; }
+.list small { color: var(--text-dim); font-family: var(--font-display); font-size: 0.65rem; }
+.mine { color: var(--neon-cyan); }

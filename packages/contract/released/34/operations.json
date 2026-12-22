@@ -1,0 +1,984 @@
+[
+  {
+    "operationId": "getAccountDailyLeaderboard",
+    "method": "GET",
+    "path": "/account/daily/leaderboard",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "day",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      },
+      {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/DailyModeId"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "DailyLeaderboardPage",
+      "400": "HttpError",
+      "401": "HttpError",
+      "404": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getAccountLeaderboard",
+    "method": "GET",
+    "path": "/account/leaderboard",
+    "parameters": [
+      {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/RankedGameModeId"
+        }
+      },
+      {
+        "name": "scope",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/$defs/LeaderboardScope",
+          "default": "solo"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "LeaderboardPage",
+      "400": "HttpError",
+      "401": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getAccountProfile",
+    "method": "GET",
+    "path": "/account/profile",
+    "parameters": [],
+    "request": null,
+    "responses": {
+      "200": "ProfileView",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getAccountScoreVerification",
+    "method": "GET",
+    "path": "/account/scores/verification",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22}$"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "SubmitResult",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "404": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getAccountTournamentMe",
+    "method": "GET",
+    "path": "/account/tournaments/me",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/TournamentId"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "TournamentMe",
+      "400": "HttpError",
+      "401": "HttpError",
+      "404": "HttpError",
+      "421": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getAccountTournamentRanking",
+    "method": "GET",
+    "path": "/account/tournaments/ranking",
+    "parameters": [],
+    "request": null,
+    "responses": {
+      "200": "TournamentRankingPage",
+      "401": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "googleSignInCallback",
+    "method": "GET",
+    "path": "/auth/google/callback",
+    "parameters": [
+      {
+        "name": "code",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "error",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "state",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": null,
+      "401": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getSession",
+    "method": "GET",
+    "path": "/auth/session",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "AccountSession",
+      "401": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getDailyCatalog",
+    "method": "GET",
+    "path": "/daily",
+    "parameters": [],
+    "request": null,
+    "responses": {
+      "200": "DailyCatalog",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getDailyLeaderboard",
+    "method": "GET",
+    "path": "/daily/leaderboard",
+    "parameters": [
+      {
+        "name": "X-Device-Id",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "day",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      },
+      {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/DailyModeId"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "DailyLeaderboardPage",
+      "400": "HttpError",
+      "404": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getDailyReplay",
+    "method": "GET",
+    "path": "/daily/replay",
+    "parameters": [
+      {
+        "name": "day",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      },
+      {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/DailyModeId"
+        }
+      },
+      {
+        "name": "replayId",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "DailyReplay",
+      "400": "HttpError",
+      "404": "HttpError",
+      "409": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getHealth",
+    "method": "GET",
+    "path": "/health",
+    "parameters": [],
+    "request": null,
+    "responses": {
+      "200": "HealthStatus"
+    }
+  },
+  {
+    "operationId": "getLeaderboard",
+    "method": "GET",
+    "path": "/leaderboard",
+    "parameters": [
+      {
+        "name": "X-Device-Id",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/RankedGameModeId"
+        }
+      },
+      {
+        "name": "scope",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/$defs/LeaderboardScope",
+          "default": "solo"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "LeaderboardPage",
+      "400": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getLeaderboardReplay",
+    "method": "GET",
+    "path": "/leaderboard/replay",
+    "parameters": [
+      {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/RankedGameModeId"
+        }
+      },
+      {
+        "name": "replayId",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/LeaderboardReplayId"
+        }
+      },
+      {
+        "name": "scope",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/LeaderboardScope"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "LeaderboardReplay",
+      "400": "HttpError",
+      "404": "HttpError",
+      "409": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "listPublicRooms",
+    "method": "GET",
+    "path": "/rooms/public",
+    "parameters": [
+      {
+        "name": "protocolVersion",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "PublicRoomPage",
+      "429": "HttpError"
+    }
+  },
+  {
+    "operationId": "getTournamentCatalog",
+    "method": "GET",
+    "path": "/tournaments",
+    "parameters": [],
+    "request": null,
+    "responses": {
+      "200": "TournamentCatalog",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getTournamentRanking",
+    "method": "GET",
+    "path": "/tournaments/ranking",
+    "parameters": [],
+    "request": null,
+    "responses": {
+      "200": "TournamentRankingPage",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getTournamentReplay",
+    "method": "GET",
+    "path": "/tournaments/replay",
+    "parameters": [
+      {
+        "name": "game",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      {
+        "name": "id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/TournamentId"
+        }
+      },
+      {
+        "name": "match",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^r[1-6]m[0-9]{1,2}$"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "TournamentReplay",
+      "400": "HttpError",
+      "404": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getTournament",
+    "method": "GET",
+    "path": "/tournaments/view",
+    "parameters": [
+      {
+        "name": "id",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/$defs/TournamentId"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "TournamentView",
+      "400": "HttpError",
+      "404": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "submitAccountDailyScore",
+    "method": "POST",
+    "path": "/account/daily/scores",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "Prefer",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "DailyScoreSubmission",
+    "responses": {
+      "200": "SubmitResult",
+      "201": "SubmitResult",
+      "202": "SubmitResult",
+      "400": "SubmitResult",
+      "401": "SubmitResult",
+      "403": "SubmitResult",
+      "413": "SubmitResult",
+      "415": "SubmitResult",
+      "429": "SubmitResult",
+      "503": "SubmitResult"
+    }
+  },
+  {
+    "operationId": "deleteAccount",
+    "method": "POST",
+    "path": "/account/delete",
+    "parameters": [],
+    "request": null,
+    "responses": {
+      "200": "AccountDeleted",
+      "401": "HttpError",
+      "403": "HttpError",
+      "409": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "issueRunTicket",
+    "method": "POST",
+    "path": "/account/run-tickets",
+    "parameters": [
+      {
+        "name": "Content-Encoding",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "gzip"
+          ]
+        }
+      }
+    ],
+    "request": "RunTicketRequest",
+    "responses": {
+      "201": "RunTicketGrant",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "409": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "submitAccountScore",
+    "method": "POST",
+    "path": "/account/scores",
+    "parameters": [
+      {
+        "name": "Content-Encoding",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "gzip"
+          ]
+        }
+      },
+      {
+        "name": "Prefer",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "AccountScoreSubmission",
+    "responses": {
+      "200": "SubmitResult",
+      "201": "SubmitResult",
+      "202": "SubmitResult",
+      "400": "SubmitResult",
+      "401": "SubmitResult",
+      "403": "SubmitResult",
+      "413": "SubmitResult",
+      "415": "SubmitResult",
+      "429": "SubmitResult",
+      "503": "SubmitResult"
+    }
+  },
+  {
+    "operationId": "registerTournament",
+    "method": "POST",
+    "path": "/account/tournaments/register",
+    "parameters": [],
+    "request": "TournamentRegistration",
+    "responses": {
+      "200": "TournamentMe",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "409": "HttpError",
+      "421": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "unregisterTournament",
+    "method": "POST",
+    "path": "/account/tournaments/unregister",
+    "parameters": [],
+    "request": "TournamentRegistration",
+    "responses": {
+      "200": "TournamentMe",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "409": "HttpError",
+      "421": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "cancelGoogleSignIn",
+    "method": "POST",
+    "path": "/auth/google/cancel",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "AuthAttempt",
+    "responses": {
+      "200": "AuthCancelled",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "415": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "completeGoogleSignIn",
+    "method": "POST",
+    "path": "/auth/google/complete",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "AuthAttempt",
+    "responses": {
+      "200": "AccountSession",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "409": "GamerTagError",
+      "415": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "exchangeGoogleSignIn",
+    "method": "POST",
+    "path": "/auth/google/exchange",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "AuthExchange",
+    "responses": {
+      "200": "AuthExchanged",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "415": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "claimGamerTag",
+    "method": "POST",
+    "path": "/auth/google/gamer-tag",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "GamerTagClaim",
+    "responses": {
+      "200": "AccountSession",
+      "400": "GamerTagError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "409": "GamerTagError",
+      "415": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "startGoogleSignIn",
+    "method": "POST",
+    "path": "/auth/google/start",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "AuthAttempt",
+    "responses": {
+      "200": "AuthStartResponse",
+      "400": "HttpError",
+      "401": "HttpError",
+      "403": "HttpError",
+      "415": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "signOut",
+    "method": "POST",
+    "path": "/auth/logout",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "200": "SignedOut",
+      "401": "HttpError",
+      "403": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "submitGuestDailyScore",
+    "method": "POST",
+    "path": "/daily/scores",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "request": "DailyScoreSubmission",
+    "responses": {
+      "200": "SubmitResult",
+      "201": "SubmitResult",
+      "400": "SubmitResult",
+      "401": "SubmitResult",
+      "403": "SubmitResult",
+      "413": "SubmitResult",
+      "415": "SubmitResult",
+      "429": "SubmitResult",
+      "503": "SubmitResult"
+    }
+  },
+  {
+    "operationId": "postHandoverManagement",
+    "method": "POST",
+    "path": "/internal/handover/{action}",
+    "parameters": [
+      {
+        "name": "X-Neonfall-Handover-Nonce",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,96}$"
+        }
+      },
+      {
+        "name": "X-Neonfall-Handover-Signature",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        }
+      },
+      {
+        "name": "X-Neonfall-Handover-Time",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}$"
+        }
+      },
+      {
+        "name": "action",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "begin",
+            "prepare",
+            "release",
+            "complete",
+            "abort"
+          ]
+        }
+      }
+    ],
+    "request": "HandoverManagementJob",
+    "responses": {
+      "200": "HandoverManagementReply",
+      "202": "HandoverManagementReply",
+      "400": "HandoverManagementReply",
+      "401": "HandoverManagementReply",
+      "404": "HttpError",
+      "409": "HandoverManagementReply",
+      "429": "HandoverManagementReply",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "createRoom",
+    "method": "POST",
+    "path": "/rooms",
+    "parameters": [
+      {
+        "name": "Origin",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "playerLimit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        }
+      },
+      {
+        "name": "visibility",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "private",
+            "public"
+          ],
+          "default": "private"
+        }
+      }
+    ],
+    "request": null,
+    "responses": {
+      "201": "CreatedRoom",
+      "400": "HttpError",
+      "403": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "getRoomResumeStatus",
+    "method": "POST",
+    "path": "/rooms/resume-status",
+    "parameters": [],
+    "request": "RoomResumeStatusRequest",
+    "responses": {
+      "200": "RoomResumeStatusResponse",
+      "400": "HttpError",
+      "401": "RoomResumeStatusResponse",
+      "403": "HttpError",
+      "415": "HttpError",
+      "429": "HttpError",
+      "503": "HttpError"
+    }
+  },
+  {
+    "operationId": "submitGuestScore",
+    "method": "POST",
+    "path": "/scores",
+    "parameters": [
+      {
+        "name": "Content-Encoding",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "gzip"
+          ]
+        }
+      }
+    ],
+    "request": "ScoreSubmission",
+    "responses": {
+      "401": "SubmitResult",
+      "403": "SubmitResult",
+      "429": "SubmitResult"
+    }
+  }
+]

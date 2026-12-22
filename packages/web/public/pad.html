@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gamepad probe</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #05010f;
+        color: #eae4ff;
+        font: 13px/1.5 ui-monospace, monospace;
+      }
+      h1 {
+        font-size: 15px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #22f0ff;
+      }
+      .card {
+        border: 1px solid rgba(157, 75, 255, 0.35);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .btn {
+        padding: 4px 7px;
+        border-radius: 5px;
+        border: 1px solid rgba(157, 75, 255, 0.35);
+        min-width: 52px;
+        text-align: center;
+      }
+      .on {
+        background: #22f0ff;
+        color: #05010f;
+        font-weight: 700;
+      }
+      .log {
+        white-space: pre-wrap;
+        max-height: 40vh;
+        overflow: auto;
+        color: #7dffb0;
+      }
+      .dim {
+        color: #8b7fb8;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Gamepad probe</h1>
+    <p class="dim">
+      Press every button and move both sticks. Nothing appears until a button is pressed:
+      browsers hide pads until then.
+    </p>
+    <div id="pads"><div class="card dim">No gamepad seen yet. Press a button.</div></div>
+    <div class="card">
+      <strong>Press log</strong>
+      <div class="log" id="log"></div>
+    </div>
+
+    <script src="/pad.js"></script>
+  </body>
+</html>

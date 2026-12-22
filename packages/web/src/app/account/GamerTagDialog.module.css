@@ -1,0 +1,81 @@
+.dialog {
+  width: min(22rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--neon-cyan);
+  color: var(--text-primary);
+  background: var(--bg-panel);
+  letter-spacing: 0;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.dialog h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  letter-spacing: 0;
+}
+
+.dialog p {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.dialog label {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.dialog input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  font: inherit;
+  font-family: var(--font-mono, monospace);
+  padding: 0.6rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--text-dim);
+  border-radius: 4px;
+}
+
+.dialog [role='alert'] {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.actions button {
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  padding: 0.6rem 1rem;
+  color: var(--text-primary);
+  background: var(--bg-panel);
+  border: 1px solid var(--text-dim);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.actions button:focus-visible,
+.dialog [data-pad-focus],
+.dialog input:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}

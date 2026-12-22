@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@/*": ["../packages/web/src/*"]
+    },
+    "noEmit": true
+  },
+  "include": [".", "../playwright.config.ts", "../playwright.shards.config.ts", "../playwright.canary.config.ts"]
+}

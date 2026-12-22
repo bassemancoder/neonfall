@@ -1,0 +1,38 @@
+:root {
+  /* Base */
+  --bg-void: #05010f;
+  --bg-deep: #0a0420;
+  --bg-panel: rgba(18, 8, 48, 0.72);
+  /* Outlined buttons: keeps floating backdrop pieces from crossing their labels. */
+  --bg-button: rgba(18, 8, 48, 0.3);
+
+  /* Neon accents */
+  --neon-cyan: #22f0ff;
+  --neon-magenta: #ff2fb9;
+  --neon-violet: #9d4bff;
+  --neon-lime: #b6ff3a;
+  --neon-amber: #ffb03a;
+
+  /* Tetromino colors */
+  --piece-i: #22f0ff;
+  --piece-j: #4b6bff;
+  --piece-l: #ffb03a;
+  --piece-o: #ffe94b;
+  --piece-s: #47ff8f;
+  --piece-t: #c04bff;
+  --piece-z: #ff3b6b;
+
+  /* Text */
+  --text-primary: #eae4ff;
+  --text-dim: #8b7fb8;
+
+  /* Geometry */
+  --grid-line: rgba(157, 75, 255, 0.14);
+  --well-border: rgba(34, 240, 255, 0.35);
+  --radius-sm: 4px;
+  --radius-md: 10px;
+
+  /* Typography */
+  --font-display: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Mono', 'SF Mono', ui-monospace, monospace;
+}

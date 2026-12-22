@@ -1,0 +1,367 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent B. Placeholder definitions ({}) must be replaced.
+$defs:
+  ClientMessage:
+    description: One client-to-server WebSocket payload. The first payload on a connection must be join.
+    oneOf:
+      - $ref: '#/$defs/ClientJoin'
+      - $ref: '#/$defs/ClientConfigure'
+      - $ref: '#/$defs/ClientReady'
+      - $ref: '#/$defs/ClientLobbyFeedback'
+      - $ref: '#/$defs/ClientSpectate'
+      - $ref: '#/$defs/ClientAddBot'
+      - $ref: '#/$defs/ClientRemoveBot'
+      - $ref: '#/$defs/ClientKick'
+      - $ref: '#/$defs/ClientStart'
+      - $ref: '#/$defs/ClientReturnToLobby'
+      - $ref: '#/$defs/ClientInput'
+      - $ref: '#/$defs/ClientTacticsTurn'
+      - $ref: '#/$defs/ClientTacticsDraft'
+      - $ref: '#/$defs/ClientPong'
+      - $ref: '#/$defs/ClientLeave'
+      - $ref: '#/$defs/ClientBotRunner'
+      - $ref: '#/$defs/ClientBotPlan'
+      - $ref: '#/$defs/ClientBotTacticsTurn'
+    discriminator:
+      propertyName: type
+  ClientJoin:
+    description: First message on a connection; the server admits protocolVersion within [minProtocolVersion, serverProtocolVersion] and otherwise replies versionMismatch.
+    type: object
+    properties:
+      type:
+        const: join
+      protocolVersion:
+        type: integer
+        minimum: 1
+      code:
+        type: string
+        description: Room code; the server normalizes user-entered case and separators before lookup.
+      nickname:
+        type: string
+      role:
+        $ref: '../room/room.yaml#/$defs/RoomJoinRole'
+      resumeToken:
+        type: string
+        maxLength: 128
+        description: Opaque membership credential used for reconnect or explicit rejoin.
+      resumeMatchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+        description: Match associated with the saved resume token.
+      resumeGeneration:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+        description: Must accompany a resume token; when resuming a match it accompanies resumeMatchId.
+      rejoin:
+        type: boolean
+        description: Explicit rejoin requires both resumeToken and resumeMatchId.
+      rotationMode:
+        $ref: '../common.yaml#/$defs/RotationMode'
+      clientId:
+        type: string
+        description: Guest device identity; mutually exclusive with accountSessionId.
+      accountSessionId:
+        type: string
+        description: Account session marker; mutually exclusive with clientId.
+    required: [type, protocolVersion, code, nickname]
+    additionalProperties: false
+  ClientConfigure:
+    type: object
+    properties:
+      type:
+        const: configure
+      settings:
+        $ref: '../room/room.yaml#/$defs/RoomSettings'
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, settings, lobbyRevision]
+    additionalProperties: false
+  ClientReady:
+    type: object
+    properties:
+      type:
+        const: ready
+      ready:
+        type: boolean
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, ready, lobbyRevision]
+    additionalProperties: false
+  ClientLobbyFeedback:
+    type: object
+    properties:
+      type:
+        const: lobbyFeedback
+      preset:
+        $ref: '../room/room.yaml#/$defs/LobbyFeedbackPreset'
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, preset, lobbyRevision]
+    additionalProperties: false
+  ClientSpectate:
+    type: object
+    properties:
+      type:
+        const: spectate
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      spectator:
+        type: boolean
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, playerId, spectator, lobbyRevision]
+    additionalProperties: false
+  ClientAddBot:
+    type: object
+    properties:
+      type:
+        const: addBot
+      difficulty:
+        $ref: '../common.yaml#/$defs/BotDifficulty'
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, difficulty, lobbyRevision]
+    additionalProperties: false
+  ClientRemoveBot:
+    type: object
+    properties:
+      type:
+        const: removeBot
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, playerId, lobbyRevision]
+    additionalProperties: false
+  ClientKick:
+    type: object
+    properties:
+      type:
+        const: kick
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, playerId, lobbyRevision]
+    additionalProperties: false
+  ClientStart:
+    type: object
+    properties:
+      type:
+        const: start
+      lobbyRevision:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+      accountSessionId:
+        type: string
+        description: Account proof supplied by a signed-in room host when starting a round.
+    required: [type, lobbyRevision]
+    additionalProperties: false
+  ClientReturnToLobby:
+    type: object
+    properties:
+      type:
+        const: returnToLobby
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+    required: [type, matchId]
+    additionalProperties: false
+  ClientInput:
+    type: object
+    properties:
+      type:
+        const: input
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      actions:
+        type: array
+        items:
+          $ref: '../engine/actions.yaml#/$defs/InputAction'
+      controlTypes:
+        type: array
+        items:
+          $ref: '../common.yaml#/$defs/ControlType'
+        description: Optional attribution parallel to actions; server requires the same array length.
+    required: [type, matchId, actions]
+    additionalProperties: false
+  ClientTacticsTurn:
+    type: object
+    properties:
+      type:
+        const: tacticsTurn
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      move:
+        $ref: '../room/tactics.yaml#/$defs/TacticsMove'
+    required: [type, matchId, move]
+    additionalProperties: false
+  ClientTacticsDraft:
+    type: object
+    properties:
+      type:
+        const: tacticsDraft
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      move:
+        $ref: '../room/tactics.yaml#/$defs/TacticsMove'
+    required: [type, matchId, move]
+    additionalProperties: false
+  ClientPong:
+    type: object
+    properties:
+      type:
+        const: pong
+      id:
+        type: integer
+        minimum: 0
+        maximum: 9007199254740991
+    required: [type, id]
+    additionalProperties: false
+  ClientBotRunner:
+    description: >-
+      Whether this connection can run the room's CPU seats right now: the page is visible and its
+      bot runner is ready. The shard assigns CPU work only to available connections.
+    type: object
+    properties:
+      type:
+        const: botRunner
+      available:
+        type: boolean
+    required: [type, available]
+    additionalProperties: false
+  BotPlacementPose:
+    type: object
+    properties:
+      rotation:
+        $ref: '../engine/board.yaml#/$defs/BoardRotation'
+      x:
+        type: integer
+        minimum: -100
+        maximum: 100
+      y:
+        type: integer
+        minimum: -100
+        maximum: 100
+    required: [rotation, x, y]
+    additionalProperties: false
+  BotPlacementStep:
+    type: object
+    properties:
+      action:
+        enum: [moveLeft, moveRight, moveDown, rotateCw, rotateCcw, rotateFlip]
+      from:
+        $ref: '#/$defs/BotPlacementPose'
+      to:
+        $ref: '#/$defs/BotPlacementPose'
+    required: [action, from, to]
+    additionalProperties: false
+  BotPlacement:
+    description: Where a CPU piece should land; the shard steers toward it with the seat's own pacing.
+    type: object
+    properties:
+      type:
+        $ref: '../engine/board.yaml#/$defs/BoardPieceType'
+      rotation:
+        $ref: '../engine/board.yaml#/$defs/BoardRotation'
+      orientation:
+        description: Projected-3D facing at landing; only sent when the CPU may Tilt.
+        type: integer
+        minimum: 0
+        maximum: 23
+      x:
+        type: integer
+        minimum: -100
+        maximum: 100
+      y:
+        type: integer
+        minimum: -100
+        maximum: 100
+      fromHold:
+        type: boolean
+      path:
+        type: array
+        maxItems: 256
+        items:
+          $ref: '#/$defs/BotPlacementStep'
+    required: [type, rotation, x, y, fromHold]
+    additionalProperties: false
+  BotPlan:
+    type: object
+    properties:
+      generation:
+        description: The pilot's piecesPlaced when planned; a plan never steers a later piece.
+        type: integer
+        minimum: 0
+        maximum: 10000000
+      placement:
+        $ref: '#/$defs/BotPlacement'
+    required: [generation, placement]
+    additionalProperties: false
+  ClientBotPlan:
+    description: >-
+      A placement for one assigned real-time CPU seat. Accepted only from the room's current bot
+      runner, for a seat in its latest assignment, during the matching round.
+    type: object
+    properties:
+      type:
+        const: botPlan
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      plan:
+        $ref: '#/$defs/BotPlan'
+    required: [type, matchId, playerId, plan]
+    additionalProperties: false
+  ClientBotTacticsTurn:
+    description: >-
+      The turn an assigned Tactics CPU seat plays. Accepted only from the room's current bot runner,
+      for the seat whose turn it is; the shard validates it like any turn.
+    type: object
+    properties:
+      type:
+        const: botTacticsTurn
+      matchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      playerId:
+        $ref: '../common.yaml#/$defs/PlayerId'
+      move:
+        $ref: '../room/tactics.yaml#/$defs/TacticsMove'
+    required: [type, matchId, playerId, move]
+    additionalProperties: false
+  ClientLeave:
+    type: object
+    properties:
+      type:
+        const: leave
+    required: [type]
+    additionalProperties: false

@@ -1,0 +1,1 @@
+{"direction":"inbound","definition":"AccountScoreSubmission","value":{"rulesVersion":1,"gameMode":"marathon","seed":42,"softDropMultiplier":20,"claim":{"score":100,"lines":1,"elapsedTicks":60},"frames":[{"tick":5,"playerId":"p1","actions":["hardDrop"]}],"totalTicks":60}}

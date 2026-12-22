@@ -1,0 +1,558 @@
+$comment: Owned by wave-2 agent D. Path items for Google sign-in and sessions.
+googleStart:
+  post:
+    operationId: startGoogleSignIn
+    tags: [auth]
+    summary: Start Google sign-in
+    description: >-
+      Begins an OAuth transaction bound to the supplied attemptId and allowed Origin. The response sets a short-lived
+      HttpOnly, SameSite=Lax flow cookie required for the callback and completion. Account endpoints use private,
+      no-store responses and vary by Origin, Cookie, and X-Neonfall-Session.
+    parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Must exactly match an allowed frontend origin.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth/auth.yaml#/$defs/AuthAttempt
+    responses:
+      '200':
+        description: Google authorization URL; a flow cookie is set.
+        headers:
+          Set-Cookie:
+            description: Short-lived HttpOnly OAuth flow cookie (secure in HTTPS deployments).
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/AuthStartResponse
+      '400':
+        description: Invalid JSON body or attemptId.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Account request or sign-in-start rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Google sign-in is not configured or temporarily unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '401':
+        description: Flow cookie is malformed or account authentication is required.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '415':
+        description: Compressed account request bodies are not accepted.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+googleCallback:
+  get:
+    operationId: googleSignInCallback
+    tags: [auth]
+    summary: Complete Google's browser redirect (legacy)
+    description: >-
+      Legacy per-shard redirect target, no longer registered as the Google redirect URI; sign-in now returns to the
+      site's static callback page and uses exchangeGoogleSignIn. Validates the OAuth state against the short-lived
+      HttpOnly flow cookie, exchanges the authorization code,
+      then returns HTML that postMessages the attempt result to the opener at the saved frontend Origin. The callback
+      uses no-referrer and a nonce-based script policy; a failed Google exchange is reported in the HTML message.
+    parameters:
+      - name: state
+        in: query
+        required: true
+        description: OAuth state bound to the flow cookie.
+        schema:
+          type: string
+      - name: code
+        in: query
+        required: false
+        description: Authorization code returned by Google when consent succeeds.
+        schema:
+          type: string
+      - name: error
+        in: query
+        required: false
+        description: Provider error query; presence means no authorization code is exchanged.
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Callback page posts the result to the validated opener.
+        headers:
+          Content-Security-Policy:
+            description: Nonce-based script policy; all other content sources are disabled.
+            schema:
+              type: string
+          Referrer-Policy:
+            description: no-referrer.
+            schema:
+              type: string
+        content:
+          text/html:
+            schema:
+              type: string
+      '401':
+        description: Flow cookie or OAuth state is invalid or expired.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Account request rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Google authentication service is unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+googleExchange:
+  post:
+    operationId: exchangeGoogleSignIn
+    tags: [auth]
+    summary: Exchange Google's authorization code
+    description: >-
+      Receives the state and authorization code that Google returned to the site's static callback page, relayed by
+      the page that started the attempt. Requires the allowed Origin bound to the transaction, the matching attemptId
+      and the short-lived HttpOnly flow cookie. Validates the state, exchanges the code with PKCE and verifies the ID
+      token; ok reports whether the transaction is ready for completeGoogleSignIn. Responses are private and uncached.
+    parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Must exactly match the origin bound to the OAuth transaction.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth/auth.yaml#/$defs/AuthExchange
+    responses:
+      '200':
+        description: Exchange attempted; ok is false when Google rejected the code.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/AuthExchanged
+      '400':
+        description: Invalid JSON body, attemptId, state or code.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '401':
+        description: Flow cookie, state or attempt is invalid, expired, or already used.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '415':
+        description: Compressed account request bodies are not accepted.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Account request rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Google authentication service is unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+googleComplete:
+  post:
+    operationId: completeGoogleSignIn
+    tags: [auth]
+    summary: Complete Google sign-in
+    description: >-
+      Exchanges a ready OAuth transaction for an account session. Requires the allowed Origin and the short-lived
+      HttpOnly flow cookie established by startGoogleSignIn. The response sets the signed HttpOnly account cookie
+      and clears the flow cookie; the JSON body contains only public session details. Responses are private and uncached.
+    parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Must exactly match the origin bound to the OAuth transaction.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth/auth.yaml#/$defs/AuthAttempt
+    responses:
+      '200':
+        description: Account session issued; account cookie set and flow cookie cleared.
+        headers:
+          Set-Cookie:
+            description: Signed HttpOnly session cookie and expired HttpOnly flow cookie.
+            schema:
+              type: string
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/AccountSession
+      '400':
+        description: Invalid JSON body or attemptId.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '401':
+        description: OAuth transaction is missing, invalid, expired, or not ready.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '409':
+        description: >-
+          The Google account has no gamer tag yet (GAMER_TAG_REQUIRED). The transaction stays open
+          for about ten minutes and its flow cookie is refreshed; claimGamerTag finishes sign-in.
+        headers:
+          Set-Cookie:
+            description: Refreshed HttpOnly flow cookie.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/GamerTagError
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Account request rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Account service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '415':
+        description: Compressed account request bodies are not accepted.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+googleGamerTag:
+  post:
+    operationId: claimGamerTag
+    tags: [auth]
+    summary: Choose a gamer tag and finish Google sign-in
+    description: >-
+      Claims a gamer tag for the Google account of a sign-in waiting on GAMER_TAG_REQUIRED, then issues
+      the account session like completeGoogleSignIn. Tags are 5-10 ASCII letters, digits, _ or -,
+      unique regardless of case and screened for profanity; they can never be changed. A rejected tag
+      leaves the transaction open for another choice. Responses are private and uncached.
+    parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Must exactly match the origin bound to the OAuth transaction.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth/auth.yaml#/$defs/GamerTagClaim
+    responses:
+      '200':
+        description: Gamer tag claimed and account session issued; account cookie set and flow cookie cleared.
+        headers:
+          Set-Cookie:
+            description: Signed HttpOnly session cookie and expired HttpOnly flow cookie.
+            schema:
+              type: string
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/AccountSession
+      '400':
+        description: Invalid JSON body, or the tag breaks the gamer tag rules (GAMER_TAG_INVALID).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/GamerTagError
+      '401':
+        description: OAuth transaction is missing, invalid, expired, or not waiting for a gamer tag.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '409':
+        description: Another account owns this tag (GAMER_TAG_TAKEN).
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/GamerTagError
+      '429':
+        description: Account request rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Account service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '415':
+        description: Compressed account request bodies are not accepted.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+googleCancel:
+  post:
+    operationId: cancelGoogleSignIn
+    tags: [auth]
+    summary: Cancel Google sign-in
+    description: >-
+      Cancels the OAuth transaction bound to attemptId and the current Origin, then clears its short-lived HttpOnly
+      flow cookie. Responses are private and uncached.
+    parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Must exactly match the origin bound to the OAuth transaction.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth/auth.yaml#/$defs/AuthAttempt
+    responses:
+      '200':
+        description: Transaction cancelled and flow cookie cleared.
+        headers:
+          Set-Cookie:
+            description: Expired HttpOnly flow cookie.
+            schema:
+              type: string
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/AuthCancelled
+      '400':
+        description: Invalid JSON body or attemptId.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '401':
+        description: OAuth transaction is missing, invalid, expired, or belongs to another attempt.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Account request rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Account service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '415':
+        description: Compressed account request bodies are not accepted.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+session:
+  get:
+    operationId: getSession
+    tags: [auth]
+    summary: Restore an account session
+    description: >-
+      Validates the signed HttpOnly account cookie against X-Neonfall-Session and returns its public session details.
+      Requires an allowed Origin. Responses are private, uncached, and vary by Origin, Cookie, and X-Neonfall-Session.
+      The production cookie is __Secure-neonfall-session; insecure localhost uses neonfall-local-session.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Must exactly match an allowed frontend origin.
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Valid public account session.
+        headers:
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+          Vary:
+            description: Varies by Origin, Cookie, and X-Neonfall-Session.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/AccountSession
+      '401':
+        description: Origin, session marker, or signed cookie is missing, invalid, or expired.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Account request rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Account service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+logout:
+  post:
+    operationId: signOut
+    tags: [auth]
+    summary: Sign out
+    description: >-
+      Validates the signed HttpOnly account cookie against X-Neonfall-Session and expires the cookie. Requires an
+      allowed Origin. Responses are private, uncached, and vary by Origin, Cookie, and X-Neonfall-Session.
+      The production cookie is __Secure-neonfall-session; insecure localhost uses neonfall-local-session.
+    security:
+      - accountSession: []
+        accountCookie: []
+    parameters:
+      - name: Origin
+        in: header
+        required: true
+        description: Must exactly match an allowed frontend origin.
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Signed out; account cookie expired.
+        headers:
+          Set-Cookie:
+            description: Expired HttpOnly account session cookie.
+            schema:
+              type: string
+          Cache-Control:
+            description: Always private, no-store.
+            schema:
+              type: string
+          Vary:
+            description: Varies by Origin, Cookie, and X-Neonfall-Session.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth/auth.yaml#/$defs/SignedOut
+      '401':
+        description: Session marker or signed cookie is missing, invalid, or expired.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Account request rate limit exceeded.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: Account service unavailable.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError

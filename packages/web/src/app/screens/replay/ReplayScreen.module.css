@@ -1,0 +1,103 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  letter-spacing: 0;
+}
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid rgba(34, 240, 255, 0.2);
+}
+.header h1 { margin: 0; font: 600 0.85rem var(--font-display); color: var(--neon-cyan); }
+.header h1 span { margin-left: 0.35rem; color: var(--neon-amber); }
+.header time { font: 0.7rem var(--font-mono); color: var(--text-dim); }
+.player { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 0.8rem var(--font-display); }
+.field { flex: 1; min-height: 0; position: relative; }
+.toolbar {
+  display: grid;
+  grid-template: 'timeline timeline timeline timeline' 44px 'transport speeds progress back' 44px / auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid rgba(34, 240, 255, 0.25);
+  background: var(--bg-panel);
+  flex-shrink: 0;
+}
+.timeline { grid-area: timeline; position: relative; min-width: 0; height: 44px; }
+.rail { position: absolute; inset: 19px 9px; height: 6px; border-radius: 3px; background: rgba(130, 139, 179, 0.22); pointer-events: none; }
+.rail::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), rgba(216, 231, 255, 0.3) calc(25% - 1px), rgba(216, 231, 255, 0.3) 25%); border-radius: inherit; }
+.fill { display: block; width: var(--replay-progress); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #00b7e5, var(--neon-cyan), #82ffcc); box-shadow: 0 0 12px rgba(34, 240, 255, 0.3); }
+.seek { position: relative; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: none; }
+.seek::-webkit-slider-runnable-track { height: 6px; border: 0; background: transparent; }
+.seek::-moz-range-track { height: 6px; border: 0; background: transparent; }
+.seek::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -6px; border: 3px solid var(--neon-cyan); border-radius: 50%; background: var(--bg-panel); box-shadow: 0 0 0 4px rgba(34, 240, 255, 0.1), 0 0 12px rgba(34, 240, 255, 0.45); transition: box-shadow 120ms, border-color 120ms; }
+.seek::-moz-range-thumb { box-sizing: border-box; width: 18px; height: 18px; border: 3px solid var(--neon-cyan); border-radius: 50%; background: var(--bg-panel); box-shadow: 0 0 0 4px rgba(34, 240, 255, 0.1), 0 0 12px rgba(34, 240, 255, 0.45); transition: box-shadow 120ms, border-color 120ms; }
+.seek:hover::-webkit-slider-thumb, .timeline[data-scrubbing] .seek::-webkit-slider-thumb { border-color: var(--neon-amber); box-shadow: 0 0 0 5px rgba(255, 196, 64, 0.12), 0 0 16px rgba(255, 196, 64, 0.45); }
+.seek:hover::-moz-range-thumb, .timeline[data-scrubbing] .seek::-moz-range-thumb { border-color: var(--neon-amber); box-shadow: 0 0 0 5px rgba(255, 196, 64, 0.12), 0 0 16px rgba(255, 196, 64, 0.45); }
+.seek:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 0; border-radius: 4px; }
+.timeline[data-disabled] { opacity: 0.4; }
+.seek:disabled { cursor: default; }
+.toolbar button, .retry {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgba(157, 75, 255, 0.4);
+  border-radius: 4px;
+  background: var(--bg-button);
+  color: var(--text-dim);
+  font: 0.75rem var(--font-mono);
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.toolbar button:hover, .retry:hover { color: var(--neon-cyan); border-color: var(--neon-cyan); }
+.toolbar button:focus-visible, .retry:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 2px; }
+.toolbar button:disabled { opacity: 0.5; cursor: default; }
+.transport { grid-area: transport; display: flex; gap: 0.25rem; }
+.toolbar .icon { width: 44px; height: 44px; padding: 0; }
+.speeds { grid-area: speeds; display: grid; grid-template-columns: repeat(5, auto); gap: 0; }
+.speeds button { min-width: 44px; border-radius: 0; padding-inline: 0.4rem; }
+.speeds button:first-child { border-radius: 4px 0 0 4px; }
+.speeds button:last-child { border-radius: 0 4px 4px 0; }
+.speeds button[aria-pressed='true'] { color: var(--neon-cyan); border-color: var(--neon-cyan); background: linear-gradient(rgba(34, 240, 255, 0.08), rgba(34, 240, 255, 0.08)), var(--bg-button); }
+.progress { grid-area: progress; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; font: 0.7rem var(--font-mono); font-variant-numeric: tabular-nums; }
+.state { min-height: 0.85rem; color: var(--neon-amber); font-size: 0.65rem; }
+.back { grid-area: back; justify-self: end; }
+.message { position: absolute; top: 45%; left: 5%; right: 5%; text-align: center; color: var(--neon-amber); font: 0.85rem var(--font-display); }
+.loading { --menu-content-width: 28rem; padding: 1.5rem 1rem; text-align: center; overflow-y: auto; }
+.loading h1 { color: var(--neon-cyan); font-size: 1.25rem; }
+.loading p { margin-block: 2rem; color: var(--text-dim); }
+.retry { margin-bottom: 1rem; }
+
+@media (max-width: 560px) {
+  /* Five speeds cannot share a 320px row with the transport, so they get a full-width row of their own. */
+  .toolbar { grid-template: 'timeline timeline timeline' 44px 'transport progress back' 44px 'speeds speeds speeds' 44px / auto minmax(0, 1fr) auto; padding-inline: 0.5rem; }
+  .speeds { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
+  .progress { align-items: center; }
+}
+
+@media (min-width: 561px) and (max-height: 480px) {
+  .header { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .header h1 { grid-column: 1; grid-row: 1; }
+  .header time { grid-column: 3; grid-row: 1; }
+  .player { grid-column: 2; grid-row: 1; text-align: center; }
+  .toolbar { grid-template: 'transport speeds timeline back' 44px 'transport speeds progress back' 18px / auto auto minmax(0, 1fr) auto; row-gap: 0; }
+  .progress { flex-direction: row; justify-content: center; gap: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seek::-webkit-slider-thumb { transition: none; }
+  .seek::-moz-range-thumb { transition: none; }
+}

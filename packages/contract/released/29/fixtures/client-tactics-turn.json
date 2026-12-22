@@ -1,0 +1,1 @@
+{"direction":"inbound","definition":"ClientMessage","value":{"type":"tacticsTurn","matchId":"tactics-contract-match","move":{"turn":0,"pick":0,"fromHold":false,"path":[]}}}

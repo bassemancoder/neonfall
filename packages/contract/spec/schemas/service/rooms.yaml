@@ -1,0 +1,114 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$comment: Owned by wave-2 agent D.
+$defs:
+  CreatedRoom:
+    description: Room creation result; the room-code prefix selects its owning shard.
+    type: object
+    properties:
+      code:
+        type: string
+        pattern: '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'
+      shard:
+        type: integer
+        minimum: 0
+        maximum: 31
+      maxPlayers:
+        type: integer
+        minimum: 2
+        maximum: 6
+    required: [code, shard]
+    additionalProperties: false
+  RoomResumeStatusRequest:
+    type: object
+    description: Existing membership proof for a read-only room recovery check. Never log this body.
+    properties:
+      code:
+        type: string
+        pattern: '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'
+      resumeToken:
+        type: string
+        minLength: 1
+        maxLength: 128
+      resumeMatchId:
+        type: string
+        minLength: 1
+        maxLength: 128
+      resumeGeneration:
+        type: integer
+        minimum: 0
+      rejoin:
+        type: boolean
+      accountSessionId:
+        type: string
+        minLength: 1
+        maxLength: 128
+    required: [code, resumeToken]
+    additionalProperties: false
+  RoomResumeStatusResponse:
+    type: object
+    description: Minimal recovery availability without exposing private rooms or memberships.
+    properties:
+      status:
+        type: string
+        enum: [ready, restoring, unavailable]
+      instance:
+        type: string
+        minLength: 1
+        maxLength: 32
+      generation:
+        type: string
+        minLength: 1
+        maxLength: 128
+    required: [status]
+    additionalProperties: false
+  HandoverManagementEndpoint:
+    type: object
+    description: >-
+      Public peer identity used only by signed internal handover management requests. URLs must be an origin
+      URL: HTTPS in deployment, or HTTP on localhost for local operation. The server also validates URL origin,
+      topology membership and role before acting.
+    properties:
+      shard:
+        type: integer
+        minimum: 0
+        maximum: 31
+      instance:
+        type: string
+        pattern: '^[a-z0-9-]{1,32}$'
+      partition:
+        type: string
+        pattern: '^[a-z0-9-]{1,32}$'
+      generation:
+        type: string
+        pattern: '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'
+      url:
+        type: string
+        maxLength: 512
+    required: [shard, instance, partition, generation, url]
+    additionalProperties: false
+  HandoverManagementJob:
+    type: object
+    description: >-
+      Signed management instruction binding one handoff ID to source and target peer generations. Both endpoints
+      must identify the same shard and partition, and their generations must differ. This contains no room state
+      or checkpoint data; server-side semantic validation is stricter than the tolerant schema reader.
+    properties:
+      handoffId:
+        type: string
+        pattern: '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'
+      source:
+        $ref: '#/$defs/HandoverManagementEndpoint'
+      target:
+        $ref: '#/$defs/HandoverManagementEndpoint'
+    required: [handoffId, source, target]
+    additionalProperties: false
+  HandoverManagementReply:
+    type: object
+    description: >-
+      Minimal handover management status. Error responses use fenced; no checkpoint or private room data is returned.
+    properties:
+      status:
+        type: string
+        enum: [accepted, prepared, ready, drained, fenced]
+    required: [status]
+    additionalProperties: false

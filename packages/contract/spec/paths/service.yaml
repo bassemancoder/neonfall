@@ -1,0 +1,312 @@
+$comment: Owned by wave-2 agent D. Path items for /health, /rooms and /rooms/public.
+health:
+  get:
+    operationId: getHealth
+    tags: [service]
+    summary: Read shard health
+    description: >-
+      Returns a cheap, uncached health sample. The browser uses round-trip time to rank accepting shards for
+      new rooms; protocolVersion is the newest supported socket version and minProtocolVersion is the oldest.
+      A draining shard remains available for existing rooms but reports accepting false.
+    responses:
+      '200':
+        description: Current shard health.
+        headers:
+          Cache-Control:
+            description: Always no-store so placement uses a fresh sample.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/health.yaml#/$defs/HealthStatus
+rooms:
+  post:
+    operationId: createRoom
+    tags: [service]
+    summary: Create a room
+    description: >-
+      Creates a room on this shard. The optional visibility query defaults to private. The Origin must be allowed;
+      rate-limited requests include Retry-After. A shard that is draining or at capacity returns 503.
+    parameters:
+      - name: visibility
+        in: query
+        required: false
+        description: Private by default; public rooms are listed without private member or seed data.
+        schema:
+          type: string
+          enum: [private, public]
+          default: private
+      - name: playerLimit
+        in: query
+        required: false
+        description: Maximum playing seats, including CPUs. Defaults to six.
+        schema:
+          type: integer
+          minimum: 2
+          maximum: 6
+      - name: Origin
+        in: header
+        required: false
+        description: When present, must be one of this shard's allowed browser origins.
+        schema:
+          type: string
+    responses:
+      '201':
+        description: Room created on this shard.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/CreatedRoom
+      '400':
+        description: Invalid or repeated visibility parameter.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '403':
+        description: Origin is not allowed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Room creation rate limit exceeded.
+        headers:
+          Retry-After:
+            description: Seconds until another request may be accepted.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: This shard is draining or has reached its room capacity.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+roomsResumeStatus:
+  post:
+    operationId: getRoomResumeStatus
+    tags: [service]
+    summary: Check an existing room membership for recovery
+    description: >-
+      Reads recovery availability without claiming a seat or changing presence. Account memberships also
+      require their original signed account session. Missing rooms and invalid membership proofs return
+      the same unavailable response. The actual socket admission repeats all authorization checks.
+    security:
+      - {}
+      - accountSession: []
+        accountCookie: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/service/rooms.yaml#/$defs/RoomResumeStatusRequest
+    responses:
+      '200':
+        description: Private uncached membership availability.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/RoomResumeStatusResponse
+      '400':
+        description: Request body is malformed or does not satisfy resume-status semantic validation.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '401':
+        description: The original account session is required for this account membership.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/RoomResumeStatusResponse
+      '403':
+        description: Origin is not permitted.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '415':
+        description: Encoded request bodies are not supported.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '429':
+        description: Recovery query rate limit exceeded.
+        headers:
+          Retry-After:
+            description: Seconds until another request may be accepted.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '503':
+        description: The recovery status request could not be completed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+handoverManagement:
+  post:
+    operationId: postHandoverManagement
+    tags: [service]
+    summary: Send a signed internal shard handover instruction
+    description: >-
+      Internal peer-to-peer management endpoint. The path action is one of begin, prepare, release, complete or abort;
+      query parameters are not accepted. The JSON body is limited to 4096 UTF-8 bytes and must be sent unchanged as
+      application/json without content encoding. All three X-Neonfall-Handover headers are required. The timestamp
+      is Unix epoch milliseconds and must be within 60 seconds of server time; the nonce is replay-protected. The
+      signature is HMAC-SHA-256 encoded as unpadded base64url over the newline-delimited method, exact path,
+      timestamp, nonce and exact raw body. The signing key is derived from AUTH_SESSION_SECRET using the
+      neonfall-handover-v1 purpose. Request bodies bind both endpoint generations; server-side topology, role and
+      exact-key validation remain authoritative. Responses disclose status only, never secrets or checkpoint data.
+    parameters:
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [begin, prepare, release, complete, abort]
+      - name: X-Neonfall-Handover-Time
+        in: header
+        required: true
+        description: Unix epoch milliseconds; signed and accepted only within 60 seconds of server time.
+        schema:
+          type: string
+          pattern: '^[0-9]{1,16}$'
+      - name: X-Neonfall-Handover-Nonce
+        in: header
+        required: true
+        description: Replay-protected nonce, 16-96 URL-safe characters.
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{16,96}$'
+      - name: X-Neonfall-Handover-Signature
+        in: header
+        required: true
+        description: HMAC-SHA-256 signature of the method, exact path, time, nonce and exact raw request body.
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{43}$'
+    security:
+      - handoverTime: []
+        handoverNonce: []
+        handoverSignature: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/service/rooms.yaml#/$defs/HandoverManagementJob
+    responses:
+      '200':
+        description: Instruction completed or aborted; status is ready or fenced.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/HandoverManagementReply
+      '202':
+        description: Instruction accepted for asynchronous processing.
+        headers:
+          Cache-Control:
+            description: Always no-store.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/HandoverManagementReply
+      '400':
+        description: Missing or invalid JSON body, content type or signed request structure.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/HandoverManagementReply
+      '401':
+        description: Missing, expired, replayed or invalid HMAC proof.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/HandoverManagementReply
+      '404':
+        description: Handover is not configured or the action/path is not recognized.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+      '409':
+        description: The instruction conflicts with the current handover state or topology.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/HandoverManagementReply
+      '429':
+        description: Internal management rate limit exceeded.
+        headers:
+          Retry-After:
+            description: Seconds until another request may be accepted.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/service/rooms.yaml#/$defs/HandoverManagementReply
+      '503':
+        description: The configured handover handler could not complete the request.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError
+roomsPublic:
+  get:
+    operationId: listPublicRooms
+    tags: [service]
+    summary: List public rooms on this shard
+    description: >-
+      Returns only live public rooms that can currently be joined or watched. The page identifies its shard and
+      advertises the newest protocolVersion and oldest minProtocolVersion supported by that shard. The response
+      is uncached and rate-limited, with Retry-After on 429.
+    parameters:
+      - name: protocolVersion
+        in: query
+        required: false
+        description: List only rooms this client can join; omission selects legacy-compatible rooms.
+        schema:
+          type: integer
+          minimum: 1
+    responses:
+      '200':
+        description: Public room summaries for this shard.
+        headers:
+          Cache-Control:
+            description: Always no-store; discovery is refreshed while the browser is visible.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/room/room.yaml#/$defs/PublicRoomPage
+      '429':
+        description: Read rate limit exceeded.
+        headers:
+          Retry-After:
+            description: Seconds until another request may be accepted.
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/$defs/HttpError

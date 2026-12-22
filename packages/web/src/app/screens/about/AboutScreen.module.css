@@ -1,0 +1,58 @@
+.screen {
+  composes: brandedScreen from '../../menu/MenuScreen.module.css';
+}
+
+.inner {
+  composes: body from '../../menu/MenuScreen.module.css';
+  text-align: center;
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.entry {
+  appearance: none;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(157, 75, 255, 0.4);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.entry:hover:not(:disabled),
+.entry:focus-visible {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 22px rgba(34, 240, 255, 0.25);
+  outline: none;
+}
+
+.entry:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.disclaimer {
+  margin: 1rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry {
+    transition: none;
+  }
+}
