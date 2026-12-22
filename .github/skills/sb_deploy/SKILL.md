@@ -277,8 +277,13 @@ So the working tree MUST be clean at the moment `npm run build` runs. Known trap
   git log --oneline -1
   git branch --show-current
   git rev-parse --abbrev-ref '@{upstream}'
-   az account show --query "{name:name, user:user.name}" -o json
+  $configured = (Get-Content infra/deploy.local.json -Raw | ConvertFrom-Json).subscription
+  $active = az account show --query id -o tsv
+  "azure_login=$([bool]$active) subscription_configured=$([bool]$configured) subscription_match=$($active -eq $configured)"
    ```
+
+  Report only those results; never print the subscription ID or name, tenant, or signed-in user.
+  With no configured subscription the deploy uses the CLI's active one, so ask the user to confirm it first.
 
   Inspect staged, unstaged, and non-ignored untracked changes and identify the authorized
   release paths. Validate those changes, stage only those paths, and commit them. If the
@@ -312,9 +317,12 @@ So the working tree MUST be clean at the moment `npm run build` runs. Known trap
   $log = Join-Path $env:TEMP ("neonfall-deploy-{0}-{1}.log" -f (git rev-parse --short HEAD), [guid]::NewGuid().ToString('N'))
   npm run deploy *> $log
   $code = $LASTEXITCODE
-  Get-Content -LiteralPath $log -Tail 35
+  (Get-Content -LiteralPath $log -Tail 35) -replace '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', '<guid>'
   "EXIT=$code"
    ```
+
+  Azure errors can quote resource paths containing the subscription ID, so mask GUIDs like this whenever
+  showing any part of the log.
 
   Use `npm run deploy:app` instead when its unchanged-infrastructure prerequisites hold.
    The run is long and loud enough that a tool capturing it live can truncate and kill the

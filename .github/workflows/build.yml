@@ -1,7 +1,7 @@
 name: Build and package
 
 # Compiles, tests and packages every component. It never deploys or provisions anything: it holds no
-# cloud credentials, and the only thing it publishes is the server image to GHCR on a version tag.
+# cloud credentials, and it publishes only on a version tag: the server image to GHCR and the GitHub release.
 on:
   push:
     branches: [main]
@@ -36,7 +36,7 @@ jobs:
       - run: npm test
 
   package:
-    name: Package web, server and API contract
+    name: Package web, server, engine and API contract
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,26 +47,48 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Fails here, before anything is published, when the tag and the packages would disagree.
+      - name: Check the tag against package.json
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in package.json"
+            exit 1
+          fi
       - run: npm ci
-      # packages/core is a source library: both bundles compile it in.
+      # Both bundles compile packages/core in; the engine library is its rules and bots on their own.
       - name: Build web
         run: npm run build
       - name: Build server
         run: npm run build -w @neonfall/server
+      - name: Build engine library
+        run: npm run build:engine
       - name: Collect packages
         run: |
-          mkdir -p out/web out/server out/contract
+          mkdir -p out/web out/server out/contract out/engine
           cp -r packages/web/dist/. out/web/
           cp packages/server/dist/server.cjs packages/server/dist/verifyWorker.cjs packages/server/Dockerfile out/server/
           cp packages/web/public/third-party-notices.txt out/server/
           cp packages/contract/src/generated/openapi.json packages/contract/src/generated/asyncapi.json out/contract/
           for component in web server contract; do cp LICENSE "out/$component/"; done
+          cp packages/core/dist/neonfall-engine-*.tgz out/engine/
       - name: Start the packaged server
         run: |
           PORT=18080 node out/server/server.cjs &
           server=$!
           trap 'kill "$server"' EXIT
           curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:18080/health
+      - name: Install and run the packed engine
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          npm install --prefix "$RUNNER_TEMP/consumer" "$PWD"/out/engine/*.tgz
+          cd "$RUNNER_TEMP/consumer"
+          node --input-type=module --eval '
+            import { createMatch, soloMatchConfig } from "neonfall-engine";
+            const match = createMatch(soloMatchConfig({ gameMode: "marathon", seed: 1 }));
+            if (match.advance().snapshot.tick !== 1) throw new Error("The packed engine did not advance");
+          '
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: neonfall-web
@@ -82,6 +104,11 @@ jobs:
         with:
           name: neonfall-contract
           path: out/contract
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: neonfall-engine
+          path: out/engine
           if-no-files-found: error
 
   image:
@@ -138,3 +165,60 @@ jobs:
           docker tag neonfall-server:ci "$image:$GITHUB_REF_NAME"
           docker push "$image:$GITHUB_REF_NAME"
           docker logout ghcr.io
+
+  release:
+    name: Publish GitHub release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [check, package, publish-image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: neonfall-web
+          path: web
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: neonfall-server
+          path: server
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: neonfall-contract
+          path: contract
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: neonfall-engine
+          path: assets
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          downloads="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          for component in web server contract; do
+            (cd "$component" && zip --quiet --recurse-paths "../assets/neonfall-$component-$version.zip" .)
+          done
+          (cd assets && sha256sum -- * > ../SHA256SUMS.txt)
+          mv SHA256SUMS.txt assets/
+          cat > notes.md <<NOTES
+          | Download | What it is |
+          | --- | --- |
+          | \`neonfall-engine-$version.tgz\` | The rules, simulation and CPU players as a JavaScript library |
+          | \`neonfall-web-$version.zip\` | The built game, for any static web server |
+          | \`neonfall-server-$version.zip\` | The online server, for Node 24: \`node server.cjs\` |
+          | \`neonfall-contract-$version.zip\` | OpenAPI and AsyncAPI descriptions of the server |
+
+          Use the engine in your own project: \`npm install $downloads/neonfall-engine-$version.tgz\`
+
+          The server is also a container image: \`ghcr.io/${GITHUB_REPOSITORY,,}-server:$GITHUB_REF_NAME\`
+
+          - Online play in the web package needs your own server: set its address in \`shards.json\` and in \`connect-src\` in \`staticwebapp.config.json\`.
+          - The server and image have no country database, so players' countries show as unknown.
+          - The code is MIT. Music, sounds and third-party packages keep their own terms, listed in \`third-party-notices.txt\`; some recordings may not be redistributed on their own.
+          NOTES
+          prerelease=()
+          if [[ "$version" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Neonfall $version" --notes-file notes.md --generate-notes "${prerelease[@]}"

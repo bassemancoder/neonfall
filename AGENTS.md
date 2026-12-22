@@ -1104,6 +1104,16 @@ the `@/` alias belongs to the browser package only.
 - Core layers, from inner to outer, are **engine -> game -> bot -> host**. Inner layers must not import outer layers.
   Core must work without React, DOM, browser input, or renderer dependencies. Bot integration tests using `MatchHost`
   belong in the host test layer, not the bot layer.
+- **Engine library:** those four layers are also published as `neonfall-engine`, a dependency-free ES module package
+  attached to every GitHub release (not npm). `npm run build:engine` ([scripts/build-engine.mjs](scripts/build-engine.mjs))
+  emits them with [packages/core/tsconfig.engine.json](packages/core/tsconfig.engine.json), completes the extensionless
+  imports for Node, derives the package's `exports` from core's own subpaths and packs `packages/core/dist/`. So production
+  code in these layers must never import `net` or a third-party module; the build and its test fail when it does. Replay
+  limits shared with `net` therefore live in [packages/core/src/game/replayLimits.ts](packages/core/src/game/replayLimits.ts),
+  which `net/leaderboard.ts` re-exports. The version is the root `package.json` version.
+  [packages/core/README.md](packages/core/README.md) is the library's guide: [scripts/build-engine.test.mjs](scripts/build-engine.test.mjs)
+  type-checks and runs each of its `ts` examples as an outside project and loads every module by its published path, so
+  update that guide when an API it shows changes.
 - Local `MatchClient` and online `RemoteMatchClient` implement
   [packages/web/src/worker/MatchSource.ts](packages/web/src/worker/MatchSource.ts). Simulation runs at 60Hz;
   online snapshots arrive at 20Hz. Render interpolation and throttled React HUD updates must not drive game time.
@@ -3531,6 +3541,7 @@ changes with the next rollout (app-only deploys included) and never needs an inf
 | `npm run dev -w @neonfall/web -- --port 5174 --strictPort` | Choose a web port explicitly; use another free port if occupied. |
 | `npm run build`                                           | Typecheck and build the web only.                                |
 | `npm run build -w @neonfall/server`                        | Build the production server bundle separately.                   |
+| `npm run build:engine`                                    | Build and pack the `neonfall-engine` library in `packages/core/dist/`. |
 | `npm run typecheck` / `npm run lint`                      | Check types across core/web/server/E2E, or lint the workspace.   |
 | `npm run analyze:complexity`                             | Rank TypeScript functions/methods and class complexity totals. |
 | `npm run contract:generate` / `contract:check`           | Regenerate, or verify committed, contract types/validators/bundled specs. |
@@ -4127,10 +4138,14 @@ changes with the next rollout (app-only deploys included) and never needs an inf
   `testIgnore` keeps it out of the ordinary Playwright projects.
 - Automatic dependency-update PRs are intentionally disabled; upgrades require explicit review and testing.
   **CI:** the only GitHub Actions workflow, [.github/workflows/build.yml](.github/workflows/build.yml), compiles, unit-tests and
-  packages on pushes to `main`, pull requests and `v*` tags: web bundle, server bundle, API contract and server image artifacts,
-  starting the packaged server and image once each and reading `/health`. It never deploys or provisions and must never hold cloud
-  credentials or call `npm run deploy`; releases stay a local, authorized step. A `v*` tag also pushes the tested image to
-  `ghcr.io/<owner>/<repo>-server` from the one job with `packages: write`. That image omits the DB-IP country database. Actions are
+  packages on pushes to `main`, pull requests and `v*` tags: web bundle, server bundle, `neonfall-engine` library, API contract and
+  server image artifacts, starting the packaged server and image once each and reading `/health`, and installing the packed engine
+  in an empty project. It never deploys or provisions and must never hold cloud credentials or call `npm run deploy`; deployments
+  stay a local, authorized step. Only a `v*` tag publishes, and it must equal `v` plus the root `package.json` version, checked
+  before anything is published. It pushes the tested image to `ghcr.io/<owner>/<repo>-server` from the one job with
+  `packages: write`, then creates the GitHub release from the one job with `contents: write`: web, server and contract zips, the
+  engine tarball, `SHA256SUMS.txt` and notes (a prerelease when the version has a `-` suffix). Recordings ship only inside the web
+  package, never as separate downloads, because some may not be redistributed on their own. The image omits the DB-IP country database. Actions are
   pinned to commit SHAs and jobs default to `contents: read`. It runs no browser suite and creates no verification receipt.
   Every deploy mode (ordinary, `--app-only`, `--cold`, risky-fast and
   fast-fast-risky, even when a receipt is reused) runs `npm run audit:runtime` right after the clean-tree check,
@@ -4393,8 +4408,9 @@ changes with the next rollout (app-only deploys included) and never needs an inf
   `loadJsonContent` defaults cannot see the local file, the deploy passes every target setting as an explicit parameter; a new
   setting must be passed too, or an override silently has no effect. A configured `subscription` scopes every `az` call; the load
   test and score reset require it. Never commit real hostnames, subscription, tenant or principal IDs, resource names
-  shared with other projects or personal emails, in code, tests, docs or commit messages; use `neonfall.example.com`. Keep
-  `deployTarget.test.mjs`.
+  shared with other projects or personal emails, in code, tests, docs or commit messages; use `neonfall.example.com`. Skills
+  check the active Azure account by comparing it with the local file and printing only whether it matches, and mask GUIDs in
+  deploy log excerpts; only the score reset's deletion confirmation shows the subscription. Keep `deployTarget.test.mjs`.
   [scripts/deploy.mjs](scripts/deploy.mjs) reads the merged target (`NEONFALL_*` env vars override it; `NEONFALL_SHARD_LOCATIONS`
   takes `id=region` pairs, and there is no separate shard list), passes the map, images and account settings through a
   temporary private ARM parameters file, and checks each app's region and single-replica configuration

@@ -5,6 +5,7 @@ import { MAX_SOFT_DROP_MULTIPLIER, MIN_SOFT_DROP_MULTIPLIER } from '../engine/ti
 import { isBlockGeometry, type BlockGeometry, type RotationMode } from '../engine/types';
 import type { MatchConfig, MatchMode, MatchReplayFrame } from '../game';
 import { supportsMatchGameMode } from '../game/Match';
+import { MAX_REPLAY_FRAMES, maxTicksFor } from '../game/replayLimits';
 import { MAX_NICKNAME_LENGTH, MAX_ROOM_PLAYERS } from './protocol';
 import { isControlType, type ControlType } from './controls';
 import { ACCOUNT_OWNER_PREFIX } from './account';
@@ -66,7 +67,7 @@ export function sameScoreSlot(left: ScoreSlot, right: ScoreSlot): boolean {
 export const UNKNOWN_COUNTRY = 'XX';
 
 export const MAX_PLAYER_ID_LENGTH = 64;
-export const MAX_REPLAY_FRAMES = 120_000;
+export { MAX_REPLAY_FRAMES, maxTicksFor };
 
 /** Ordinary simulation rules shared by every board, independent of the public replay envelope. */
 // 2: a new lowest row restarts the lock clock.
@@ -108,23 +109,6 @@ export function scoreRulesVersionFor(
   blockGeometry: BlockGeometry = 'planar',
 ): number {
   return SCORE_RULES_VERSION + rulesRevision(gameMode, scope) + geometryVersionOffset(blockGeometry);
-}
-
-const MAX_TICKS: Record<RankedGameModeId, number> = {
-  marathon: 216_000,
-  sprint: 72_000,
-  ultra: 7_800,
-  blitz: 4_200,
-  cosmic: 216_000,
-  architect: 216_000,
-};
-
-/**
- * A replay is simulated tick by tick, so an unbounded `totalTicks` would be a denial of
- * service in a 200 byte request. Set far above any real run.
- */
-export function maxTicksFor(gameMode: GameModeId): number {
-  return isRankedGameModeId(gameMode) ? MAX_TICKS[gameMode] : 0;
 }
 
 export type ScoreSource = 'local' | 'online';

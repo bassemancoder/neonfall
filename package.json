@@ -17,6 +17,7 @@
     "dev:web": "npm run dev -w @neonfall/web",
     "dev:server": "npm run dev -w @neonfall/server",
     "build": "npm run build -w @neonfall/web",
+    "build:engine": "node scripts/build-engine.mjs && npm pack ./packages/core/dist/neonfall-engine --pack-destination packages/core/dist",
     "preview": "npm run preview -w @neonfall/web",
     "fast": "node scripts/local.mjs --preview",
     "lint": "eslint . && npm run --silent contract:lint",

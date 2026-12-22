@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "noEmit": false,
+    "declaration": true
+  },
+  "include": ["src/engine", "src/game", "src/bot", "src/host"],
+  "exclude": ["**/*.test.ts", "**/__tests__", "src/host/botTestHelpers.ts"]
+}

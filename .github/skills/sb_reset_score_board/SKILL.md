@@ -73,8 +73,15 @@ catalog and its bounded guards never authorizes executing the maintenance workfl
 1. Confirm the active Azure subscription and authenticated identity:
 
    ```powershell
-   az account show --query "{id:id,name:name,user:user.name}" -o json
+   $target = Get-Content infra/deploy.local.json -Raw | ConvertFrom-Json
+   $active = az account show --query id -o tsv
+   $operator = az ad signed-in-user show --query id -o tsv
+   "subscription_match=$([bool]$active -and $active -eq $target.subscription) operator_match=$([bool]$operator -and $operator -eq $target.operatorPrincipal)"
    ```
+
+   Stop unless both are `True`. Never print the signed-in user's email, name or object ID. Show the
+   subscription ID only in the confirmation below, where the user must check the deletion target; never
+   write it to a file in the repository, a commit message or a shared log.
 
 2. Resolve and record the exact subscription ID, resource group, account endpoint,
    database, container, and requested boards. Check the current Bicep and server code

@@ -1,7 +1,7 @@
 import { INPUT_ACTIONS, MAX_INPUT_ACTIONS_PER_TICK, TickInputBudget } from '../engine/actions';
 import { MAX_PLAYERS } from '../engine/constants';
 import { Match, MATCH_REPLAY_VERSION, type BoardEvents, type MatchReplay } from '../game';
-import { MAX_REPLAY_FRAMES, maxTicksFor } from '../net/leaderboard';
+import { MAX_REPLAY_FRAMES, maxTicksFor } from '../game/replayLimits';
 import { createIntervalClock, type Clock } from './clock';
 import type { MatchHostPort } from './MatchHost';
 import type { ReplayPurpose, ReplaySpeed, ReplayToWorker } from './protocol';

@@ -34,13 +34,27 @@ Google sign-in is described in [docs/authentication.md](docs/authentication.md).
 npm run check                      # typecheck, lint, unit tests and browser smoke tests
 npm run build                      # web bundle in packages/web/dist
 npm run build -w @neonfall/server  # server bundle in packages/server/dist
+npm run build:engine               # engine library in packages/core/dist
 ```
 
 The browser tests need Chromium once: `npx playwright install chromium`.
 
 [The GitHub workflow](.github/workflows/build.yml) typechecks, lints, unit-tests and packages every component on each push
-and pull request, and uploads the web bundle, server bundle, API contract and server image as artifacts. A `v*` tag also
-pushes the image to `ghcr.io`. It never deploys or provisions anything.
+and pull request, and uploads the web bundle, server bundle, engine library, API contract and server image as artifacts.
+It never deploys or provisions anything.
+
+## Releases
+
+A `v*` tag matching the version in [package.json](package.json) also pushes the server image to `ghcr.io` and publishes a
+[GitHub release](https://github.com/bassemancoder/neonfall/releases) with the packages and their checksums:
+
+```sh
+npm version minor         # raises the version, commits and tags it
+git push --follow-tags    # builds, tests and publishes the release
+```
+
+The game rules, simulation and CPU players are one of those packages, `neonfall-engine`, for use in other projects. See
+[its guide](packages/core/README.md).
 
 The packaged web bundle lists only a local server. To host it, put your server's URL in `shards.json` and add that
 origin to `connect-src` in `staticwebapp.config.json`; `npm run deploy` does both for its own target.
