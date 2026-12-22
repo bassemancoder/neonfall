@@ -3,6 +3,8 @@
 Repository-wide context for changing Neonfall without breaking gameplay, controls, replay verification, or online rooms.
 Every new feature or improvement must include an update to this guide in the same change. Document the behavior,
 relevant invariants, and verification guidance in the appropriate sections; do not defer it to a later task.
+[README.md](README.md) describes the game to players, with its modes, powers, scoring values, achievements and default
+controls; update it in the same change when any of those change.
 Treat current implementations and nearby tests as the source of truth. Keep existing guidance current;
 do not substitute historical release notes, remembered test counts, or obsolete comments for current code.
 Any change that adds, improves or modifies UI must end with screenshots of the real result for the user to confirm
