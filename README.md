@@ -1,22 +1,58 @@
-# Neonfall
+<h1 align="center"><img src="docs/media/banner.webp" alt="Neonfall" width="100%"></h1>
 
-**A complete online multiplayer game, 100% coded by AI and steered by a human.**
+<p align="center">
+  <b>A complete online multiplayer game, 100% coded by AI and steered by a human.</b><br>
+  Falling blocks, garbage wars and fireworks, for one to six players, right in your browser.
+</p>
 
-### [▶ Play the demo](https://neonfall.srouji.org/)
+<p align="center">
+  <a href="https://neonfall.srouji.org/"><img src="docs/media/play.png" alt="Play the demo" width="230"></a>
+</p>
 
-Neonfall is an experiment in how far AI can take a real software project. AI wrote all of the code: the game engine, the
-CPU players, the online servers, the tests and the deployment scripts. A human decided what to build and steered the
-work, without writing the code.
+<p align="center">
+  <a href="https://github.com/bassemancoder/neonfall/releases"><img src="https://img.shields.io/github/v/release/bassemancoder/neonfall?style=flat-square&labelColor=12083a&color=22f0ff" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff2fb9?style=flat-square&labelColor=12083a" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/TypeScript-React_19-9d4bff?style=flat-square&labelColor=12083a" alt="TypeScript and React 19">
+  <img src="https://img.shields.io/badge/code-100%25_AI-47ff8f?style=flat-square&labelColor=12083a" alt="100% AI-written code">
+</p>
 
-This project is for educational purposes only. Use it to see what AI-written code looks like at this size, and how it is
-kept on track: [AGENTS.md](AGENTS.md) is the guide the AI works from, with the design decisions, rules and lessons so far.
+<p align="center"><img src="docs/media/war-with-powers.webp" alt="A War with Powers match: two glowing wells, fireworks and garbage rows" width="100%"></p>
+
+<table align="center">
+  <tr>
+    <td align="center"><b>7</b><br>game modes</td>
+    <td align="center"><b>6</b><br>match types</td>
+    <td align="center"><b>8</b><br>powers</td>
+    <td align="center"><b>4</b><br>CPU levels</td>
+    <td align="center"><b>39</b><br>leaderboards</td>
+    <td align="center"><b>28</b><br>achievements</td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="#the-game">The game</a> · <a href="#controls">Controls</a> · <a href="#the-experiment">The experiment</a> ·
+  <a href="#run-it">Run it</a> · <a href="#deploy-your-own">Deploy your own</a>
+</p>
 
 ## The game
 
-A neon falling-block game for the browser. Move and turn the falling pieces, fill a row to clear it, and don't let the
-stack reach the top. Play alone, with friends on one screen, or online, with keyboard, touch or gamepad.
+Move and turn the falling pieces, fill a row to clear it, and don't let the stack reach the top. Play alone, with friends
+on one screen, or online, with keyboard, touch or gamepad.
 
-[Modes](#game-modes) · [Match types](#ways-to-play-together) · [Powers](#powers) · [Tactics](#tactics) ·
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/team-war.webp" alt="Team War: two shared wells, two pilots in each"><br><b>Team War</b>: two against two, garbage in between.</td>
+    <td width="50%"><img src="docs/media/coop-wide.webp" alt="Co-op: four pilots in one double-width well"><br><b>Co-op</b>: four pilots, one double-width well.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/tactics.webp" alt="Tactics: a Blow pushing numbered blocks sideways"><br><b>Tactics</b>: turn-based. Build, burn or blow your rivals' blocks away.</td>
+    <td width="50%"><img src="docs/media/cosmic.webp" alt="Cosmic: two wells on a streak, with the next strike marked on the right one"><br><b>Cosmic</b>: lasers burn holes in your stack while you play.</td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/media/six-player-war.webp" alt="A six-player War with six wells side by side" width="100%"><br><b>War</b>: six wells, one winner.</p>
+
+**Explore:** [Modes](#game-modes) · [Match types](#ways-to-play-together) · [Powers](#powers) · [Tactics](#tactics) ·
 [CPU players](#cpu-players) · [Online](#online-play) · [Daily and tournaments](#daily-challenge-and-tournaments) ·
 [Scoring](#scoring) · [Leaderboards](#leaderboards-and-replays) · [Achievements](#profile-and-achievements) ·
 [Controls](#controls) · [Look and sound](#look-sound-and-comfort)
@@ -172,6 +208,12 @@ Touch is for one player per device.
 
 ### Look, sound and comfort
 
+<p align="center">
+  <img src="docs/media/phone-menu.webp" alt="The main menu on a phone" width="31%">
+  <img src="docs/media/phone-game.webp" alt="A solo game on a phone, on fire" width="31%">
+  <img src="docs/media/phone-help.webp" alt="The illustrated How to play guide on a phone" width="31%">
+</p>
+
 - Wells glow and fireworks go off when you are on a streak, and a heartbeat warns you when your stack gets too high.
 - Three sound themes and three music tracks, with a switch for each kind of sound.
 - Settings for reduced motion, effects, rotation style and how quickly pieces slide.
@@ -179,6 +221,15 @@ Touch is for one player per device.
 - Installs like an app on phones and computers. Solo and local games work with no connection.
 
 The full rules, with pictures, are under **How to play** in the game.
+
+## The experiment
+
+Neonfall is an experiment in how far AI can take a real software project. AI wrote all of the code: the game engine, the
+CPU players, the online servers, the tests and the deployment scripts. A human decided what to build and steered the
+work, without writing the code.
+
+This project is for educational purposes only. Use it to see what AI-written code looks like at this size, and how it is
+kept on track: [AGENTS.md](AGENTS.md) is the guide the AI works from, with the design decisions, rules and lessons so far.
 
 ## How it is built
 
